@@ -2,6 +2,7 @@ package com.teamon5.livepick.shop.repository;
 
 import com.teamon5.livepick.shop.model.ShopCouponModel;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -12,6 +13,9 @@ public interface ShopCouponRepository {
     List<ShopCouponModel> findAllByShopId(Long shopId, int page, int size);
 
     long countByShopId(Long shopId);
+
+    // 수정: 현재 다운로드(발급) 가능한 쿠폰 목록 조회 메서드 추가
+    List<ShopCouponModel> findIssuableByShopId(Long shopId, LocalDateTime now);
 
     ShopCouponModel save(ShopCouponModel couponModel);
 }
