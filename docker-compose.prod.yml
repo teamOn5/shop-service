@@ -1,13 +1,13 @@
 services:
   test-service:
-    image: ${DOCKER_USERNAME}/test-service:${IMAGE_TAG:-latest}
-    container_name: app-test-service
+    image: ${DOCKER_USERNAME}/shop-service:${IMAGE_TAG:-latest}
+    container_name: app-shop-service
     restart: always
     ports:
       - "8282:8080"
     environment:
       JAVA_TOOL_OPTIONS: "-Xms128m -Xmx256m -XX:+UseG1GC"
-      SPRING_DATASOURCE_URL: jdbc:mysql://${DB_HOST}:3306/user_db?useSSL=false&allowPublicKeyRetrieval=true
+      SPRING_DATASOURCE_URL: jdbc:mysql://${DB_HOST}:3306/shop_db?useSSL=false&allowPublicKeyRetrieval=true
       SPRING_DATASOURCE_USERNAME: ${SPRING_DATASOURCE_USERNAME}
       SPRING_DATASOURCE_PASSWORD: ${SPRING_DATASOURCE_PASSWORD}
       SPRING_DATA_REDIS_HOST: ${SPRING_DATA_REDIS_HOST}
@@ -16,7 +16,7 @@ services:
       SPRING_KAFKA_BOOTSTRAP_SERVERS: ${SPRING_KAFKA_BOOTSTRAP_SERVERS}
       EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: ${EUREKA_CLIENT_SERVICEURL_DEFAULTZONE}
       EUREKA_INSTANCE_IP_ADDRESS: ${BACKEND_EC2_PRIVATE_IP}
-      EUREKA_INSTANCE_NON_SECURE_PORT: 8081
+      EUREKA_INSTANCE_NON_SECURE_PORT: 8282
     deploy:
       resources:
         limits:
