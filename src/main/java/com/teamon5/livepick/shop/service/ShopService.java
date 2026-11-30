@@ -6,16 +6,24 @@ import com.teamon5.livepick.shop.dto.request.ShopUpdateRequest;
 import com.teamon5.livepick.shop.dto.response.ShopCustomerServiceResponse;
 import com.teamon5.livepick.shop.dto.response.ShopResponse;
 
-// 수정: Service를 인터페이스와 구현체로 분리하고 Controller와 DTO로 주고받도록 변경
+// Service 인터페이스
 public interface ShopService {
 
+    // 쇼핑몰 정보 조회
     ShopResponse getShop(String shopUuid);
 
+    // 쇼핑몰 기본 정보 수정
     ShopResponse updateShop(String shopUuid, ShopUpdateRequest request);
 
+    // 쇼핑몰 운영 상태 변경
     ShopResponse changeOperatingStatus(String shopUuid, ShopOperatingStatusRequest request);
 
+    // 고객센터 정보 조회
     ShopCustomerServiceResponse getCustomerService(String shopUuid);
 
-    ShopCustomerServiceResponse updateCustomerService(String shopUuid, ShopCustomerServiceUpdateRequest request);
+    // 고객센터 정보 수정
+    ShopCustomerServiceResponse updateCustomerService(
+            String shopUuid,
+            ShopCustomerServiceUpdateRequest request
+    );
 }

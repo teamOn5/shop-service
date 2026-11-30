@@ -18,7 +18,7 @@ public interface ShopCouponJpaRepository extends JpaRepository<ShopCoupon, Long>
 
     long countByShopId(Long shopId);
 
-    // 수정: 활성 상태이고, 발급 기간 안이며, 남은 수량이 있는 쿠폰 조회 (마감이 가까운 순)
+    // 활성 상태이고, 발급 기간 안이며, 남은 수량이 있는 쿠폰 조회 (마감이 가까운 순)
     @Query("""
             select c from ShopCoupon c
             where c.shopId = :shopId
@@ -28,5 +28,8 @@ public interface ShopCouponJpaRepository extends JpaRepository<ShopCoupon, Long>
               and (c.totalQuantity is null or c.issuedQuantity < c.totalQuantity)
             order by c.endAt asc, c.couponId desc
             """)
-    List<ShopCoupon> findIssuableByShopId(@Param("shopId") Long shopId, @Param("now") LocalDateTime now);
+    List<ShopCoupon> findIssuableByShopId(
+            @Param("shopId") Long shopId,
+            @Param("now") LocalDateTime now
+    );
 }

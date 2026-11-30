@@ -7,6 +7,6 @@ public interface ShopBusinessInfoJpaRepository extends JpaRepository<ShopBusines
 
     boolean existsByBusinessNumber(String businessNumber);
 
-    // 수정: 자기 자신을 제외한 사업자 번호 중복 확인
+    // 자기 자신을 제외한 사업자 번호 중복 확인
     boolean existsByBusinessNumberAndShopIdNot(String businessNumber, Long shopId);
 }

@@ -7,18 +7,28 @@ import org.springframework.data.domain.Page;
 
 import java.util.List;
 
-// 수정: Service를 인터페이스와 구현체로 분리하고 Controller와 DTO로 주고받도록 변경
+// Service 인터페이스
 public interface ShopCouponService {
 
+    // 쇼핑몰 쿠폰 목록 조회
     Page<ShopCouponResponse> getCoupons(String shopUuid, int page, int size);
 
+    // 쿠폰 등록
     ShopCouponResponse createCoupon(String shopUuid, ShopCouponCreateRequest request);
 
+    // 쿠폰 단건 조회
     ShopCouponResponse getCoupon(String shopUuid, String couponUuid);
 
-    ShopCouponResponse updateCoupon(String shopUuid, String couponUuid, ShopCouponUpdateRequest request);
+    // 쿠폰 수정
+    ShopCouponResponse updateCoupon(
+            String shopUuid,
+            String couponUuid,
+            ShopCouponUpdateRequest request
+    );
 
+    // 쿠폰 비활성화
     void deactivateCoupon(String shopUuid, String couponUuid);
 
+    // 발급 가능한 쿠폰 목록 조회
     List<ShopCouponResponse> getAvailableCoupons(String shopUuid);
 }

@@ -14,7 +14,7 @@ public interface ShopCouponRepository {
 
     long countByShopId(Long shopId);
 
-    // 수정: 현재 다운로드(발급) 가능한 쿠폰 목록 조회 메서드 추가
+    // 현재 다운로드(발급) 가능한 쿠폰 목록 조회
     List<ShopCouponModel> findIssuableByShopId(Long shopId, LocalDateTime now);
 
     ShopCouponModel save(ShopCouponModel couponModel);
