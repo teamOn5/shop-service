@@ -7,6 +7,7 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Repository;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -20,6 +21,13 @@ public class ShopCouponRepositoryImpl implements ShopCouponRepository {
     @Override
     public Optional<ShopCouponModel> findByCouponUuid(String couponUuid) {
         return shopCouponJpaRepository.findByCouponUuid(couponUuid)
+                .map(ShopCoupon::toModel);
+    }
+
+    // 수정: 수정·비활성화 작업용으로 쿠폰 행을 잠그고 조회
+    @Override
+    public Optional<ShopCouponModel> findByCouponUuidForUpdate(String couponUuid) {
+        return shopCouponJpaRepository.findByCouponUuidForUpdate(couponUuid)
                 .map(ShopCoupon::toModel);
     }
 
@@ -43,6 +51,15 @@ public class ShopCouponRepositoryImpl implements ShopCouponRepository {
     @Override
     public long countByShopId(Long shopId) {
         return shopCouponJpaRepository.countByShopId(shopId);
+    }
+
+    // 현재 다운로드(발급) 가능한 쿠폰 목록 조회
+    @Override
+    public List<ShopCouponModel> findIssuableByShopId(Long shopId, LocalDateTime now) {
+        return shopCouponJpaRepository.findIssuableByShopId(shopId, now)
+                .stream()
+                .map(ShopCoupon::toModel)
+                .toList();
     }
 
     // 쿠폰 저장

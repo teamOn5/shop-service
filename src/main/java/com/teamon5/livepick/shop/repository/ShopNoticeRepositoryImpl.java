@@ -23,6 +23,13 @@ public class ShopNoticeRepositoryImpl implements ShopNoticeRepository {
                 .map(ShopNotice::toModel);
     }
 
+    // 수정: 수정·삭제 작업용으로 공지 행을 잠그고 조회
+    @Override
+    public Optional<ShopNoticeModel> findByNoticeUuidForUpdate(String noticeUuid) {
+        return shopNoticeJpaRepository.findByNoticeUuidForUpdate(noticeUuid)
+                .map(ShopNotice::toModel);
+    }
+
     // 쇼핑몰 공지 목록 조회 (삭제된 공지 제외, 상단 고정 우선 후 최신 게시순)
     @Override
     public List<ShopNoticeModel> findAllByShopId(Long shopId, int page, int size) {

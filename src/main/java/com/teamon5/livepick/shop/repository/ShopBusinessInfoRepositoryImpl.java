@@ -26,10 +26,17 @@ public class ShopBusinessInfoRepositoryImpl implements ShopBusinessInfoRepositor
         return shopBusinessInfoJpaRepository.existsByBusinessNumber(businessNumber);
     }
 
+    // 자기 자신을 제외한 사업자 등록 번호 중복 여부 확인
+    @Override
+    public boolean existsByBusinessNumberAndShopIdNot(String businessNumber, Long shopId) {
+        return shopBusinessInfoJpaRepository.existsByBusinessNumberAndShopIdNot(businessNumber, shopId);
+    }
+
     // 사업자 정보 저장
     @Override
     public ShopBusinessInfoModel save(ShopBusinessInfoModel businessInfoModel) {
-        ShopBusinessInfo savedBusinessInfo = shopBusinessInfoJpaRepository.save(ShopBusinessInfo.from(businessInfoModel));
+        ShopBusinessInfo businessInfo = ShopBusinessInfo.from(businessInfoModel);
+        ShopBusinessInfo savedBusinessInfo = shopBusinessInfoJpaRepository.save(businessInfo);
 
         return savedBusinessInfo.toModel();
     }
