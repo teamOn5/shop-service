@@ -258,7 +258,8 @@ public class ShopCouponModel {
             throw new IllegalArgumentException(fieldName + "은(는) 소수점 둘째 자리까지만 입력할 수 있습니다.");
         }
 
-        int integerDigits = normalizedValue.precision() - normalizedValue.scale();
+        // 수정: scale이 매우 큰 음수일 때 int 범위를 넘지 않도록 long으로 계산
+        long integerDigits = (long) normalizedValue.precision() - normalizedValue.scale();
 
         if (integerDigits > maxIntegerDigits) {
             throw new IllegalArgumentException(fieldName + "이(가) 허용 범위를 초과했습니다.");
