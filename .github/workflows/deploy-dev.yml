@@ -28,8 +28,8 @@ jobs:
 
       - name: Build with Gradle (Skip Tests)
         env:
-          GITHUB_USERNAME: ${{ wjddmssla }}
-          GITHUB_TOKEN: ${{ SECRET_TOKEN }}
+          GITHUB_USERNAME: ${{ github.actor }}
+          GITHUB_TOKEN: ${{ secrets.GH_PACKAGES_TOKEN }}
         run: gradlew.bat clean build -x test --no-daemon
 
       - name: Prepare Docker Network and Clean Existing Container
