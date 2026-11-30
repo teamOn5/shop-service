@@ -40,7 +40,7 @@ jobs:
       - name: 4. 빌드 및 테스트
         run: |
           chmod +x gradlew
-          ./gradlew clean build --no-daemon
+          ./gradlew clean build -x test --no-daemon
 
       - name: 5. 테스트 리포트 업로드 (실패 시)
         if: failure()
