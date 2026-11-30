@@ -26,7 +26,12 @@ public class ShopNoticeRepositoryImpl implements ShopNoticeRepository {
     // 쇼핑몰 공지 목록 조회 (삭제된 공지 제외, 상단 고정 우선 후 최신 게시순)
     @Override
     public List<ShopNoticeModel> findAllByShopId(Long shopId, int page, int size) {
-        Sort sort = Sort.by(Sort.Order.desc("isPinned"), Sort.Order.desc("publishedAt"));
+        // 고정 여부와 게시일이 같을 때도 페이지 간 순서가 바뀌지 않도록 공지 ID를 마지막 정렬 기준으로 추가
+        Sort sort = Sort.by(
+                Sort.Order.desc("isPinned"),
+                Sort.Order.desc("publishedAt"),
+                Sort.Order.desc("noticeId")
+        );
         PageRequest pageRequest = PageRequest.of(page, size, sort);
 
         return shopNoticeJpaRepository.findAllByShopIdAndDeletedAtIsNull(shopId, pageRequest)
