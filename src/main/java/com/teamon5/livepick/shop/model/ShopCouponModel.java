@@ -15,6 +15,11 @@ public class ShopCouponModel {
 
     private static final BigDecimal MAX_DISCOUNT_RATE = new BigDecimal("100");
 
+    // 수정: DB 컬럼 자릿수(금액 DECIMAL(12, 2), 할인율 DECIMAL(5, 2))에 맞춘 검증 기준 추가
+    private static final int DECIMAL_SCALE = 2;
+    private static final int AMOUNT_INTEGER_DIGITS = 10;
+    private static final int RATE_INTEGER_DIGITS = 3;
+
     private Long couponId;
     private Long shopId;
     private String couponName;
@@ -160,13 +165,20 @@ public class ShopCouponModel {
 
         BigDecimal validMinimumOrderAmount = minimumOrderAmount == null ? BigDecimal.ZERO : minimumOrderAmount;
 
+        // 수정: 최소 주문 금액이 DB에 그대로 저장될 수 있는 자릿수인지 검증
+        validateDecimalDigits(validMinimumOrderAmount, AMOUNT_INTEGER_DIGITS, "최소 주문 금액");
+
         if (validMinimumOrderAmount.signum() < 0) {
             throw new IllegalArgumentException("최소 주문 금액은 0원 이상이어야 합니다.");
         }
 
-        // 수정: 최대 할인 금액은 입력한 경우 0원보다 커야 하도록 검증 추가
-        if (maxDiscountAmount != null && maxDiscountAmount.signum() <= 0) {
-            throw new IllegalArgumentException("최대 할인 금액은 0원보다 커야 합니다.");
+        // 수정: 최대 할인 금액은 입력한 경우 저장 가능한 자릿수이고 0원보다 커야 하도록 검증 추가
+        if (maxDiscountAmount != null) {
+            validateDecimalDigits(maxDiscountAmount, AMOUNT_INTEGER_DIGITS, "최대 할인 금액");
+
+            if (maxDiscountAmount.signum() <= 0) {
+                throw new IllegalArgumentException("최대 할인 금액은 0원보다 커야 합니다.");
+            }
         }
 
         // 수정: 라이브 시청자 수 조건은 입력한 경우 1명 이상이어야 하도록 검증 추가
@@ -204,7 +216,14 @@ public class ShopCouponModel {
         }
 
         if (discountType == DiscountType.FIXED) {
-            if (discountAmount == null || discountAmount.signum() <= 0) {
+            if (discountAmount == null) {
+                throw new IllegalArgumentException("정액 할인은 할인 금액이 필수입니다.");
+            }
+
+            // 수정: 저장 시 0.00으로 바뀌지 않도록 자릿수를 먼저 검증한 뒤 양수 여부 확인
+            validateDecimalDigits(discountAmount, AMOUNT_INTEGER_DIGITS, "할인 금액");
+
+            if (discountAmount.signum() <= 0) {
                 throw new IllegalArgumentException("정액 할인은 할인 금액이 0원보다 커야 합니다.");
             }
 
@@ -214,13 +233,35 @@ public class ShopCouponModel {
         }
 
         if (discountType == DiscountType.PERCENT) {
-            if (discountRate == null || discountRate.signum() <= 0 || discountRate.compareTo(MAX_DISCOUNT_RATE) > 0) {
+            if (discountRate == null) {
+                throw new IllegalArgumentException("정률 할인은 할인율이 필수입니다.");
+            }
+
+            // 수정: 저장 시 0.00으로 바뀌지 않도록 자릿수를 먼저 검증한 뒤 범위 확인
+            validateDecimalDigits(discountRate, RATE_INTEGER_DIGITS, "할인율");
+
+            if (discountRate.signum() <= 0 || discountRate.compareTo(MAX_DISCOUNT_RATE) > 0) {
                 throw new IllegalArgumentException("정률 할인은 할인율이 0% 초과 100% 이하여야 합니다.");
             }
 
             if (discountAmount != null) {
                 throw new IllegalArgumentException("정률 할인에는 할인 금액을 입력할 수 없습니다.");
             }
+        }
+    }
+
+    // 수정: 소수점 둘째 자리까지만 허용하고 정수 부분 자릿수가 컬럼 범위를 넘지 않는지 검증
+    private void validateDecimalDigits(BigDecimal value, int maxIntegerDigits, String fieldName) {
+        BigDecimal normalizedValue = value.stripTrailingZeros();
+
+        if (normalizedValue.scale() > DECIMAL_SCALE) {
+            throw new IllegalArgumentException(fieldName + "은(는) 소수점 둘째 자리까지만 입력할 수 있습니다.");
+        }
+
+        int integerDigits = normalizedValue.precision() - normalizedValue.scale();
+
+        if (integerDigits > maxIntegerDigits) {
+            throw new IllegalArgumentException(fieldName + "이(가) 허용 범위를 초과했습니다.");
         }
     }
 

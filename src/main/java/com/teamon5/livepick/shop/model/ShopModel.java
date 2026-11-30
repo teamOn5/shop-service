@@ -45,7 +45,8 @@ public class ShopModel {
     public void changeOperatingStatus(ShopStatus newStatus) {
         validateNotDeleted();
 
-        if (shopStatus == ShopStatus.PENDING || shopStatus == ShopStatus.SUSPENDED) {
+        // 수정: 현재 상태가 영업/휴업일 때만 변경 가능하도록 변경 (상태가 null이어도 거부)
+        if (shopStatus != ShopStatus.ACTIVE && shopStatus != ShopStatus.INACTIVE) {
             throw new IllegalStateException("승인 대기 또는 정지 상태에서는 영업 상태를 변경할 수 없습니다.");
         }
 
