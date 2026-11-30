@@ -18,4 +18,11 @@ public class ShopFinder {
                 .filter(shopModel -> !shopModel.isDeleted())
                 .orElseThrow(() -> new IllegalArgumentException("존재하지 않는 쇼핑몰입니다."));
     }
+
+    // 수정: 쇼핑몰 정보를 수정할 때 사용 (트랜잭션이 끝날 때까지 다른 수정 요청은 대기)
+    public ShopModel getShopForUpdate(String shopUuid) {
+        return shopRepository.findByShopUuidForUpdate(shopUuid)
+                .filter(shopModel -> !shopModel.isDeleted())
+                .orElseThrow(() -> new IllegalArgumentException("존재하지 않는 쇼핑몰입니다."));
+    }
 }

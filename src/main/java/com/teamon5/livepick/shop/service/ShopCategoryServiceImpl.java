@@ -38,7 +38,8 @@ public class ShopCategoryServiceImpl implements ShopCategoryService {
 
         validateCategoryIds(categoryIds);
 
-        ShopModel shopModel = shopFinder.getShop(shopUuid);
+        // 수정: 동시 수정 시 변경 내용이 덮어써지지 않도록 쇼핑몰 행을 잠그고 조회
+        ShopModel shopModel = shopFinder.getShopForUpdate(shopUuid);
 
         shopCategoryRepository.replaceCategories(shopModel.getShopId(), categoryIds);
 

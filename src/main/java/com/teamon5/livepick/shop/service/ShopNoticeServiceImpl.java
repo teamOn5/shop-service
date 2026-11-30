@@ -67,7 +67,8 @@ public class ShopNoticeServiceImpl implements ShopNoticeService {
     @Override
     @Transactional
     public ShopNoticeResponse updateNotice(String shopUuid, String noticeUuid, ShopNoticeUpdateRequest request) {
-        ShopNoticeModel noticeModel = findNotice(shopUuid, noticeUuid);
+        // 수정: 삭제와 동시에 들어와도 삭제된 공지가 되살아나지 않도록 공지 행을 잠그고 조회
+        ShopNoticeModel noticeModel = findNoticeForUpdate(shopUuid, noticeUuid);
 
         noticeModel.update(request.noticeTitle(), request.noticeContent(), request.isPinned());
 
@@ -78,7 +79,8 @@ public class ShopNoticeServiceImpl implements ShopNoticeService {
     @Override
     @Transactional
     public void deleteNotice(String shopUuid, String noticeUuid) {
-        ShopNoticeModel noticeModel = findNotice(shopUuid, noticeUuid);
+        // 수정: 수정과 동시에 들어와도 순서대로 처리되도록 공지 행을 잠그고 조회
+        ShopNoticeModel noticeModel = findNoticeForUpdate(shopUuid, noticeUuid);
 
         noticeModel.delete();
 
@@ -90,6 +92,16 @@ public class ShopNoticeServiceImpl implements ShopNoticeService {
         ShopModel shopModel = shopFinder.getShop(shopUuid);
 
         return shopNoticeRepository.findByNoticeUuid(noticeUuid)
+                .filter(noticeModel -> noticeModel.getShopId().equals(shopModel.getShopId()))
+                .filter(noticeModel -> !noticeModel.isDeleted())
+                .orElseThrow(() -> new IllegalArgumentException("존재하지 않는 공지입니다."));
+    }
+
+    // 수정: 수정·삭제용으로 해당 쇼핑몰의 삭제되지 않은 공지를 잠그고 조회
+    private ShopNoticeModel findNoticeForUpdate(String shopUuid, String noticeUuid) {
+        ShopModel shopModel = shopFinder.getShop(shopUuid);
+
+        return shopNoticeRepository.findByNoticeUuidForUpdate(noticeUuid)
                 .filter(noticeModel -> noticeModel.getShopId().equals(shopModel.getShopId()))
                 .filter(noticeModel -> !noticeModel.isDeleted())
                 .orElseThrow(() -> new IllegalArgumentException("존재하지 않는 공지입니다."));

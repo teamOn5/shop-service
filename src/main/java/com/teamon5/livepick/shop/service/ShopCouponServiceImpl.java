@@ -77,7 +77,8 @@ public class ShopCouponServiceImpl implements ShopCouponService {
     @Override
     @Transactional
     public ShopCouponResponse updateCoupon(String shopUuid, String couponUuid, ShopCouponUpdateRequest request) {
-        ShopCouponModel couponModel = findCoupon(shopUuid, couponUuid);
+        // 수정: 비활성화·발급과 동시에 들어와도 최신 상태를 덮어쓰지 않도록 쿠폰 행을 잠그고 조회
+        ShopCouponModel couponModel = findCouponForUpdate(shopUuid, couponUuid);
 
         couponModel.update(
                 request.couponName(),
@@ -101,7 +102,8 @@ public class ShopCouponServiceImpl implements ShopCouponService {
     @Override
     @Transactional
     public void deactivateCoupon(String shopUuid, String couponUuid) {
-        ShopCouponModel couponModel = findCoupon(shopUuid, couponUuid);
+        // 수정: 수정과 동시에 들어와도 순서대로 처리되도록 쿠폰 행을 잠그고 조회
+        ShopCouponModel couponModel = findCouponForUpdate(shopUuid, couponUuid);
 
         couponModel.deactivate();
 
@@ -124,6 +126,15 @@ public class ShopCouponServiceImpl implements ShopCouponService {
         ShopModel shopModel = shopFinder.getShop(shopUuid);
 
         return shopCouponRepository.findByCouponUuid(couponUuid)
+                .filter(couponModel -> couponModel.getShopId().equals(shopModel.getShopId()))
+                .orElseThrow(() -> new IllegalArgumentException("존재하지 않는 쿠폰입니다."));
+    }
+
+    // 수정: 수정·비활성화용으로 해당 쇼핑몰의 쿠폰을 잠그고 조회
+    private ShopCouponModel findCouponForUpdate(String shopUuid, String couponUuid) {
+        ShopModel shopModel = shopFinder.getShop(shopUuid);
+
+        return shopCouponRepository.findByCouponUuidForUpdate(couponUuid)
                 .filter(couponModel -> couponModel.getShopId().equals(shopModel.getShopId()))
                 .orElseThrow(() -> new IllegalArgumentException("존재하지 않는 쿠폰입니다."));
     }

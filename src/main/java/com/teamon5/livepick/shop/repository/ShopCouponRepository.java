@@ -10,6 +10,9 @@ public interface ShopCouponRepository {
 
     Optional<ShopCouponModel> findByCouponUuid(String couponUuid);
 
+    // 수정: 수정·비활성화 작업용으로 쿠폰 행을 잠그고 조회하는 메서드 추가
+    Optional<ShopCouponModel> findByCouponUuidForUpdate(String couponUuid);
+
     List<ShopCouponModel> findAllByShopId(Long shopId, int page, int size);
 
     long countByShopId(Long shopId);

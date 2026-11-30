@@ -31,7 +31,8 @@ public class ShopServiceImpl implements ShopService {
     @Override
     @Transactional
     public ShopResponse updateShop(String shopUuid, ShopUpdateRequest request) {
-        ShopModel shopModel = shopFinder.getShop(shopUuid);
+        // 수정: 동시 수정 시 변경 내용이 덮어써지지 않도록 쇼핑몰 행을 잠그고 조회
+        ShopModel shopModel = shopFinder.getShopForUpdate(shopUuid);
 
         shopModel.updateInfo(
                 request.shopName(),
@@ -47,7 +48,8 @@ public class ShopServiceImpl implements ShopService {
     @Override
     @Transactional
     public ShopResponse changeOperatingStatus(String shopUuid, ShopOperatingStatusRequest request) {
-        ShopModel shopModel = shopFinder.getShop(shopUuid);
+        // 수정: 동시 수정 시 변경 내용이 덮어써지지 않도록 쇼핑몰 행을 잠그고 조회
+        ShopModel shopModel = shopFinder.getShopForUpdate(shopUuid);
 
         shopModel.changeOperatingStatus(request.shopStatus());
 
@@ -69,7 +71,8 @@ public class ShopServiceImpl implements ShopService {
             String shopUuid,
             ShopCustomerServiceUpdateRequest request
     ) {
-        ShopModel shopModel = shopFinder.getShop(shopUuid);
+        // 수정: 동시 수정 시 변경 내용이 덮어써지지 않도록 쇼핑몰 행을 잠그고 조회
+        ShopModel shopModel = shopFinder.getShopForUpdate(shopUuid);
 
         shopModel.updateCustomerService(request.customerServicePhone(), request.customerServiceEmail());
 

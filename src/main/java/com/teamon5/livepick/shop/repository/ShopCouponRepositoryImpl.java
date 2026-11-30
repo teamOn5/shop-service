@@ -24,6 +24,13 @@ public class ShopCouponRepositoryImpl implements ShopCouponRepository {
                 .map(ShopCoupon::toModel);
     }
 
+    // 수정: 수정·비활성화 작업용으로 쿠폰 행을 잠그고 조회
+    @Override
+    public Optional<ShopCouponModel> findByCouponUuidForUpdate(String couponUuid) {
+        return shopCouponJpaRepository.findByCouponUuidForUpdate(couponUuid)
+                .map(ShopCoupon::toModel);
+    }
+
     // 쇼핑몰 쿠폰 목록 조회 (최신 등록순)
     @Override
     public List<ShopCouponModel> findAllByShopId(Long shopId, int page, int size) {

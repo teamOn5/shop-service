@@ -32,7 +32,8 @@ public class ShopBusinessInfoServiceImpl implements ShopBusinessInfoService {
     @Override
     @Transactional
     public ShopBusinessInfoResponse updateBusinessInfo(String shopUuid, ShopBusinessInfoUpdateRequest request) {
-        ShopModel shopModel = shopFinder.getShop(shopUuid);
+        // 수정: 동시 수정 시 변경 내용이 덮어써지지 않도록 쇼핑몰 행을 잠그고 조회
+        ShopModel shopModel = shopFinder.getShopForUpdate(shopUuid);
         Long shopId = shopModel.getShopId();
 
         if (shopBusinessInfoRepository.existsByBusinessNumberAndShopIdNot(request.businessNumber(), shopId)) {
@@ -75,7 +76,8 @@ public class ShopBusinessInfoServiceImpl implements ShopBusinessInfoService {
     @Override
     @Transactional
     public ShopBusinessInfoResponse requestVerification(String shopUuid) {
-        ShopModel shopModel = shopFinder.getShop(shopUuid);
+        // 수정: 동시 수정 시 변경 내용이 덮어써지지 않도록 쇼핑몰 행을 잠그고 조회
+        ShopModel shopModel = shopFinder.getShopForUpdate(shopUuid);
         ShopBusinessInfoModel businessInfoModel = findBusinessInfo(shopModel.getShopId());
 
         businessInfoModel.requestVerification();

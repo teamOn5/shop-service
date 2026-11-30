@@ -20,6 +20,13 @@ public class ShopRepositoryImpl implements ShopRepository {
                 .map(Shop::toModel);
     }
 
+    // 수정: 수정 작업용으로 쇼핑몰 행을 잠그고 조회
+    @Override
+    public Optional<ShopModel> findByShopUuidForUpdate(String shopUuid) {
+        return shopJpaRepository.findByShopUuidForUpdate(shopUuid)
+                .map(Shop::toModel);
+    }
+
     // 쇼핑몰 저장
     @Override
     public ShopModel save(ShopModel shopModel) {
