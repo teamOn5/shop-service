@@ -44,7 +44,8 @@ public class ShopSubscriptionServiceImpl implements ShopSubscriptionService {
     @Override
     @Transactional
     public ShopSubscriptionResponse subscribe(String shopUuid, String subscriberUuid) {
-        ShopModel shopModel = shopFinder.getShop(shopUuid);
+        // 수정: 구독 버튼을 연속으로 눌러도 중복 구독이 생기지 않고 요청 순서대로 처리되도록 쇼핑몰 행을 잠그고 조회
+        ShopModel shopModel = shopFinder.getShopForUpdate(shopUuid);
 
         Optional<ShopSubscriptionModel> existingSubscription = shopSubscriptionRepository
                 .findByShopIdAndSubscriberUuid(shopModel.getShopId(), subscriberUuid);
@@ -66,7 +67,8 @@ public class ShopSubscriptionServiceImpl implements ShopSubscriptionService {
     @Override
     @Transactional
     public ShopSubscriptionResponse unsubscribe(String shopUuid, String subscriberUuid) {
-        ShopModel shopModel = shopFinder.getShop(shopUuid);
+        // 수정: 구독과 해지가 연속으로 들어와도 요청 순서대로 처리되도록 쇼핑몰 행을 잠그고 조회
+        ShopModel shopModel = shopFinder.getShopForUpdate(shopUuid);
 
         ShopSubscriptionModel subscriptionModel = shopSubscriptionRepository
                 .findByShopIdAndSubscriberUuid(shopModel.getShopId(), subscriberUuid)
