@@ -120,6 +120,11 @@ public class ShopCouponModel {
         this.isActive = false;
     }
 
+    // 수정: 라이브 시청자 수 조건이 있으면 라이브 쿠폰, 없으면 일반 쿠폰
+    public boolean isLiveCoupon() {
+        return requiredLiveViewerCount != null;
+    }
+
     // 현재 발급 가능한 쿠폰인지 확인 (활성 상태, 발급 기간, 남은 수량)
     public boolean isIssuable(LocalDateTime now) {
         if (!Boolean.TRUE.equals(isActive)) {
