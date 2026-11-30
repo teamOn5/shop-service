@@ -1,0 +1,36 @@
+package com.teamon5.livepick.shop.repository;
+
+import com.teamon5.livepick.shop.entity.ShopBusinessInfo;
+import com.teamon5.livepick.shop.model.ShopBusinessInfoModel;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Repository;
+
+import java.util.Optional;
+
+@Repository
+@RequiredArgsConstructor
+public class ShopBusinessInfoRepositoryImpl implements ShopBusinessInfoRepository {
+
+    private final ShopBusinessInfoJpaRepository shopBusinessInfoJpaRepository;
+
+    // 쇼핑몰 ID로 사업자 정보 조회 (사업자 정보의 기본키가 shop_id)
+    @Override
+    public Optional<ShopBusinessInfoModel> findByShopId(Long shopId) {
+        return shopBusinessInfoJpaRepository.findById(shopId)
+                .map(ShopBusinessInfo::toModel);
+    }
+
+    // 사업자 등록 번호 중복 여부 확인
+    @Override
+    public boolean existsByBusinessNumber(String businessNumber) {
+        return shopBusinessInfoJpaRepository.existsByBusinessNumber(businessNumber);
+    }
+
+    // 사업자 정보 저장
+    @Override
+    public ShopBusinessInfoModel save(ShopBusinessInfoModel businessInfoModel) {
+        ShopBusinessInfo savedBusinessInfo = shopBusinessInfoJpaRepository.save(ShopBusinessInfo.from(businessInfoModel));
+
+        return savedBusinessInfo.toModel();
+    }
+}

@@ -1,0 +1,51 @@
+package com.teamon5.livepick.shop.repository;
+
+import com.teamon5.livepick.shop.entity.ShopNotice;
+import com.teamon5.livepick.shop.model.ShopNoticeModel;
+import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
+import org.springframework.stereotype.Repository;
+
+import java.util.List;
+import java.util.Optional;
+
+@Repository
+@RequiredArgsConstructor
+public class ShopNoticeRepositoryImpl implements ShopNoticeRepository {
+
+    private final ShopNoticeJpaRepository shopNoticeJpaRepository;
+
+    // 공지 UUID로 조회
+    @Override
+    public Optional<ShopNoticeModel> findByNoticeUuid(String noticeUuid) {
+        return shopNoticeJpaRepository.findByNoticeUuid(noticeUuid)
+                .map(ShopNotice::toModel);
+    }
+
+    // 쇼핑몰 공지 목록 조회 (삭제된 공지 제외, 상단 고정 우선 후 최신 게시순)
+    @Override
+    public List<ShopNoticeModel> findAllByShopId(Long shopId, int page, int size) {
+        Sort sort = Sort.by(Sort.Order.desc("isPinned"), Sort.Order.desc("publishedAt"));
+        PageRequest pageRequest = PageRequest.of(page, size, sort);
+
+        return shopNoticeJpaRepository.findAllByShopIdAndDeletedAtIsNull(shopId, pageRequest)
+                .stream()
+                .map(ShopNotice::toModel)
+                .toList();
+    }
+
+    // 쇼핑몰 공지 전체 개수 조회 (삭제된 공지 제외)
+    @Override
+    public long countByShopId(Long shopId) {
+        return shopNoticeJpaRepository.countByShopIdAndDeletedAtIsNull(shopId);
+    }
+
+    // 공지 저장
+    @Override
+    public ShopNoticeModel save(ShopNoticeModel noticeModel) {
+        ShopNotice savedNotice = shopNoticeJpaRepository.save(ShopNotice.from(noticeModel));
+
+        return savedNotice.toModel();
+    }
+}
