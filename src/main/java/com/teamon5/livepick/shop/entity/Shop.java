@@ -1,26 +1,32 @@
 package com.teamon5.livepick.shop.entity;
 
+import com.teamon5.livepick.shop.model.ShopModel;
 import com.teamon5.livepick.shop.model.ShopStatus;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EntityListeners;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.PrePersist;
-import jakarta.persistence.PreUpdate;
 import jakarta.persistence.Table;
 import lombok.AccessLevel;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+import org.springframework.data.annotation.CreatedDate;
+import org.springframework.data.annotation.LastModifiedDate;
+import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
 import java.time.LocalDateTime;
 import java.util.UUID;
 
 @Entity
 @Table(name = "shop")
+// 수정: 등록일과 수정일을 JPA Auditing으로 자동 입력
+@EntityListeners(AuditingEntityListener.class)
 @Getter
 // 수정: JPA 전용 기본 생성자는 외부에서 사용하지 못하도록 protected로 제한
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
@@ -64,9 +70,13 @@ public class Shop {
     @Column(name = "banner_media_id")
     private Long bannerMediaId;
 
-    @Column(name = "created_at", nullable = false)
+    // 수정: 등록 시 등록일 자동 입력
+    @CreatedDate
+    @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
+    // 수정: 등록 및 수정 시 수정일 자동 입력
+    @LastModifiedDate
     @Column(name = "updated_at", nullable = false)
     private LocalDateTime updatedAt;
 
@@ -107,6 +117,46 @@ public class Shop {
         this.deletedAt = deletedAt;
     }
 
+    // 수정: Model을 Entity로 변환하는 메서드 추가
+    public static Shop from(ShopModel shopModel) {
+        return Shop.builder()
+                .shopId(shopModel.getShopId())
+                .shopUuid(shopModel.getShopUuid())
+                .shopName(shopModel.getShopName())
+                .shopDescription(shopModel.getShopDescription())
+                .shopUrl(shopModel.getShopUrl())
+                .shopStatus(shopModel.getShopStatus())
+                .customerServicePhone(shopModel.getCustomerServicePhone())
+                .customerServiceEmail(shopModel.getCustomerServiceEmail())
+                .shopAddress(shopModel.getShopAddress())
+                .logoMediaId(shopModel.getLogoMediaId())
+                .bannerMediaId(shopModel.getBannerMediaId())
+                .createdAt(shopModel.getCreatedAt())
+                .updatedAt(shopModel.getUpdatedAt())
+                .deletedAt(shopModel.getDeletedAt())
+                .build();
+    }
+
+    // 수정: Entity를 Model로 변환하는 메서드 추가
+    public ShopModel toModel() {
+        return ShopModel.builder()
+                .shopId(shopId)
+                .shopUuid(shopUuid)
+                .shopName(shopName)
+                .shopDescription(shopDescription)
+                .shopUrl(shopUrl)
+                .shopStatus(shopStatus)
+                .customerServicePhone(customerServicePhone)
+                .customerServiceEmail(customerServiceEmail)
+                .shopAddress(shopAddress)
+                .logoMediaId(logoMediaId)
+                .bannerMediaId(bannerMediaId)
+                .createdAt(createdAt)
+                .updatedAt(updatedAt)
+                .deletedAt(deletedAt)
+                .build();
+    }
+
     @PrePersist
     protected void onCreate() {
         if (shopUuid == null) {
@@ -118,19 +168,6 @@ public class Shop {
             shopStatus = ShopStatus.PENDING;
         }
 
-        LocalDateTime now = LocalDateTime.now();
-
-        if (createdAt == null) {
-            createdAt = now;
-        }
-
-        if (updatedAt == null) {
-            updatedAt = now;
-        }
-    }
-
-    @PreUpdate
-    protected void onUpdate() {
-        updatedAt = LocalDateTime.now();
+        // 수정: 등록일, 수정일은 JPA Auditing이 입력하므로 직접 설정하는 코드와 @PreUpdate 제거
     }
 }

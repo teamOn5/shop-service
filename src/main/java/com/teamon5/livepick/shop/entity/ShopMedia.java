@@ -2,6 +2,7 @@ package com.teamon5.livepick.shop.entity;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EntityListeners;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
@@ -11,6 +12,8 @@ import lombok.AccessLevel;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+import org.springframework.data.annotation.CreatedDate;
+import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
 import java.time.LocalDateTime;
 import java.util.UUID;
@@ -18,6 +21,8 @@ import java.util.UUID;
 // 수정: DB 명세에 없는 shop_id, sort_order, is_representative, deleted_at 컬럼 제거
 @Entity
 @Table(name = "shop_media")
+// 수정: 등록일을 JPA Auditing으로 자동 입력
+@EntityListeners(AuditingEntityListener.class)
 @Getter
 // 수정: JPA 전용 기본 생성자는 외부에서 사용하지 못하도록 protected로 제한
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
@@ -53,7 +58,9 @@ public class ShopMedia {
     @Column(name = "media_type", nullable = false, length = 30)
     private String mediaType;
 
-    @Column(name = "created_at", nullable = false)
+    // 수정: 등록 시 등록일 자동 입력
+    @CreatedDate
+    @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
     // 수정: Model에서 Entity로 변환할 때 사용할 Builder 생성자 추가
@@ -88,8 +95,6 @@ public class ShopMedia {
             mediaUuid = UUID.randomUUID().toString();
         }
 
-        if (createdAt == null) {
-            createdAt = LocalDateTime.now();
-        }
+        // 수정: 등록일은 JPA Auditing이 입력하므로 직접 설정하는 코드 제거
     }
 }

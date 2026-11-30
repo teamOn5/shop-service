@@ -1,5 +1,6 @@
 package com.teamon5.livepick.shop.entity;
 
+import com.teamon5.livepick.shop.model.ShopSubscriptionModel;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -55,6 +56,30 @@ public class ShopSubscription {
         this.subscribedAt = subscribedAt;
         this.unsubscribedAt = unsubscribedAt;
         this.isActive = isActive;
+    }
+
+    // 수정: Model을 Entity로 변환하는 메서드 추가
+    public static ShopSubscription from(ShopSubscriptionModel subscriptionModel) {
+        return ShopSubscription.builder()
+                .subscriptionId(subscriptionModel.getSubscriptionId())
+                .shopId(subscriptionModel.getShopId())
+                .subscriberUuid(subscriptionModel.getSubscriberUuid())
+                .subscribedAt(subscriptionModel.getSubscribedAt())
+                .unsubscribedAt(subscriptionModel.getUnsubscribedAt())
+                .isActive(subscriptionModel.getIsActive())
+                .build();
+    }
+
+    // 수정: Entity를 Model로 변환하는 메서드 추가
+    public ShopSubscriptionModel toModel() {
+        return ShopSubscriptionModel.builder()
+                .subscriptionId(subscriptionId)
+                .shopId(shopId)
+                .subscriberUuid(subscriberUuid)
+                .subscribedAt(subscribedAt)
+                .unsubscribedAt(unsubscribedAt)
+                .isActive(isActive)
+                .build();
     }
 
     @PrePersist

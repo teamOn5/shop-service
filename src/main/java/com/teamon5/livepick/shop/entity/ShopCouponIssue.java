@@ -1,6 +1,7 @@
 package com.teamon5.livepick.shop.entity;
 
 import com.teamon5.livepick.shop.model.CouponIssueStatus;
+import com.teamon5.livepick.shop.model.ShopCouponIssueModel;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -68,6 +69,32 @@ public class ShopCouponIssue {
         this.issuedAt = issuedAt;
         this.usedAt = usedAt;
         this.expiredAt = expiredAt;
+    }
+
+    // 수정: Model을 Entity로 변환하는 메서드 추가
+    public static ShopCouponIssue from(ShopCouponIssueModel couponIssueModel) {
+        return ShopCouponIssue.builder()
+                .couponIssueId(couponIssueModel.getCouponIssueId())
+                .couponId(couponIssueModel.getCouponId())
+                .userUuid(couponIssueModel.getUserUuid())
+                .issueStatus(couponIssueModel.getIssueStatus())
+                .issuedAt(couponIssueModel.getIssuedAt())
+                .usedAt(couponIssueModel.getUsedAt())
+                .expiredAt(couponIssueModel.getExpiredAt())
+                .build();
+    }
+
+    // 수정: Entity를 Model로 변환하는 메서드 추가
+    public ShopCouponIssueModel toModel() {
+        return ShopCouponIssueModel.builder()
+                .couponIssueId(couponIssueId)
+                .couponId(couponId)
+                .userUuid(userUuid)
+                .issueStatus(issueStatus)
+                .issuedAt(issuedAt)
+                .usedAt(usedAt)
+                .expiredAt(expiredAt)
+                .build();
     }
 
     @PrePersist
