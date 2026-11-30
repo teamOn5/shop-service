@@ -1,21 +1,38 @@
+
 package com.teamon5.livepick.shop.entity;
 
+import com.teamon5.livepick.shop.model.ShopModel;
+import com.teamon5.livepick.shop.model.ShopStatus;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EntityListeners;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
+import lombok.AccessLevel;
+import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+import org.springframework.data.annotation.CreatedDate;
+import org.springframework.data.annotation.LastModifiedDate;
+import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
 import java.time.LocalDateTime;
+import java.util.UUID;
 
 @Entity
 @Table(name = "shop")
+@EntityListeners(AuditingEntityListener.class)
 @Getter
-@NoArgsConstructor
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class Shop {
 
     @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "shop_id", nullable = false)
     private Long shopId;
 
@@ -31,8 +48,9 @@ public class Shop {
     @Column(name = "shop_url", length = 255)
     private String shopUrl;
 
+    @Enumerated(EnumType.STRING)
     @Column(name = "shop_status", nullable = false, length = 30)
-    private String shopStatus;
+    private ShopStatus shopStatus;
 
     @Column(name = "customer_service_phone", length = 30)
     private String customerServicePhone;
@@ -49,12 +67,96 @@ public class Shop {
     @Column(name = "banner_media_id")
     private Long bannerMediaId;
 
-    @Column(name = "created_at", nullable = false)
+    @CreatedDate
+    @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
+    @LastModifiedDate
     @Column(name = "updated_at", nullable = false)
     private LocalDateTime updatedAt;
 
     @Column(name = "deleted_at")
     private LocalDateTime deletedAt;
+
+    @Builder
+    private Shop(
+            Long shopId,
+            String shopUuid,
+            String shopName,
+            String shopDescription,
+            String shopUrl,
+            ShopStatus shopStatus,
+            String customerServicePhone,
+            String customerServiceEmail,
+            String shopAddress,
+            Long logoMediaId,
+            Long bannerMediaId,
+            LocalDateTime createdAt,
+            LocalDateTime updatedAt,
+            LocalDateTime deletedAt
+    ) {
+        this.shopId = shopId;
+        this.shopUuid = shopUuid;
+        this.shopName = shopName;
+        this.shopDescription = shopDescription;
+        this.shopUrl = shopUrl;
+        this.shopStatus = shopStatus;
+        this.customerServicePhone = customerServicePhone;
+        this.customerServiceEmail = customerServiceEmail;
+        this.shopAddress = shopAddress;
+        this.logoMediaId = logoMediaId;
+        this.bannerMediaId = bannerMediaId;
+        this.createdAt = createdAt;
+        this.updatedAt = updatedAt;
+        this.deletedAt = deletedAt;
+    }
+
+    public static Shop from(ShopModel shopModel) {
+        return Shop.builder()
+                .shopId(shopModel.getShopId())
+                .shopUuid(shopModel.getShopUuid())
+                .shopName(shopModel.getShopName())
+                .shopDescription(shopModel.getShopDescription())
+                .shopUrl(shopModel.getShopUrl())
+                .shopStatus(shopModel.getShopStatus())
+                .customerServicePhone(shopModel.getCustomerServicePhone())
+                .customerServiceEmail(shopModel.getCustomerServiceEmail())
+                .shopAddress(shopModel.getShopAddress())
+                .logoMediaId(shopModel.getLogoMediaId())
+                .bannerMediaId(shopModel.getBannerMediaId())
+                .createdAt(shopModel.getCreatedAt())
+                .updatedAt(shopModel.getUpdatedAt())
+                .deletedAt(shopModel.getDeletedAt())
+                .build();
+    }
+
+    public ShopModel toModel() {
+        return ShopModel.builder()
+                .shopId(shopId)
+                .shopUuid(shopUuid)
+                .shopName(shopName)
+                .shopDescription(shopDescription)
+                .shopUrl(shopUrl)
+                .shopStatus(shopStatus)
+                .customerServicePhone(customerServicePhone)
+                .customerServiceEmail(customerServiceEmail)
+                .shopAddress(shopAddress)
+                .logoMediaId(logoMediaId)
+                .bannerMediaId(bannerMediaId)
+                .createdAt(createdAt)
+                .updatedAt(updatedAt)
+                .deletedAt(deletedAt)
+                .build();
+    }
+
+    @PrePersist
+    protected void onCreate() {
+        if (shopUuid == null) {
+            shopUuid = UUID.randomUUID().toString();
+        }
+
+        if (shopStatus == null) {
+            shopStatus = ShopStatus.PENDING;
+        }
+    }
 }
