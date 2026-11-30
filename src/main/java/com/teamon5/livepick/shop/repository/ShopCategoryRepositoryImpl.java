@@ -13,6 +13,9 @@ public class ShopCategoryRepositoryImpl implements ShopCategoryRepository {
 
     private final ShopCategoryJpaRepository shopCategoryJpaRepository;
 
+    // 수정: 카테고리 교체 시 쇼핑몰 행 잠금에 사용
+    private final ShopJpaRepository shopJpaRepository;
+
     // 쇼핑몰에 등록된 카테고리 UUID 목록 조회
     @Override
     public List<String> findCategoryIdsByShopId(Long shopId) {
@@ -26,8 +29,10 @@ public class ShopCategoryRepositoryImpl implements ShopCategoryRepository {
     @Override
     @Transactional
     public void replaceCategories(Long shopId, List<String> categoryIds) {
+        // 수정: 같은 쇼핑몰의 교체 요청이 동시에 들어와도 순서대로 처리되도록 쇼핑몰 행을 먼저 잠금
+        shopJpaRepository.findByShopIdForUpdate(shopId);
+
         shopCategoryJpaRepository.deleteAllByShopId(shopId);
-        shopCategoryJpaRepository.flush();
 
         List<ShopCategory> shopCategories = categoryIds.stream()
                 .map(categoryId -> ShopCategory.builder()
