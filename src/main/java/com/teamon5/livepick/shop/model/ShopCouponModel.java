@@ -164,6 +164,16 @@ public class ShopCouponModel {
             throw new IllegalArgumentException("최소 주문 금액은 0원 이상이어야 합니다.");
         }
 
+        // 수정: 최대 할인 금액은 입력한 경우 0원보다 커야 하도록 검증 추가
+        if (maxDiscountAmount != null && maxDiscountAmount.signum() <= 0) {
+            throw new IllegalArgumentException("최대 할인 금액은 0원보다 커야 합니다.");
+        }
+
+        // 수정: 라이브 시청자 수 조건은 입력한 경우 1명 이상이어야 하도록 검증 추가
+        if (requiredLiveViewerCount != null && requiredLiveViewerCount < 1) {
+            throw new IllegalArgumentException("라이브 시청자 수 조건은 1명 이상이어야 합니다.");
+        }
+
         if (totalQuantity != null && totalQuantity < 1) {
             throw new IllegalArgumentException("총 발급 수량은 1개 이상이어야 합니다.");
         }
