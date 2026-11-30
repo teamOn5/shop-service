@@ -26,8 +26,11 @@ public class ShopSubscriptionRepositoryImpl implements ShopSubscriptionRepositor
     // 쇼핑몰의 구독 중인 회원 목록 조회 (최근 구독순)
     @Override
     public List<ShopSubscriptionModel> findActiveByShopId(Long shopId, int page, int size) {
-        // 수정: 구독일이 같을 때도 페이지 간 순서가 바뀌지 않도록 구독 ID를 보조 정렬 기준으로 추가
-        Sort sort = Sort.by(Sort.Order.desc("subscribedAt"), Sort.Order.desc("subscriptionId"));
+        // 구독일이 같을 때도 페이지 간 순서가 바뀌지 않도록 구독 ID를 보조 정렬 기준으로 추가
+        Sort sort = Sort.by(
+                Sort.Order.desc("subscribedAt"),
+                Sort.Order.desc("subscriptionId")
+        );
         PageRequest pageRequest = PageRequest.of(page, size, sort);
 
         return shopSubscriptionJpaRepository.findAllByShopIdAndIsActiveTrue(shopId, pageRequest)
