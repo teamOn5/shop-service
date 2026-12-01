@@ -73,6 +73,15 @@ public class ShopCouponServiceImpl implements ShopCouponService {
         return ShopCouponResponse.from(couponModel);
     }
 
+    // 수정: 다른 서비스에 제공하는 쿠폰 상세 조회 (쇼핑몰 UUID 없이 쿠폰 UUID로 조회)
+    @Override
+    public ShopCouponResponse getCouponForInternal(String couponUuid) {
+        ShopCouponModel couponModel = shopCouponRepository.findByCouponUuid(couponUuid)
+                .orElseThrow(() -> new IllegalArgumentException("존재하지 않는 쿠폰입니다."));
+
+        return ShopCouponResponse.from(couponModel);
+    }
+
     // 쿠폰 수정
     @Override
     @Transactional

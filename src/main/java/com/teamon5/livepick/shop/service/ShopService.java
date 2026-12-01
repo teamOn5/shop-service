@@ -3,6 +3,7 @@ package com.teamon5.livepick.shop.service;
 import com.teamon5.livepick.shop.dto.request.ShopCustomerServiceUpdateRequest;
 import com.teamon5.livepick.shop.dto.request.ShopOperatingStatusRequest;
 import com.teamon5.livepick.shop.dto.request.ShopUpdateRequest;
+import com.teamon5.livepick.shop.dto.response.InternalShopResponse;
 import com.teamon5.livepick.shop.dto.response.ShopCustomerServiceResponse;
 import com.teamon5.livepick.shop.dto.response.ShopResponse;
 
@@ -11,6 +12,9 @@ public interface ShopService {
 
     // 쇼핑몰 정보 조회
     ShopResponse getShop(String shopUuid);
+
+    // 수정: 다른 서비스에 제공하는 쇼핑몰 식별자·운영 상태 조회 추가
+    InternalShopResponse getShopForInternal(String shopUuid);
 
     // 쇼핑몰 기본 정보 수정
     ShopResponse updateShop(String shopUuid, ShopUpdateRequest request);
