@@ -5,6 +5,8 @@ import com.teamon5.livepick.shop.dto.request.ShopNoticeUpdateRequest;
 import com.teamon5.livepick.shop.dto.response.ShopNoticeResponse;
 import com.teamon5.livepick.shop.service.ShopNoticeService;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.web.PagedModel;
 import org.springframework.http.HttpStatus;
@@ -30,8 +32,11 @@ public class ShopNoticeController {
     @GetMapping
     public ResponseEntity<PagedModel<ShopNoticeResponse>> getNotices(
             @PathVariable String shopUuid,
-            @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "20") int size
+            // 수정: 잘못된 page, size 요청은 서비스까지 가지 않고 400(Bad Request)으로 응답
+            @RequestParam(defaultValue = "0") @Min(value = 0, message = "페이지 번호는 0 이상이어야 합니다.") int page,
+            @RequestParam(defaultValue = "20")
+            @Min(value = 1, message = "페이지 크기는 1 이상이어야 합니다.")
+            @Max(value = 100, message = "페이지 크기는 100 이하여야 합니다.") int size
     ) {
         return ResponseEntity.ok(new PagedModel<>(shopNoticeService.getNotices(shopUuid, page, size)));
     }
