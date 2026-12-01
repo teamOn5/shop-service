@@ -21,10 +21,11 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+// 오너와 직원이 함께 사용하는 공지 관리 API
 @RestController
 @RequiredArgsConstructor
-@RequestMapping("/api/v1/shops/{shopUuid}/notices")
-public class ShopNoticeController {
+@RequestMapping({"/api/v1/owner/shop/{shopUuid}/notices", "/api/v1/staff/shop/{shopUuid}/notices"})
+public class ShopNoticeManagementController {
 
     private final ShopNoticeService shopNoticeService;
 
@@ -32,7 +33,6 @@ public class ShopNoticeController {
     @GetMapping
     public ResponseEntity<PagedModel<ShopNoticeResponse>> getNotices(
             @PathVariable String shopUuid,
-            // 수정: 잘못된 page, size 요청은 서비스까지 가지 않고 400(Bad Request)으로 응답
             @RequestParam(defaultValue = "0") @Min(value = 0, message = "페이지 번호는 0 이상이어야 합니다.") int page,
             @RequestParam(defaultValue = "20")
             @Min(value = 1, message = "페이지 크기는 1 이상이어야 합니다.")

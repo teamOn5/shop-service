@@ -19,4 +19,9 @@ public record ShopSubscriptionResponse(
                 subscriptionModel.getUnsubscribedAt()
         );
     }
+
+    // 수정: 한 번도 구독한 적이 없는 사용자의 구독 상태 응답 추가
+    public static ShopSubscriptionResponse notSubscribed(String shopUuid) {
+        return new ShopSubscriptionResponse(shopUuid, false, null, null);
+    }
 }
