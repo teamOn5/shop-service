@@ -3,6 +3,7 @@ package com.teamon5.livepick.shop.service;
 import com.teamon5.livepick.shop.dto.request.ShopCustomerServiceUpdateRequest;
 import com.teamon5.livepick.shop.dto.request.ShopOperatingStatusRequest;
 import com.teamon5.livepick.shop.dto.request.ShopUpdateRequest;
+import com.teamon5.livepick.shop.dto.response.InternalShopResponse;
 import com.teamon5.livepick.shop.dto.response.ShopCustomerServiceResponse;
 import com.teamon5.livepick.shop.dto.response.ShopResponse;
 import com.teamon5.livepick.shop.model.ShopModel;
@@ -27,11 +28,19 @@ public class ShopServiceImpl implements ShopService {
         return ShopResponse.from(shopModel);
     }
 
+    // 다른 서비스에 제공하는 쇼핑몰 식별자·운영 상태 조회
+    @Override
+    public InternalShopResponse getShopForInternal(String shopUuid) {
+        ShopModel shopModel = shopFinder.getShop(shopUuid);
+
+        return InternalShopResponse.from(shopModel);
+    }
+
     // 쇼핑몰 기본 정보 수정
     @Override
     @Transactional
     public ShopResponse updateShop(String shopUuid, ShopUpdateRequest request) {
-        // 수정: 동시 수정 시 변경 내용이 덮어써지지 않도록 쇼핑몰 행을 잠그고 조회
+        // 동시 수정 시 변경 내용이 덮어써지지 않도록 쇼핑몰 행을 잠그고 조회
         ShopModel shopModel = shopFinder.getShopForUpdate(shopUuid);
 
         shopModel.updateInfo(
@@ -48,7 +57,7 @@ public class ShopServiceImpl implements ShopService {
     @Override
     @Transactional
     public ShopResponse changeOperatingStatus(String shopUuid, ShopOperatingStatusRequest request) {
-        // 수정: 동시 수정 시 변경 내용이 덮어써지지 않도록 쇼핑몰 행을 잠그고 조회
+        // 동시 수정 시 변경 내용이 덮어써지지 않도록 쇼핑몰 행을 잠그고 조회
         ShopModel shopModel = shopFinder.getShopForUpdate(shopUuid);
 
         shopModel.changeOperatingStatus(request.shopStatus());
@@ -71,10 +80,13 @@ public class ShopServiceImpl implements ShopService {
             String shopUuid,
             ShopCustomerServiceUpdateRequest request
     ) {
-        // 수정: 동시 수정 시 변경 내용이 덮어써지지 않도록 쇼핑몰 행을 잠그고 조회
+        // 동시 수정 시 변경 내용이 덮어써지지 않도록 쇼핑몰 행을 잠그고 조회
         ShopModel shopModel = shopFinder.getShopForUpdate(shopUuid);
 
-        shopModel.updateCustomerService(request.customerServicePhone(), request.customerServiceEmail());
+        shopModel.updateCustomerService(
+                request.customerServicePhone(),
+                request.customerServiceEmail()
+        );
 
         return ShopCustomerServiceResponse.from(shopRepository.save(shopModel));
     }
