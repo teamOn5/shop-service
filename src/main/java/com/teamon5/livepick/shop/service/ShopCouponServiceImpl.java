@@ -35,6 +35,7 @@ public class ShopCouponServiceImpl implements ShopCouponService {
                 .stream()
                 .map(ShopCouponResponse::from)
                 .toList();
+
         long totalCount = shopCouponRepository.countByShopId(shopModel.getShopId());
 
         return new PageImpl<>(coupons, PageRequest.of(page, size), totalCount);
@@ -73,7 +74,7 @@ public class ShopCouponServiceImpl implements ShopCouponService {
         return ShopCouponResponse.from(couponModel);
     }
 
-    // 수정: 다른 서비스에 제공하는 쿠폰 상세 조회 (쇼핑몰 UUID 없이 쿠폰 UUID로 조회)
+    // 다른 서비스에 제공하는 쿠폰 상세 조회 (쇼핑몰 UUID 없이 쿠폰 UUID로 조회)
     @Override
     public ShopCouponResponse getCouponForInternal(String couponUuid) {
         ShopCouponModel couponModel = shopCouponRepository.findByCouponUuid(couponUuid)
@@ -86,7 +87,7 @@ public class ShopCouponServiceImpl implements ShopCouponService {
     @Override
     @Transactional
     public ShopCouponResponse updateCoupon(String shopUuid, String couponUuid, ShopCouponUpdateRequest request) {
-        // 수정: 비활성화·발급과 동시에 들어와도 최신 상태를 덮어쓰지 않도록 쿠폰 행을 잠그고 조회
+        // 비활성화·발급과 동시에 들어와도 최신 상태를 덮어쓰지 않도록 쿠폰 행을 잠그고 조회
         ShopCouponModel couponModel = findCouponForUpdate(shopUuid, couponUuid);
 
         couponModel.update(
@@ -111,7 +112,7 @@ public class ShopCouponServiceImpl implements ShopCouponService {
     @Override
     @Transactional
     public void deactivateCoupon(String shopUuid, String couponUuid) {
-        // 수정: 수정과 동시에 들어와도 순서대로 처리되도록 쿠폰 행을 잠그고 조회
+        // 수정과 동시에 들어와도 순서대로 처리되도록 쿠폰 행을 잠그고 조회
         ShopCouponModel couponModel = findCouponForUpdate(shopUuid, couponUuid);
 
         couponModel.deactivate();
@@ -139,7 +140,7 @@ public class ShopCouponServiceImpl implements ShopCouponService {
                 .orElseThrow(() -> new IllegalArgumentException("존재하지 않는 쿠폰입니다."));
     }
 
-    // 수정: 수정·비활성화용으로 해당 쇼핑몰의 쿠폰을 잠그고 조회
+    // 수정·비활성화용으로 해당 쇼핑몰의 쿠폰을 잠그고 조회
     private ShopCouponModel findCouponForUpdate(String shopUuid, String couponUuid) {
         ShopModel shopModel = shopFinder.getShop(shopUuid);
 

@@ -28,7 +28,7 @@ public class ShopServiceImpl implements ShopService {
         return ShopResponse.from(shopModel);
     }
 
-    // 수정: 다른 서비스에 제공하는 쇼핑몰 식별자·운영 상태 조회
+    // 다른 서비스에 제공하는 쇼핑몰 식별자·운영 상태 조회
     @Override
     public InternalShopResponse getShopForInternal(String shopUuid) {
         ShopModel shopModel = shopFinder.getShop(shopUuid);
@@ -40,7 +40,7 @@ public class ShopServiceImpl implements ShopService {
     @Override
     @Transactional
     public ShopResponse updateShop(String shopUuid, ShopUpdateRequest request) {
-        // 수정: 동시 수정 시 변경 내용이 덮어써지지 않도록 쇼핑몰 행을 잠그고 조회
+        // 동시 수정 시 변경 내용이 덮어써지지 않도록 쇼핑몰 행을 잠그고 조회
         ShopModel shopModel = shopFinder.getShopForUpdate(shopUuid);
 
         shopModel.updateInfo(
@@ -57,7 +57,7 @@ public class ShopServiceImpl implements ShopService {
     @Override
     @Transactional
     public ShopResponse changeOperatingStatus(String shopUuid, ShopOperatingStatusRequest request) {
-        // 수정: 동시 수정 시 변경 내용이 덮어써지지 않도록 쇼핑몰 행을 잠그고 조회
+        // 동시 수정 시 변경 내용이 덮어써지지 않도록 쇼핑몰 행을 잠그고 조회
         ShopModel shopModel = shopFinder.getShopForUpdate(shopUuid);
 
         shopModel.changeOperatingStatus(request.shopStatus());
@@ -80,10 +80,13 @@ public class ShopServiceImpl implements ShopService {
             String shopUuid,
             ShopCustomerServiceUpdateRequest request
     ) {
-        // 수정: 동시 수정 시 변경 내용이 덮어써지지 않도록 쇼핑몰 행을 잠그고 조회
+        // 동시 수정 시 변경 내용이 덮어써지지 않도록 쇼핑몰 행을 잠그고 조회
         ShopModel shopModel = shopFinder.getShopForUpdate(shopUuid);
 
-        shopModel.updateCustomerService(request.customerServicePhone(), request.customerServiceEmail());
+        shopModel.updateCustomerService(
+                request.customerServicePhone(),
+                request.customerServiceEmail()
+        );
 
         return ShopCustomerServiceResponse.from(shopRepository.save(shopModel));
     }

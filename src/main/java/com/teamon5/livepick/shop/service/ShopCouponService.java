@@ -19,7 +19,7 @@ public interface ShopCouponService {
     // 쿠폰 단건 조회
     ShopCouponResponse getCoupon(String shopUuid, String couponUuid);
 
-    // 수정: 다른 서비스에 제공하는 쿠폰 상세 조회 추가 (쇼핑몰 UUID 없이 쿠폰 UUID로 조회)
+    // 다른 서비스에 제공하는 쿠폰 상세 조회 (쇼핑몰 UUID 없이 쿠폰 UUID로 조회)
     ShopCouponResponse getCouponForInternal(String couponUuid);
 
     // 쿠폰 수정
