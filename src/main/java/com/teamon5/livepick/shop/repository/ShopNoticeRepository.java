@@ -14,6 +14,9 @@ public interface ShopNoticeRepository {
 
     List<ShopNoticeModel> findAllByShopId(Long shopId, int page, int size);
 
+    // 수정: 대시보드용 최근 공지 조회 (상단 고정 여부와 관계없이 최신 게시순)
+    List<ShopNoticeModel> findRecentByShopId(Long shopId, int size);
+
     long countByShopId(Long shopId);
 
     ShopNoticeModel save(ShopNoticeModel noticeModel);
