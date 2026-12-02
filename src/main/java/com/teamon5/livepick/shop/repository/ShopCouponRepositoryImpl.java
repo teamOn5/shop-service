@@ -62,6 +62,12 @@ public class ShopCouponRepositoryImpl implements ShopCouponRepository {
                 .toList();
     }
 
+    // 수정: 현재 다운로드(발급) 가능한 쿠폰 개수 조회
+    @Override
+    public long countIssuableByShopId(Long shopId, LocalDateTime now) {
+        return shopCouponJpaRepository.countIssuableByShopId(shopId, now);
+    }
+
     // 쿠폰 저장
     @Override
     public ShopCouponModel save(ShopCouponModel couponModel) {

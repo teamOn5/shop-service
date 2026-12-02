@@ -23,18 +23,18 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 
+// 오너와 직원이 함께 사용하는 쿠폰 관리 API
 @RestController
 @RequiredArgsConstructor
-@RequestMapping("/api/v1/shops/{shopUuid}/coupons")
-public class ShopCouponController {
+@RequestMapping({"/api/v1/owner/shop/{shopUuid}/coupons", "/api/v1/staff/shop/{shopUuid}/coupons"})
+public class ShopCouponManagementController {
 
     private final ShopCouponService shopCouponService;
 
-    // SHOP-25 쿠폰 목록 조회 (페이지는 0부터, 기본 20개)
+    // SHOP-24 쿠폰 목록 조회 (비활성화된 쿠폰 포함, 페이지는 0부터, 기본 20개)
     @GetMapping
     public ResponseEntity<PagedModel<ShopCouponResponse>> getCoupons(
             @PathVariable String shopUuid,
-            // 수정: 잘못된 page, size 요청은 서비스까지 가지 않고 400(Bad Request)으로 응답
             @RequestParam(defaultValue = "0") @Min(value = 0, message = "페이지 번호는 0 이상이어야 합니다.") int page,
             @RequestParam(defaultValue = "20")
             @Min(value = 1, message = "페이지 크기는 1 이상이어야 합니다.")
@@ -43,7 +43,7 @@ public class ShopCouponController {
         return ResponseEntity.ok(new PagedModel<>(shopCouponService.getCoupons(shopUuid, page, size)));
     }
 
-    // SHOP-26 쿠폰 등록 (일반 쿠폰, 라이브 쿠폰)
+    // SHOP-25 쿠폰 등록 (일반 쿠폰, 라이브 쿠폰)
     @PostMapping
     public ResponseEntity<ShopCouponResponse> createCoupon(
             @PathVariable String shopUuid,
@@ -53,13 +53,13 @@ public class ShopCouponController {
                 .body(shopCouponService.createCoupon(shopUuid, request));
     }
 
-    // SHOP-30 다운로드 가능한 쿠폰 목록 조회
+    // SHOP-29 고객에게 공개 가능한 쿠폰 조회
     @GetMapping("/available")
     public ResponseEntity<List<ShopCouponResponse>> getAvailableCoupons(@PathVariable String shopUuid) {
         return ResponseEntity.ok(shopCouponService.getAvailableCoupons(shopUuid));
     }
 
-    // SHOP-27 쿠폰 상세 조회
+    // SHOP-26 쿠폰 상세 조회 (비활성화된 쿠폰 포함)
     @GetMapping("/{couponUuid}")
     public ResponseEntity<ShopCouponResponse> getCoupon(
             @PathVariable String shopUuid,
@@ -68,7 +68,7 @@ public class ShopCouponController {
         return ResponseEntity.ok(shopCouponService.getCoupon(shopUuid, couponUuid));
     }
 
-    // SHOP-28 쿠폰 수정
+    // SHOP-27 쿠폰 수정
     @PatchMapping("/{couponUuid}")
     public ResponseEntity<ShopCouponResponse> updateCoupon(
             @PathVariable String shopUuid,
@@ -78,7 +78,7 @@ public class ShopCouponController {
         return ResponseEntity.ok(shopCouponService.updateCoupon(shopUuid, couponUuid, request));
     }
 
-    // SHOP-29 쿠폰 삭제 (이미 발급된 쿠폰 보호를 위해 비활성화로 처리)
+    // SHOP-28 쿠폰 삭제 (이미 발급된 쿠폰 보호를 위해 비활성화로 처리)
     @DeleteMapping("/{couponUuid}")
     public ResponseEntity<Void> deactivateCoupon(
             @PathVariable String shopUuid,

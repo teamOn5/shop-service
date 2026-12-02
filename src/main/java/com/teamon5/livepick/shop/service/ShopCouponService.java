@@ -19,6 +19,9 @@ public interface ShopCouponService {
     // 쿠폰 단건 조회
     ShopCouponResponse getCoupon(String shopUuid, String couponUuid);
 
+    // 수정: 사용자용 쿠폰 상세 조회 추가 (비활성화된 쿠폰은 조회 불가)
+    ShopCouponResponse getActiveCoupon(String shopUuid, String couponUuid);
+
     // 다른 서비스에 제공하는 쿠폰 상세 조회 (쇼핑몰 UUID 없이 쿠폰 UUID로 조회)
     ShopCouponResponse getCouponForInternal(String couponUuid);
 
