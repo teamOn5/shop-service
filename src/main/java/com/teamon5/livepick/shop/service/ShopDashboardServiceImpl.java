@@ -34,8 +34,9 @@ public class ShopDashboardServiceImpl implements ShopDashboardService {
         ShopModel shopModel = shopFinder.getShop(shopUuid);
         Long shopId = shopModel.getShopId();
 
+        // 수정: 상단 고정 공지가 아니라 최근 게시된 공지 순서로 조회
         List<ShopNoticeResponse> recentNotices = shopNoticeRepository
-                .findAllByShopId(shopId, 0, RECENT_NOTICE_COUNT)
+                .findRecentByShopId(shopId, RECENT_NOTICE_COUNT)
                 .stream()
                 .map(ShopNoticeResponse::from)
                 .toList();

@@ -47,6 +47,21 @@ public class ShopNoticeRepositoryImpl implements ShopNoticeRepository {
                 .toList();
     }
 
+    // 수정: 대시보드용 최근 공지 조회 (삭제된 공지 제외, 상단 고정 여부와 관계없이 최신 게시순)
+    @Override
+    public List<ShopNoticeModel> findRecentByShopId(Long shopId, int size) {
+        Sort sort = Sort.by(
+                Sort.Order.desc("publishedAt"),
+                Sort.Order.desc("noticeId")
+        );
+        PageRequest pageRequest = PageRequest.of(0, size, sort);
+
+        return shopNoticeJpaRepository.findAllByShopIdAndDeletedAtIsNull(shopId, pageRequest)
+                .stream()
+                .map(ShopNotice::toModel)
+                .toList();
+    }
+
     // 쇼핑몰 공지 전체 개수 조회 (삭제된 공지 제외)
     @Override
     public long countByShopId(Long shopId) {
