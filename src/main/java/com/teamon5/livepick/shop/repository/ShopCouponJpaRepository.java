@@ -39,4 +39,18 @@ public interface ShopCouponJpaRepository extends JpaRepository<ShopCoupon, Long>
             @Param("shopId") Long shopId,
             @Param("now") LocalDateTime now
     );
+
+    // 수정: 발급 가능한 쿠폰을 모두 불러오지 않고 개수만 조회 (조건은 findIssuableByShopId와 동일)
+    @Query("""
+            select count(c) from ShopCoupon c
+            where c.shopId = :shopId
+              and c.isActive = true
+              and c.startAt <= :now
+              and c.endAt >= :now
+              and (c.totalQuantity is null or c.issuedQuantity < c.totalQuantity)
+            """)
+    long countIssuableByShopId(
+            @Param("shopId") Long shopId,
+            @Param("now") LocalDateTime now
+    );
 }

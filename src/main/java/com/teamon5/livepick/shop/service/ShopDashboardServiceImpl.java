@@ -45,7 +45,8 @@ public class ShopDashboardServiceImpl implements ShopDashboardService {
                 shopCategoryRepository.findCategoryIdsByShopId(shopId),
                 shopSubscriptionRepository.countActiveByShopId(shopId),
                 shopCouponRepository.countByShopId(shopId),
-                shopCouponRepository.findIssuableByShopId(shopId, LocalDateTime.now()).size(),
+                // 수정: 쿠폰 목록을 불러오지 않고 개수만 조회
+                shopCouponRepository.countIssuableByShopId(shopId, LocalDateTime.now()),
                 shopNoticeRepository.countByShopId(shopId),
                 recentNotices
         );
