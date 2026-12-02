@@ -9,9 +9,10 @@ public interface ShopSubscriptionService {
     Page<ShopSubscriberResponse> getSubscribers(String shopUuid, int page, int size);
 
     // 수정: 현재 사용자의 해당 쇼핑몰 구독 여부 조회 추가
-    ShopSubscriptionResponse getMySubscription(String shopUuid, String subscriberUuid);
+    // 수정: 요청한 사용자 UUID라는 뜻이 드러나도록 매개변수 이름을 Controller와 같은 userUuid로 통일
+    ShopSubscriptionResponse getMySubscription(String shopUuid, String userUuid);
 
-    ShopSubscriptionResponse subscribe(String shopUuid, String subscriberUuid);
+    ShopSubscriptionResponse subscribe(String shopUuid, String userUuid);
 
-    ShopSubscriptionResponse unsubscribe(String shopUuid, String subscriberUuid);
+    ShopSubscriptionResponse unsubscribe(String shopUuid, String userUuid);
 }
