@@ -65,13 +65,13 @@ public class UserShopController {
         return ResponseEntity.ok(shopNoticeService.getNotice(shopUuid, noticeUuid));
     }
 
-    // SHOP-29 다운로드 가능한 쿠폰 목록 조회
+    // SHOP-28 고객에게 공개 가능한 쿠폰 조회
     @GetMapping("/coupons/available")
     public ResponseEntity<List<ShopCouponResponse>> getAvailableCoupons(@PathVariable String shopUuid) {
         return ResponseEntity.ok(shopCouponService.getAvailableCoupons(shopUuid));
     }
 
-    // SHOP-26 쿠폰 상세 조회 (비활성화된 쿠폰은 조회 불가)
+    // SHOP-25 쿠폰 상세 조회 (비활성화된 쿠폰은 조회 불가)
     @GetMapping("/coupons/{couponUuid}")
     public ResponseEntity<ShopCouponResponse> getCoupon(
             @PathVariable String shopUuid,

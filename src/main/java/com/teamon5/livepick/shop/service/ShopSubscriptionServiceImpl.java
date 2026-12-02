@@ -42,10 +42,10 @@ public class ShopSubscriptionServiceImpl implements ShopSubscriptionService {
 
     // 수정: 현재 사용자의 해당 쇼핑몰 구독 여부 조회 (구독한 적이 없으면 구독하지 않은 상태로 응답)
     @Override
-    public ShopSubscriptionResponse getMySubscription(String shopUuid, String subscriberUuid) {
+    public ShopSubscriptionResponse getMySubscription(String shopUuid, String userUuid) {
         ShopModel shopModel = shopFinder.getShop(shopUuid);
 
-        return shopSubscriptionRepository.findByShopIdAndSubscriberUuid(shopModel.getShopId(), subscriberUuid)
+        return shopSubscriptionRepository.findByShopIdAndSubscriberUuid(shopModel.getShopId(), userUuid)
                 .map(subscriptionModel -> ShopSubscriptionResponse.from(shopUuid, subscriptionModel))
                 .orElseGet(() -> ShopSubscriptionResponse.notSubscribed(shopUuid));
     }
@@ -53,12 +53,12 @@ public class ShopSubscriptionServiceImpl implements ShopSubscriptionService {
     // 쇼핑몰 구독 (해지했던 쇼핑몰이면 다시 구독)
     @Override
     @Transactional
-    public ShopSubscriptionResponse subscribe(String shopUuid, String subscriberUuid) {
+    public ShopSubscriptionResponse subscribe(String shopUuid, String userUuid) {
         // 수정: 구독 버튼을 연속으로 눌러도 중복 구독이 생기지 않고 요청 순서대로 처리되도록 쇼핑몰 행을 잠그고 조회
         ShopModel shopModel = shopFinder.getShopForUpdate(shopUuid);
 
         Optional<ShopSubscriptionModel> existingSubscription = shopSubscriptionRepository
-                .findByShopIdAndSubscriberUuid(shopModel.getShopId(), subscriberUuid);
+                .findByShopIdAndSubscriberUuid(shopModel.getShopId(), userUuid);
         ShopSubscriptionModel subscriptionModel;
 
         // 수정: PUT 요청이므로 이미 구독 중이면 에러 없이 현재 구독 상태를 그대로 응답
@@ -70,7 +70,7 @@ public class ShopSubscriptionServiceImpl implements ShopSubscriptionService {
             subscriptionModel = existingSubscription.get();
             subscriptionModel.resubscribe();
         } else {
-            subscriptionModel = ShopSubscriptionModel.subscribe(shopModel.getShopId(), subscriberUuid);
+            subscriptionModel = ShopSubscriptionModel.subscribe(shopModel.getShopId(), userUuid);
         }
 
         ShopSubscriptionModel savedSubscription = shopSubscriptionRepository.save(subscriptionModel);
@@ -81,12 +81,12 @@ public class ShopSubscriptionServiceImpl implements ShopSubscriptionService {
     // 쇼핑몰 구독 해지
     @Override
     @Transactional
-    public ShopSubscriptionResponse unsubscribe(String shopUuid, String subscriberUuid) {
+    public ShopSubscriptionResponse unsubscribe(String shopUuid, String userUuid) {
         // 수정: 구독과 해지가 연속으로 들어와도 요청 순서대로 처리되도록 쇼핑몰 행을 잠그고 조회
         ShopModel shopModel = shopFinder.getShopForUpdate(shopUuid);
 
         Optional<ShopSubscriptionModel> existingSubscription = shopSubscriptionRepository
-                .findByShopIdAndSubscriberUuid(shopModel.getShopId(), subscriberUuid);
+                .findByShopIdAndSubscriberUuid(shopModel.getShopId(), userUuid);
 
         // 수정: DELETE 요청이므로 구독 중이 아니면 에러 없이 현재 상태를 그대로 응답
         if (existingSubscription.isEmpty()) {
