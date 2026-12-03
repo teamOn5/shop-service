@@ -1,11 +1,9 @@
 package com.teamon5.livepick.shop.controller;
 
 import com.teamon5.livepick.shop.dto.response.ShopCategoryResponse;
-import com.teamon5.livepick.shop.dto.response.ShopCouponResponse;
 import com.teamon5.livepick.shop.dto.response.ShopNoticeResponse;
 import com.teamon5.livepick.shop.dto.response.ShopResponse;
 import com.teamon5.livepick.shop.service.ShopCategoryService;
-import com.teamon5.livepick.shop.service.ShopCouponService;
 import com.teamon5.livepick.shop.service.ShopNoticeService;
 import com.teamon5.livepick.shop.service.ShopService;
 import jakarta.validation.constraints.Max;
@@ -19,8 +17,6 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import java.util.List;
-
 // 일반 사용자가 쇼핑몰 화면에서 조회하는 API (조회만 가능)
 @RestController
 @RequiredArgsConstructor
@@ -30,7 +26,6 @@ public class UserShopController {
     private final ShopService shopService;
     private final ShopCategoryService shopCategoryService;
     private final ShopNoticeService shopNoticeService;
-    private final ShopCouponService shopCouponService;
 
     // SHOP-02 쇼핑몰 정보 조회 (고객센터 정보 포함)
     @GetMapping
@@ -63,20 +58,5 @@ public class UserShopController {
             @PathVariable String noticeUuid
     ) {
         return ResponseEntity.ok(shopNoticeService.getNotice(shopUuid, noticeUuid));
-    }
-
-    // SHOP-28 고객에게 공개 가능한 쿠폰 조회
-    @GetMapping("/coupons/available")
-    public ResponseEntity<List<ShopCouponResponse>> getAvailableCoupons(@PathVariable String shopUuid) {
-        return ResponseEntity.ok(shopCouponService.getAvailableCoupons(shopUuid));
-    }
-
-    // SHOP-25 쿠폰 상세 조회 (비활성화된 쿠폰은 조회 불가)
-    @GetMapping("/coupons/{couponUuid}")
-    public ResponseEntity<ShopCouponResponse> getCoupon(
-            @PathVariable String shopUuid,
-            @PathVariable String couponUuid
-    ) {
-        return ResponseEntity.ok(shopCouponService.getActiveCoupon(shopUuid, couponUuid));
     }
 }
