@@ -30,6 +30,7 @@ jobs:
         env:
           GITHUB_USERNAME: ${{ github.actor }}
           GITHUB_TOKEN: ${{ secrets.SECRET_TOKEN }}
+
         run: gradlew.bat clean build -x test --no-daemon
 
       - name: Prepare Docker Network and Clean Existing Container
