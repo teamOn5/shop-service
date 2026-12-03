@@ -7,8 +7,6 @@ public record ShopDashboardResponse(
         ShopResponse shop,
         List<String> categoryIds,
         long subscriberCount,
-        long couponCount,
-        long availableCouponCount,
         long noticeCount,
         List<ShopNoticeResponse> recentNotices
 ) {
