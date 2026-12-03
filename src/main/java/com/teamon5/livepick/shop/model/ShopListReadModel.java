@@ -26,7 +26,7 @@ public class ShopListReadModel {
     private Long subscriberCount;
     private LocalDateTime updatedAt;
 
-    // 저장 전 필수값 확인 및 기본값 설정 (shop_list_read의 NOT NULL, DEFAULT 0 기준)
+    // 저장 전 필수값 확인 및 기본값 설정
     public void prepareForSave() {
         if (shopId == null) {
             throw new IllegalArgumentException("쇼핑몰 ID는 필수입니다.");

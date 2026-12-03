@@ -13,4 +13,5 @@ public interface ShopListReadRepository {
     Optional<ShopListReadModel> findByShopId(Long shopId);
 
     Page<ShopListReadModel> findAll(ShopStatus shopStatus, int page, int size);
+
 }

@@ -40,6 +40,7 @@ public class ShopListReadRepositoryImpl implements ShopListReadRepository {
                 Sort.Order.desc("updatedAt"),
                 Sort.Order.desc("shopId")
         );
+
         PageRequest pageRequest = PageRequest.of(page, size, sort);
 
         Page<ShopListRead> shopListReads = shopStatus == null
