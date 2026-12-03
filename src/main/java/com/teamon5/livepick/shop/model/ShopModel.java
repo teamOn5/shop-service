@@ -28,17 +28,18 @@ public class ShopModel {
     private LocalDateTime deletedAt;
 
     // 쇼핑몰 기본 정보 수정
+    // 수정: null이면 기존 값 유지, 빈 문자열("")이면 값을 비움 (이름은 비울 수 없음)
     public void updateInfo(String shopName, String shopDescription, String shopUrl, String shopAddress) {
         validateNotDeleted();
 
-        if (shopName == null || shopName.isBlank()) {
-            throw new IllegalArgumentException("쇼핑몰 이름은 필수입니다.");
+        if (shopName != null && shopName.isBlank()) {
+            throw new IllegalArgumentException("쇼핑몰 이름은 비워둘 수 없습니다.");
         }
 
-        this.shopName = shopName;
-        this.shopDescription = shopDescription;
-        this.shopUrl = shopUrl;
-        this.shopAddress = shopAddress;
+        this.shopName = keepIfNull(shopName, this.shopName);
+        this.shopDescription = clearIfEmpty(keepIfNull(shopDescription, this.shopDescription));
+        this.shopUrl = clearIfEmpty(keepIfNull(shopUrl, this.shopUrl));
+        this.shopAddress = clearIfEmpty(keepIfNull(shopAddress, this.shopAddress));
     }
 
     // 영업 상태 변경 (영업 / 휴업)
@@ -58,11 +59,12 @@ public class ShopModel {
     }
 
     // 고객센터 정보 수정
+    // 수정: null이면 기존 값 유지, 빈 문자열("")이면 값을 비움
     public void updateCustomerService(String customerServicePhone, String customerServiceEmail) {
         validateNotDeleted();
 
-        this.customerServicePhone = customerServicePhone;
-        this.customerServiceEmail = customerServiceEmail;
+        this.customerServicePhone = clearIfEmpty(keepIfNull(customerServicePhone, this.customerServicePhone));
+        this.customerServiceEmail = clearIfEmpty(keepIfNull(customerServiceEmail, this.customerServiceEmail));
     }
 
     // 로고 이미지 변경
@@ -81,6 +83,26 @@ public class ShopModel {
 
     public boolean isDeleted() {
         return deletedAt != null;
+    }
+
+    // 사용자 화면에 보여줄 수 있는 쇼핑몰인지 (영업·휴업만 노출, 승인 대기·정지는 숨김)
+    public boolean isVisibleToUser() {
+        return !isDeleted() && ShopStatus.isVisibleToUser(shopStatus);
+    }
+
+    // 구독할 수 있는 쇼핑몰인지 (영업 중일 때만 구독 가능)
+    public boolean isSubscribable() {
+        return !isDeleted() && shopStatus == ShopStatus.ACTIVE;
+    }
+
+    // 추가: 부분 수정용 - 새 값이 null이면 기존 값 유지
+    private static String keepIfNull(String newValue, String currentValue) {
+        return newValue == null ? currentValue : newValue;
+    }
+
+    // 추가: 부분 수정용 - 빈 문자열이면 값을 비움(null로 저장)
+    private static String clearIfEmpty(String value) {
+        return value == null || value.isBlank() ? null : value;
     }
 
     private void validateNotDeleted() {

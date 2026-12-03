@@ -16,6 +16,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 // 일반 사용자가 쇼핑몰 화면에서 조회하는 API (조회만 가능)
+// 수정: 영업·휴업 쇼핑몰만 조회되고, 승인 대기·정지 쇼핑몰은 없는 쇼핑몰로 응답
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/api/v1/shop/{shopUuid}")
@@ -27,7 +28,7 @@ public class UserShopController {
     // SHOP-02 쇼핑몰 정보 조회 (고객센터 정보 포함)
     @GetMapping
     public ResponseEntity<ShopResponse> getShop(@PathVariable String shopUuid) {
-        return ResponseEntity.ok(shopService.getShop(shopUuid));
+        return ResponseEntity.ok(shopService.getShopForUser(shopUuid));
     }
 
     // SHOP-12 공지 목록 조회 (페이지는 0부터, 기본 20개)
@@ -39,7 +40,7 @@ public class UserShopController {
             @Min(value = 1, message = "페이지 크기는 1 이상이어야 합니다.")
             @Max(value = 100, message = "페이지 크기는 100 이하여야 합니다.") int size
     ) {
-        return ResponseEntity.ok(new PagedModel<>(shopNoticeService.getNotices(shopUuid, page, size)));
+        return ResponseEntity.ok(new PagedModel<>(shopNoticeService.getNoticesForUser(shopUuid, page, size)));
     }
 
     // SHOP-14 공지 상세 조회
@@ -48,6 +49,6 @@ public class UserShopController {
             @PathVariable String shopUuid,
             @PathVariable String noticeUuid
     ) {
-        return ResponseEntity.ok(shopNoticeService.getNotice(shopUuid, noticeUuid));
+        return ResponseEntity.ok(shopNoticeService.getNoticeForUser(shopUuid, noticeUuid));
     }
 }

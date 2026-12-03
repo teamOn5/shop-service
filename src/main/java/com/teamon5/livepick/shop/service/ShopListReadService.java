@@ -9,7 +9,7 @@ public interface ShopListReadService {
 
     ShopListReadModel saveShopListRead(ShopListReadModel shopListReadModel);
 
-    ShopListReadResponse getShopListRead(Long shopId);
+    ShopListReadResponse getShopListRead(String shopUuid);
 
     Page<ShopListReadResponse> getShopListReads(ShopStatus shopStatus, int page, int size);
 }

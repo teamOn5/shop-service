@@ -28,6 +28,14 @@ public class ShopServiceImpl implements ShopService {
         return ShopResponse.from(shopModel);
     }
 
+    // 사용자 화면용 쇼핑몰 정보 조회 (승인 대기·정지 쇼핑몰은 없는 쇼핑몰로 처리)
+    @Override
+    public ShopResponse getShopForUser(String shopUuid) {
+        ShopModel shopModel = shopFinder.getVisibleShop(shopUuid);
+
+        return ShopResponse.from(shopModel);
+    }
+
     // 다른 서비스에 제공하는 쇼핑몰 식별자·운영 상태 조회
     @Override
     public InternalShopResponse getShopForInternal(String shopUuid) {

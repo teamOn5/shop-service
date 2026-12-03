@@ -8,6 +8,7 @@ import jakarta.persistence.EntityListeners;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.Id;
+import jakarta.persistence.Index;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
 import lombok.AccessLevel;
@@ -21,7 +22,11 @@ import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 import java.time.LocalDateTime;
 
 @Entity
-@Table(name = "shop_business_info")
+// 추가: 사업자 번호로 행을 잠글 때 테이블 전체를 훑지 않도록 인덱스 (UNIQUE 아님)
+@Table(
+        name = "shop_business_info",
+        indexes = @Index(name = "idx_shop_business_info_business_number", columnList = "business_number")
+)
 // 수정: 등록일과 수정일을 JPA Auditing으로 자동 입력
 @EntityListeners(AuditingEntityListener.class)
 @Getter

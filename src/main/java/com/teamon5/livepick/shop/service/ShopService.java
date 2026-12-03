@@ -13,6 +13,9 @@ public interface ShopService {
     // 쇼핑몰 정보 조회
     ShopResponse getShop(String shopUuid);
 
+    // 사용자 화면용 쇼핑몰 정보 조회 (영업·휴업 쇼핑몰만)
+    ShopResponse getShopForUser(String shopUuid);
+
     // 다른 서비스에 제공하는 쇼핑몰 식별자·운영 상태 조회
     InternalShopResponse getShopForInternal(String shopUuid);
 

@@ -6,6 +6,7 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.Index;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
 import lombok.AccessLevel;
@@ -16,7 +17,11 @@ import lombok.NoArgsConstructor;
 import java.time.LocalDateTime;
 
 @Entity
-@Table(name = "shop_subscription")
+// 추가: 회원별 구독 행을 잠글 때 테이블 전체를 훑지 않도록 구독자 UUID 인덱스 (UNIQUE 아님)
+@Table(
+        name = "shop_subscription",
+        indexes = @Index(name = "idx_shop_subscription_subscriber_uuid", columnList = "subscriber_uuid")
+)
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class ShopSubscription {
