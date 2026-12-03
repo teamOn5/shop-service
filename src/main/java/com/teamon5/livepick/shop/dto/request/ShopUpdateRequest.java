@@ -1,11 +1,13 @@
 package com.teamon5.livepick.shop.dto.request;
 
-import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
+// 수정: 부분 수정(PATCH) 요청 - 보내지 않은 값(null)은 기존 값 유지, 빈 문자열("")은 값 비우기
 public record ShopUpdateRequest(
 
-        @NotBlank(message = "쇼핑몰 이름은 필수입니다.")
+        // 수정: 이름은 안 보내면 기존 이름 유지, 보낼 때는 공백만 있으면 안 됨
+        @Pattern(regexp = "(?s).*\\S.*", message = "쇼핑몰 이름은 비워둘 수 없습니다.")
         @Size(max = 100, message = "쇼핑몰 이름은 100자 이하로 입력해 주세요.")
         String shopName,
 

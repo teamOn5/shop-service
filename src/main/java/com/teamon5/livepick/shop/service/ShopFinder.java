@@ -19,6 +19,13 @@ public class ShopFinder {
                 .orElseThrow(() -> new IllegalArgumentException("존재하지 않는 쇼핑몰입니다."));
     }
 
+    // 사용자 화면용 쇼핑몰 조회 (승인 대기·정지 쇼핑몰은 없는 쇼핑몰과 똑같이 처리)
+    public ShopModel getVisibleShop(String shopUuid) {
+        return shopRepository.findByShopUuid(shopUuid)
+                .filter(ShopModel::isVisibleToUser)
+                .orElseThrow(() -> new IllegalArgumentException("존재하지 않는 쇼핑몰입니다."));
+    }
+
     // 수정: 쇼핑몰 정보를 수정할 때 사용 (트랜잭션이 끝날 때까지 다른 수정 요청은 대기)
     public ShopModel getShopForUpdate(String shopUuid) {
         return shopRepository.findByShopUuidForUpdate(shopUuid)

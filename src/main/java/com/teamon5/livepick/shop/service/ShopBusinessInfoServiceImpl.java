@@ -36,7 +36,8 @@ public class ShopBusinessInfoServiceImpl implements ShopBusinessInfoService {
         ShopModel shopModel = shopFinder.getShopForUpdate(shopUuid);
         Long shopId = shopModel.getShopId();
 
-        if (shopBusinessInfoRepository.existsByBusinessNumberAndShopIdNot(request.businessNumber(), shopId)) {
+        // 수정: 다른 쇼핑몰이 같은 번호를 동시에 저장해도 중복되지 않도록 같은 번호의 행을 잠그고 확인
+        if (shopBusinessInfoRepository.existsByBusinessNumberAndShopIdNotForUpdate(request.businessNumber(), shopId)) {
             throw new IllegalArgumentException("이미 등록된 사업자 등록 번호입니다.");
         }
 

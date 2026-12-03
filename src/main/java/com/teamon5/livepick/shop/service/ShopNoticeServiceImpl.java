@@ -28,8 +28,31 @@ public class ShopNoticeServiceImpl implements ShopNoticeService {
     public Page<ShopNoticeResponse> getNotices(String shopUuid, int page, int size) {
         PageRequestValidator.validate(page, size);
 
-        ShopModel shopModel = shopFinder.getShop(shopUuid);
+        return findNotices(shopFinder.getShop(shopUuid), page, size);
+    }
 
+    // 사용자 화면용 공지 목록 조회 (승인 대기·정지 쇼핑몰은 없는 쇼핑몰로 처리)
+    @Override
+    public Page<ShopNoticeResponse> getNoticesForUser(String shopUuid, int page, int size) {
+        PageRequestValidator.validate(page, size);
+
+        return findNotices(shopFinder.getVisibleShop(shopUuid), page, size);
+    }
+
+    // 사용자 화면용 공지 상세 조회
+    @Override
+    public ShopNoticeResponse getNoticeForUser(String shopUuid, String noticeUuid) {
+        ShopModel shopModel = shopFinder.getVisibleShop(shopUuid);
+
+        return shopNoticeRepository.findByNoticeUuid(noticeUuid)
+                .filter(noticeModel -> noticeModel.getShopId().equals(shopModel.getShopId()))
+                .filter(noticeModel -> !noticeModel.isDeleted())
+                .map(ShopNoticeResponse::from)
+                .orElseThrow(() -> new IllegalArgumentException("존재하지 않는 공지입니다."));
+    }
+
+    // 쇼핑몰의 공지 목록 조회 (상단 고정 우선, 최신 게시순)
+    private Page<ShopNoticeResponse> findNotices(ShopModel shopModel, int page, int size) {
         List<ShopNoticeResponse> notices = shopNoticeRepository.findAllByShopId(shopModel.getShopId(), page, size)
                 .stream()
                 .map(ShopNoticeResponse::from)

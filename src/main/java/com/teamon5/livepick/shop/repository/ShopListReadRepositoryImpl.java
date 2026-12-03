@@ -32,7 +32,15 @@ public class ShopListReadRepositoryImpl implements ShopListReadRepository {
                 .map(ShopListRead::toModel);
     }
 
-    // 쇼핑몰 목록 조회 (최근 갱신순, 운영 상태가 없으면 전체 조회)
+    // 쇼핑몰 UUID로 조회 (화면·다른 서비스는 UUID로 쇼핑몰을 가리킴)
+    @Override
+    public Optional<ShopListReadModel> findByShopUuid(String shopUuid) {
+        return shopListReadMongoRepository.findByShopUuid(shopUuid)
+                .map(ShopListRead::toModel);
+    }
+
+    // 쇼핑몰 목록 조회 (최근 갱신순)
+    // 수정: 운영 상태가 없으면 전체가 아니라 사용자에게 보여줄 영업·휴업 쇼핑몰만 조회
     @Override
     public Page<ShopListReadModel> findAll(ShopStatus shopStatus, int page, int size) {
         // 갱신 일시가 같을 때도 페이지 간 순서가 바뀌지 않도록 쇼핑몰 ID를 보조 정렬 기준으로 추가
@@ -44,7 +52,7 @@ public class ShopListReadRepositoryImpl implements ShopListReadRepository {
         PageRequest pageRequest = PageRequest.of(page, size, sort);
 
         Page<ShopListRead> shopListReads = shopStatus == null
-                ? shopListReadMongoRepository.findAll(pageRequest)
+                ? shopListReadMongoRepository.findByShopStatusIn(ShopStatus.VISIBLE_TO_USER, pageRequest)
                 : shopListReadMongoRepository.findByShopStatus(shopStatus, pageRequest);
 
         return shopListReads.map(ShopListRead::toModel);

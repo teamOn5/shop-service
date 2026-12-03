@@ -35,8 +35,9 @@ public class ShopListReadController {
     }
 
     // 쇼핑몰 상세 조회
-    @GetMapping("/{shopId}")
-    public ResponseEntity<ShopListReadResponse> getShopListRead(@PathVariable Long shopId) {
-        return ResponseEntity.ok(shopListReadService.getShopListRead(shopId));
+    // 수정: 내부 숫자 ID 대신 다른 API와 같은 쇼핑몰 UUID로 조회
+    @GetMapping("/{shopUuid}")
+    public ResponseEntity<ShopListReadResponse> getShopListRead(@PathVariable String shopUuid) {
+        return ResponseEntity.ok(shopListReadService.getShopListRead(shopUuid));
     }
 }

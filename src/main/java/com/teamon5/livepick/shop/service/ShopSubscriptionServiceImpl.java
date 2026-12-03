@@ -20,6 +20,9 @@ import java.util.Optional;
 @Transactional(readOnly = true)
 public class ShopSubscriptionServiceImpl implements ShopSubscriptionService {
 
+    // 추가: 회원 한 명이 구독할 수 있는 최대 쇼핑몰 수
+    static final int MAX_SUBSCRIPTIONS_PER_USER = 100;
+
     private final ShopFinder shopFinder;
     private final ShopSubscriptionRepository shopSubscriptionRepository;
 
@@ -43,7 +46,8 @@ public class ShopSubscriptionServiceImpl implements ShopSubscriptionService {
     // 수정: 현재 사용자의 해당 쇼핑몰 구독 여부 조회 (구독한 적이 없으면 구독하지 않은 상태로 응답)
     @Override
     public ShopSubscriptionResponse getMySubscription(String shopUuid, String userUuid) {
-        ShopModel shopModel = shopFinder.getShop(shopUuid);
+        // 수정: 승인 대기·정지 쇼핑몰은 없는 쇼핑몰로 처리
+        ShopModel shopModel = shopFinder.getVisibleShop(shopUuid);
 
         return shopSubscriptionRepository.findByShopIdAndSubscriberUuid(shopModel.getShopId(), userUuid)
                 .map(subscriptionModel -> ShopSubscriptionResponse.from(shopUuid, subscriptionModel))
@@ -57,6 +61,15 @@ public class ShopSubscriptionServiceImpl implements ShopSubscriptionService {
         // 수정: 구독 버튼을 연속으로 눌러도 중복 구독이 생기지 않고 요청 순서대로 처리되도록 쇼핑몰 행을 잠그고 조회
         ShopModel shopModel = shopFinder.getShopForUpdate(shopUuid);
 
+        // 추가: 승인 대기·정지 쇼핑몰은 없는 쇼핑몰로 처리
+        if (!shopModel.isVisibleToUser()) {
+            throw new IllegalArgumentException("존재하지 않는 쇼핑몰입니다.");
+        }
+
+        // 추가: 여러 기기에서 서로 다른 쇼핑몰을 동시에 구독해도 100개를 넘지 않도록 회원의 구독 행을 먼저 잠금
+        // (잠금을 얻은 뒤에 조회해야 앞선 요청이 추가한 구독까지 최신 값으로 셀 수 있음)
+        shopSubscriptionRepository.lockBySubscriberUuid(userUuid);
+
         Optional<ShopSubscriptionModel> existingSubscription = shopSubscriptionRepository
                 .findByShopIdAndSubscriberUuid(shopModel.getShopId(), userUuid);
         ShopSubscriptionModel subscriptionModel;
@@ -64,6 +77,18 @@ public class ShopSubscriptionServiceImpl implements ShopSubscriptionService {
         // 수정: PUT 요청이므로 이미 구독 중이면 에러 없이 현재 구독 상태를 그대로 응답
         if (existingSubscription.isPresent() && Boolean.TRUE.equals(existingSubscription.get().getIsActive())) {
             return ShopSubscriptionResponse.from(shopUuid, existingSubscription.get());
+        }
+
+        // 추가: 휴업 중인 쇼핑몰은 화면에는 보이지만 새로 구독할 수는 없음
+        if (!shopModel.isSubscribable()) {
+            throw new IllegalStateException("휴업 중인 쇼핑몰은 구독할 수 없습니다.");
+        }
+
+        // 추가: 회원 한 명당 구독은 최대 100개
+        long activeSubscriptionCount = shopSubscriptionRepository.countActiveBySubscriberUuid(userUuid);
+
+        if (activeSubscriptionCount >= MAX_SUBSCRIPTIONS_PER_USER) {
+            throw new IllegalStateException("쇼핑몰 구독은 최대 " + MAX_SUBSCRIPTIONS_PER_USER + "개까지 가능합니다.");
         }
 
         if (existingSubscription.isPresent()) {
@@ -78,7 +103,7 @@ public class ShopSubscriptionServiceImpl implements ShopSubscriptionService {
         return ShopSubscriptionResponse.from(shopUuid, savedSubscription);
     }
 
-    // 쇼핑몰 구독 해지
+    // 쇼핑몰 구독 해지 (휴업·승인 대기·정지 상태여도 해지는 가능)
     @Override
     @Transactional
     public ShopSubscriptionResponse unsubscribe(String shopUuid, String userUuid) {

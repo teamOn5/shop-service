@@ -45,6 +45,18 @@ public class ShopSubscriptionRepositoryImpl implements ShopSubscriptionRepositor
         return shopSubscriptionJpaRepository.countByShopIdAndIsActiveTrue(shopId);
     }
 
+    // 추가: 회원의 구독 행을 모두 잠금 (다른 구독 요청이 끝날 때까지 대기)
+    @Override
+    public void lockBySubscriberUuid(String subscriberUuid) {
+        shopSubscriptionJpaRepository.findAllBySubscriberUuidForUpdate(subscriberUuid);
+    }
+
+    // 추가: 회원이 구독 중인 쇼핑몰 수 조회
+    @Override
+    public long countActiveBySubscriberUuid(String subscriberUuid) {
+        return shopSubscriptionJpaRepository.countBySubscriberUuidAndIsActiveTrue(subscriberUuid);
+    }
+
     // 구독 정보 저장
     @Override
     public ShopSubscriptionModel save(ShopSubscriptionModel subscriptionModel) {
