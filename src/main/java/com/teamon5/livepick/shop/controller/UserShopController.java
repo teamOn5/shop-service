@@ -1,9 +1,7 @@
 package com.teamon5.livepick.shop.controller;
 
-import com.teamon5.livepick.shop.dto.response.ShopCategoryResponse;
 import com.teamon5.livepick.shop.dto.response.ShopNoticeResponse;
 import com.teamon5.livepick.shop.dto.response.ShopResponse;
-import com.teamon5.livepick.shop.service.ShopCategoryService;
 import com.teamon5.livepick.shop.service.ShopNoticeService;
 import com.teamon5.livepick.shop.service.ShopService;
 import jakarta.validation.constraints.Max;
@@ -24,19 +22,12 @@ import org.springframework.web.bind.annotation.RestController;
 public class UserShopController {
 
     private final ShopService shopService;
-    private final ShopCategoryService shopCategoryService;
     private final ShopNoticeService shopNoticeService;
 
     // SHOP-02 쇼핑몰 정보 조회 (고객센터 정보 포함)
     @GetMapping
     public ResponseEntity<ShopResponse> getShop(@PathVariable String shopUuid) {
         return ResponseEntity.ok(shopService.getShop(shopUuid));
-    }
-
-    // SHOP-08 쇼핑몰 카테고리 조회
-    @GetMapping("/categories")
-    public ResponseEntity<ShopCategoryResponse> getCategories(@PathVariable String shopUuid) {
-        return ResponseEntity.ok(shopCategoryService.getCategories(shopUuid));
     }
 
     // SHOP-12 공지 목록 조회 (페이지는 0부터, 기본 20개)

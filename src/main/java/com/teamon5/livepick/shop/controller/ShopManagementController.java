@@ -1,11 +1,9 @@
 package com.teamon5.livepick.shop.controller;
 
-import com.teamon5.livepick.shop.dto.response.ShopCategoryResponse;
 import com.teamon5.livepick.shop.dto.response.ShopCustomerServiceResponse;
 import com.teamon5.livepick.shop.dto.response.ShopDashboardResponse;
 import com.teamon5.livepick.shop.dto.response.ShopResponse;
 import com.teamon5.livepick.shop.dto.response.ShopSubscriberResponse;
-import com.teamon5.livepick.shop.service.ShopCategoryService;
 import com.teamon5.livepick.shop.service.ShopDashboardService;
 import com.teamon5.livepick.shop.service.ShopService;
 import com.teamon5.livepick.shop.service.ShopSubscriptionService;
@@ -28,7 +26,6 @@ public class ShopManagementController {
 
     private final ShopService shopService;
     private final ShopDashboardService shopDashboardService;
-    private final ShopCategoryService shopCategoryService;
     private final ShopSubscriptionService shopSubscriptionService;
 
     // SHOP-01 대시보드 조회
@@ -41,12 +38,6 @@ public class ShopManagementController {
     @GetMapping
     public ResponseEntity<ShopResponse> getShop(@PathVariable String shopUuid) {
         return ResponseEntity.ok(shopService.getShop(shopUuid));
-    }
-
-    // SHOP-08 쇼핑몰 카테고리 조회
-    @GetMapping("/categories")
-    public ResponseEntity<ShopCategoryResponse> getCategories(@PathVariable String shopUuid) {
-        return ResponseEntity.ok(shopCategoryService.getCategories(shopUuid));
     }
 
     // SHOP-10 고객센터 정보 조회

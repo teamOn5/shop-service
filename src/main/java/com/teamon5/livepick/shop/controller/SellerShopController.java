@@ -1,13 +1,11 @@
 package com.teamon5.livepick.shop.controller;
 
 import com.teamon5.livepick.shop.dto.request.ShopBusinessInfoUpdateRequest;
-import com.teamon5.livepick.shop.dto.request.ShopCategoryUpdateRequest;
 import com.teamon5.livepick.shop.dto.request.ShopCustomerServiceUpdateRequest;
 import com.teamon5.livepick.shop.dto.request.ShopOperatingStatusRequest;
 import com.teamon5.livepick.shop.dto.request.ShopUpdateRequest;
 import com.teamon5.livepick.shop.dto.response.SellerResponse;
 import com.teamon5.livepick.shop.dto.response.ShopBusinessInfoResponse;
-import com.teamon5.livepick.shop.dto.response.ShopCategoryResponse;
 import com.teamon5.livepick.shop.dto.response.ShopCustomerServiceResponse;
 import com.teamon5.livepick.shop.dto.response.ShopDashboardResponse;
 import com.teamon5.livepick.shop.dto.response.ShopResponse;
@@ -15,7 +13,6 @@ import com.teamon5.livepick.shop.dto.response.ShopSubscriberResponse;
 import com.teamon5.livepick.shop.model.ShopAdminRole;
 import com.teamon5.livepick.shop.service.ShopAdminService;
 import com.teamon5.livepick.shop.service.ShopBusinessInfoService;
-import com.teamon5.livepick.shop.service.ShopCategoryService;
 import com.teamon5.livepick.shop.service.ShopDashboardService;
 import com.teamon5.livepick.shop.service.ShopService;
 import com.teamon5.livepick.shop.service.ShopSubscriptionService;
@@ -29,7 +26,6 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -37,7 +33,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 // 수정: 오너·직원 경로를 seller 하나로 통합
-// 판매자(오너, 직원)가 사용하는 쇼핑몰 관리 API (대시보드, 쇼핑몰 정보·운영 상태, 사업자 정보, 카테고리, 고객센터, 구독자)
+// 판매자(오너, 직원)가 사용하는 쇼핑몰 관리 API (대시보드, 쇼핑몰 정보·운영 상태, 사업자 정보, 고객센터, 구독자)
 // 수정: 모든 응답에 요청자의 sellerRole(OWNER, STAFF)을 함께 담음
 @RestController
 @RequiredArgsConstructor
@@ -51,7 +47,6 @@ public class SellerShopController {
     private final ShopService shopService;
     private final ShopDashboardService shopDashboardService;
     private final ShopBusinessInfoService shopBusinessInfoService;
-    private final ShopCategoryService shopCategoryService;
     private final ShopSubscriptionService shopSubscriptionService;
 
     // SHOP-01 대시보드 조회
@@ -133,29 +128,6 @@ public class SellerShopController {
         ShopAdminRole sellerRole = shopAdminService.getSellerRole(shopUuid, userUuid);
 
         return ResponseEntity.ok(SellerResponse.of(sellerRole, shopBusinessInfoService.requestVerification(shopUuid)));
-    }
-
-    // SHOP-08 쇼핑몰 카테고리 조회
-    @GetMapping("/categories")
-    public ResponseEntity<SellerResponse<ShopCategoryResponse>> getCategories(
-            @PathVariable String shopUuid,
-            @RequestHeader(USER_UUID_HEADER) String userUuid
-    ) {
-        ShopAdminRole sellerRole = shopAdminService.getSellerRole(shopUuid, userUuid);
-
-        return ResponseEntity.ok(SellerResponse.of(sellerRole, shopCategoryService.getCategories(shopUuid)));
-    }
-
-    // SHOP-09 쇼핑몰 카테고리 수정 (최대 3개, 전달한 목록으로 교체)
-    @PutMapping("/categories")
-    public ResponseEntity<SellerResponse<ShopCategoryResponse>> updateCategories(
-            @PathVariable String shopUuid,
-            @RequestHeader(USER_UUID_HEADER) String userUuid,
-            @Valid @RequestBody ShopCategoryUpdateRequest request
-    ) {
-        ShopAdminRole sellerRole = shopAdminService.getSellerRole(shopUuid, userUuid);
-
-        return ResponseEntity.ok(SellerResponse.of(sellerRole, shopCategoryService.updateCategories(shopUuid, request)));
     }
 
     // SHOP-10 고객센터 정보 조회
