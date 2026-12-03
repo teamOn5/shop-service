@@ -9,6 +9,4 @@ import org.springframework.data.mongodb.repository.MongoRepository;
 public interface ShopListReadMongoRepository extends MongoRepository<ShopListRead, Long> {
 
     Page<ShopListRead> findByShopStatus(ShopStatus shopStatus, Pageable pageable);
-
 }
-

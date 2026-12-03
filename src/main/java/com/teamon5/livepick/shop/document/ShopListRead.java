@@ -13,7 +13,7 @@ import org.springframework.data.mongodb.core.mapping.Field;
 import java.time.LocalDateTime;
 import java.util.List;
 
-// 쇼핑몰 목록 조회용 Read Model
+// 쇼핑몰 목록 조회용 Read Model (MySQL shop_list_read 기준, 쇼핑몰 1개 = 문서 1개)
 @Document(collection = "shop_list_read")
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
