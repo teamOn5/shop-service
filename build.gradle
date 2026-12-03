@@ -38,8 +38,10 @@ dependencies {
 	implementation 'org.springframework.boot:spring-boot-starter-webmvc'
 	implementation 'org.springframework.cloud:spring-cloud-starter-netflix-eureka-client'
 	implementation 'org.springframework.boot:spring-boot-starter-kafka'
+
 	// MongoDB (쇼핑몰 조회용 Read DB)
 	implementation 'org.springframework.boot:spring-boot-starter-data-mongodb'
+	
 	testImplementation 'org.springframework.kafka:spring-kafka-test'
 	compileOnly 'org.projectlombok:lombok'
 	runtimeOnly 'com.mysql:mysql-connector-j'
