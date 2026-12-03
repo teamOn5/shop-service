@@ -1,3 +1,4 @@
+
 package com.teamon5.livepick.shop.model;
 
 import lombok.AccessLevel;
