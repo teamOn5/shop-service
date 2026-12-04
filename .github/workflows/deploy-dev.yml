@@ -5,42 +5,60 @@ on:
     branches: [ develop ]
   workflow_dispatch:
 
+env:
+  SERVICE_NAME: shop-service
+
 permissions:
   contents: read
   packages: read
 
+concurrency:
+  group: shop-service-develop-deploy
+  cancel-in-progress: false
+
 jobs:
   build-and-deploy:
     runs-on: self-hosted
-    defaults:
-      run:
-        shell: cmd
 
     steps:
-      - name: Checkout
+      - name: 1. 코드 체크아웃
         uses: actions/checkout@v4
 
-      - name: Set up JDK 17
+      - name: 2. JDK 17 설치
         uses: actions/setup-java@v4
         with:
-          distribution: temurin
           java-version: '17'
+          distribution: 'temurin'
 
-      - name: Build with Gradle (Skip Tests)
+      - name: 3. Gradle 빌드
+        shell: cmd
         env:
           GITHUB_USERNAME: ${{ github.actor }}
-          GITHUB_TOKEN: ${{ secrets.SECRET_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.GH_PACKAGES_TOKEN || secrets.GITHUB_TOKEN }}
+        run: gradlew.bat clean bootJar -x test --no-daemon
 
-        run: gradlew.bat clean build -x test --no-daemon
-
-      - name: Prepare Docker Network and Clean Existing Container
+      - name: 4. Docker 실행 확인
+        shell: cmd
         run: |
-          docker network create spharos 2>nul
-          docker rm -f eureka 2>nul
-          exit /b 0
+          docker version
+          if errorlevel 1 exit /b 1
+          docker compose version
+          if errorlevel 1 exit /b 1
 
-      - name: Deploy Eureka with Docker Compose
-        run: docker compose up -d --build
+      - name: 5. G29 로컬 컨테이너 배포 (dev)
+        shell: powershell -NoProfile -ExecutionPolicy Bypass -Command ". '{0}'"
+        run: |
+          docker rm -f app-shop-service 2>$null
+          docker compose -f docker-compose.dev.yml down --remove-orphans
+          if ($LASTEXITCODE -ne 0) {
+            throw "Docker compose down failed"
+          }
 
-      - name: Verify Running Container
-        run: docker compose ps
+          docker compose -f docker-compose.dev.yml up -d --build
+          if ($LASTEXITCODE -ne 0) {
+            throw "Docker container deployment failed"
+          }
+
+          docker compose -f docker-compose.dev.yml ps
+          Start-Sleep -Seconds 5
+          docker logs --tail 50 app-shop-service-dev
