@@ -1,5 +1,7 @@
 package com.teamon5.livepick.shop.controller;
 
+import com.msa.common.web.response.ApiResponse;
+import com.msa.common.web.response.ApiResponses;
 import com.teamon5.livepick.shop.dto.response.InvitationCodeResponse;
 import com.teamon5.livepick.shop.dto.response.SellerResponse;
 import com.teamon5.livepick.shop.dto.response.ShopMemberResponse;
@@ -35,35 +37,35 @@ public class SellerShopMemberController {
 
     // SHOP-17 쇼핑몰 구성원 목록 조회
     @GetMapping("/members")
-    public ResponseEntity<SellerResponse<List<ShopMemberResponse>>> getMembers(
+    public ResponseEntity<ApiResponse<SellerResponse<List<ShopMemberResponse>>>> getMembers(
             @PathVariable String shopUuid,
             @RequestHeader(USER_UUID_HEADER) String userUuid
     ) {
         ShopAdminRole sellerRole = shopAdminService.getOwnerRole(shopUuid, userUuid);
 
-        return ResponseEntity.ok(SellerResponse.of(sellerRole, shopMemberService.getMembers(shopUuid)));
+        return ApiResponses.ok(SellerResponse.of(sellerRole, shopMemberService.getMembers(shopUuid)));
     }
 
     // SHOP-18 초대코드 조회 (코드가 없으면 새로 발급)
     @GetMapping("/invitation-code")
-    public ResponseEntity<SellerResponse<InvitationCodeResponse>> getInvitationCode(
+    public ResponseEntity<ApiResponse<SellerResponse<InvitationCodeResponse>>> getInvitationCode(
             @PathVariable String shopUuid,
             @RequestHeader(USER_UUID_HEADER) String userUuid
     ) {
         ShopAdminRole sellerRole = shopAdminService.getOwnerRole(shopUuid, userUuid);
 
-        return ResponseEntity.ok(SellerResponse.of(sellerRole, shopInvitationService.getInvitationCode(shopUuid)));
+        return ApiResponses.ok(SellerResponse.of(sellerRole, shopInvitationService.getInvitationCode(shopUuid)));
     }
 
     // SHOP-19 초대코드 재설정
     @PostMapping("/invitation-code/reset")
-    public ResponseEntity<SellerResponse<InvitationCodeResponse>> resetInvitationCode(
+    public ResponseEntity<ApiResponse<SellerResponse<InvitationCodeResponse>>> resetInvitationCode(
             @PathVariable String shopUuid,
             @RequestHeader(USER_UUID_HEADER) String userUuid
     ) {
         ShopAdminRole sellerRole = shopAdminService.getOwnerRole(shopUuid, userUuid);
 
-        return ResponseEntity.ok(SellerResponse.of(sellerRole, shopInvitationService.resetInvitationCode(shopUuid)));
+        return ApiResponses.ok(SellerResponse.of(sellerRole, shopInvitationService.resetInvitationCode(shopUuid)));
     }
 
     // SHOP-21 직원 삭제 (성공하면 본문 없이 204)

@@ -1,5 +1,7 @@
 package com.teamon5.livepick.shop.controller;
 
+import com.msa.common.web.response.ApiResponse;
+import com.msa.common.web.response.ApiResponses;
 import com.teamon5.livepick.shop.dto.request.ShopBusinessInfoUpdateRequest;
 import com.teamon5.livepick.shop.dto.request.ShopCustomerServiceUpdateRequest;
 import com.teamon5.livepick.shop.dto.request.ShopOperatingStatusRequest;
@@ -51,111 +53,111 @@ public class SellerShopController {
 
     // SHOP-01 대시보드 조회
     @GetMapping("/dashboard")
-    public ResponseEntity<SellerResponse<ShopDashboardResponse>> getDashboard(
+    public ResponseEntity<ApiResponse<SellerResponse<ShopDashboardResponse>>> getDashboard(
             @PathVariable String shopUuid,
             @RequestHeader(USER_UUID_HEADER) String userUuid
     ) {
         ShopAdminRole sellerRole = shopAdminService.getSellerRole(shopUuid, userUuid);
 
-        return ResponseEntity.ok(SellerResponse.of(sellerRole, shopDashboardService.getDashboard(shopUuid)));
+        return ApiResponses.ok(SellerResponse.of(sellerRole, shopDashboardService.getDashboard(shopUuid)));
     }
 
     // SHOP-02 쇼핑몰 정보 조회
     @GetMapping
-    public ResponseEntity<SellerResponse<ShopResponse>> getShop(
+    public ResponseEntity<ApiResponse<SellerResponse<ShopResponse>>> getShop(
             @PathVariable String shopUuid,
             @RequestHeader(USER_UUID_HEADER) String userUuid
     ) {
         ShopAdminRole sellerRole = shopAdminService.getSellerRole(shopUuid, userUuid);
 
-        return ResponseEntity.ok(SellerResponse.of(sellerRole, shopService.getShop(shopUuid)));
+        return ApiResponses.ok(SellerResponse.of(sellerRole, shopService.getShop(shopUuid)));
     }
 
     // SHOP-03 쇼핑몰 정보 수정
     @PatchMapping
-    public ResponseEntity<SellerResponse<ShopResponse>> updateShop(
+    public ResponseEntity<ApiResponse<SellerResponse<ShopResponse>>> updateShop(
             @PathVariable String shopUuid,
             @RequestHeader(USER_UUID_HEADER) String userUuid,
             @Valid @RequestBody ShopUpdateRequest request
     ) {
         ShopAdminRole sellerRole = shopAdminService.getSellerRole(shopUuid, userUuid);
 
-        return ResponseEntity.ok(SellerResponse.of(sellerRole, shopService.updateShop(shopUuid, userUuid, request)));
+        return ApiResponses.ok(SellerResponse.of(sellerRole, shopService.updateShop(shopUuid, userUuid, request)));
     }
 
     // SHOP-04 쇼핑몰 운영 상태 변경
     @PatchMapping("/operating-status")
-    public ResponseEntity<SellerResponse<ShopResponse>> changeOperatingStatus(
+    public ResponseEntity<ApiResponse<SellerResponse<ShopResponse>>> changeOperatingStatus(
             @PathVariable String shopUuid,
             @RequestHeader(USER_UUID_HEADER) String userUuid,
             @Valid @RequestBody ShopOperatingStatusRequest request
     ) {
         ShopAdminRole sellerRole = shopAdminService.getSellerRole(shopUuid, userUuid);
 
-        return ResponseEntity.ok(SellerResponse.of(sellerRole, shopService.changeOperatingStatus(shopUuid, request)));
+        return ApiResponses.ok(SellerResponse.of(sellerRole, shopService.changeOperatingStatus(shopUuid, request)));
     }
 
     // SHOP-05 사업자 정보 조회
     @GetMapping("/business-info")
-    public ResponseEntity<SellerResponse<ShopBusinessInfoResponse>> getBusinessInfo(
+    public ResponseEntity<ApiResponse<SellerResponse<ShopBusinessInfoResponse>>> getBusinessInfo(
             @PathVariable String shopUuid,
             @RequestHeader(USER_UUID_HEADER) String userUuid
     ) {
         ShopAdminRole sellerRole = shopAdminService.getSellerRole(shopUuid, userUuid);
 
-        return ResponseEntity.ok(SellerResponse.of(sellerRole, shopBusinessInfoService.getBusinessInfo(shopUuid)));
+        return ApiResponses.ok(SellerResponse.of(sellerRole, shopBusinessInfoService.getBusinessInfo(shopUuid)));
     }
 
     // SHOP-06 사업자 정보 수정
     @PatchMapping("/business-info")
-    public ResponseEntity<SellerResponse<ShopBusinessInfoResponse>> updateBusinessInfo(
+    public ResponseEntity<ApiResponse<SellerResponse<ShopBusinessInfoResponse>>> updateBusinessInfo(
             @PathVariable String shopUuid,
             @RequestHeader(USER_UUID_HEADER) String userUuid,
             @Valid @RequestBody ShopBusinessInfoUpdateRequest request
     ) {
         ShopAdminRole sellerRole = shopAdminService.getSellerRole(shopUuid, userUuid);
 
-        return ResponseEntity.ok(SellerResponse.of(sellerRole,
+        return ApiResponses.ok(SellerResponse.of(sellerRole,
                 shopBusinessInfoService.updateBusinessInfo(shopUuid, userUuid, request)));
     }
 
     // SHOP-07 사업자 정보 인증 요청
     @PostMapping("/business-info/verification-requests")
-    public ResponseEntity<SellerResponse<ShopBusinessInfoResponse>> requestVerification(
+    public ResponseEntity<ApiResponse<SellerResponse<ShopBusinessInfoResponse>>> requestVerification(
             @PathVariable String shopUuid,
             @RequestHeader(USER_UUID_HEADER) String userUuid
     ) {
         ShopAdminRole sellerRole = shopAdminService.getSellerRole(shopUuid, userUuid);
 
-        return ResponseEntity.ok(SellerResponse.of(sellerRole, shopBusinessInfoService.requestVerification(shopUuid)));
+        return ApiResponses.ok(SellerResponse.of(sellerRole, shopBusinessInfoService.requestVerification(shopUuid)));
     }
 
     // SHOP-10 고객센터 정보 조회
     @GetMapping("/customer-service")
-    public ResponseEntity<SellerResponse<ShopCustomerServiceResponse>> getCustomerService(
+    public ResponseEntity<ApiResponse<SellerResponse<ShopCustomerServiceResponse>>> getCustomerService(
             @PathVariable String shopUuid,
             @RequestHeader(USER_UUID_HEADER) String userUuid
     ) {
         ShopAdminRole sellerRole = shopAdminService.getSellerRole(shopUuid, userUuid);
 
-        return ResponseEntity.ok(SellerResponse.of(sellerRole, shopService.getCustomerService(shopUuid)));
+        return ApiResponses.ok(SellerResponse.of(sellerRole, shopService.getCustomerService(shopUuid)));
     }
 
     // SHOP-11 고객센터 정보 수정
     @PatchMapping("/customer-service")
-    public ResponseEntity<SellerResponse<ShopCustomerServiceResponse>> updateCustomerService(
+    public ResponseEntity<ApiResponse<SellerResponse<ShopCustomerServiceResponse>>> updateCustomerService(
             @PathVariable String shopUuid,
             @RequestHeader(USER_UUID_HEADER) String userUuid,
             @Valid @RequestBody ShopCustomerServiceUpdateRequest request
     ) {
         ShopAdminRole sellerRole = shopAdminService.getSellerRole(shopUuid, userUuid);
 
-        return ResponseEntity.ok(SellerResponse.of(sellerRole, shopService.updateCustomerService(shopUuid, request)));
+        return ApiResponses.ok(SellerResponse.of(sellerRole, shopService.updateCustomerService(shopUuid, request)));
     }
 
     // SHOP-22 쇼핑몰 구독자 목록 조회 (페이지는 0부터, 기본 20개)
     @GetMapping("/subscriptions")
-    public ResponseEntity<SellerResponse<PagedModel<ShopSubscriberResponse>>> getSubscribers(
+    public ResponseEntity<ApiResponse<SellerResponse<PagedModel<ShopSubscriberResponse>>>> getSubscribers(
             @PathVariable String shopUuid,
             @RequestHeader(USER_UUID_HEADER) String userUuid,
             @RequestParam(defaultValue = "0") @Min(value = 0, message = "페이지 번호는 0 이상이어야 합니다.") int page,
@@ -165,7 +167,7 @@ public class SellerShopController {
     ) {
         ShopAdminRole sellerRole = shopAdminService.getSellerRole(shopUuid, userUuid);
 
-        return ResponseEntity.ok(SellerResponse.of(sellerRole,
+        return ApiResponses.ok(SellerResponse.of(sellerRole,
                 new PagedModel<>(shopSubscriptionService.getSubscribers(shopUuid, page, size))));
     }
 }

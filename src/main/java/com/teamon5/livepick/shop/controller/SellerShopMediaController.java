@@ -1,5 +1,7 @@
 package com.teamon5.livepick.shop.controller;
 
+import com.msa.common.web.response.ApiResponse;
+import com.msa.common.web.response.ApiResponses;
 import com.teamon5.livepick.shop.dto.request.MediaUploadUrlRequest;
 import com.teamon5.livepick.shop.dto.response.MediaCompleteResponse;
 import com.teamon5.livepick.shop.dto.response.MediaUploadUrlResponse;
@@ -29,19 +31,19 @@ public class SellerShopMediaController {
 
     // 파일 업로드 URL 발급
     @PostMapping("/upload-url")
-    public ResponseEntity<MediaUploadUrlResponse> issueUploadUrl(
+    public ResponseEntity<ApiResponse<MediaUploadUrlResponse>> issueUploadUrl(
             @RequestHeader(USER_UUID_HEADER) String userUuid,
             @Valid @RequestBody MediaUploadUrlRequest request
     ) {
-        return ResponseEntity.ok(shopMediaService.issueUploadUrl(userUuid, request));
+        return ApiResponses.ok(shopMediaService.issueUploadUrl(userUuid, request));
     }
 
     // 파일 업로드 완료 (본문 없음, 발급받은 uploadId만 경로에 전달)
     @PostMapping("/{uploadId}/complete")
-    public ResponseEntity<MediaCompleteResponse> completeUpload(
+    public ResponseEntity<ApiResponse<MediaCompleteResponse>> completeUpload(
             @RequestHeader(USER_UUID_HEADER) String userUuid,
             @PathVariable String uploadId
     ) {
-        return ResponseEntity.ok(shopMediaService.completeUpload(userUuid, uploadId));
+        return ApiResponses.ok(shopMediaService.completeUpload(userUuid, uploadId));
     }
 }
