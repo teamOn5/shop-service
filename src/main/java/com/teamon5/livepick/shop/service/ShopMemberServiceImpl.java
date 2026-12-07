@@ -1,9 +1,11 @@
 package com.teamon5.livepick.shop.service;
 
+import com.msa.common.core.error.BusinessException;
 import com.teamon5.livepick.shop.dto.response.MyShopGroupResponse;
 import com.teamon5.livepick.shop.dto.response.MyShopListResponse;
 import com.teamon5.livepick.shop.dto.response.MyShopResponse;
 import com.teamon5.livepick.shop.dto.response.ShopMemberResponse;
+import com.teamon5.livepick.shop.exception.ShopErrorCode;
 import com.teamon5.livepick.shop.model.ShopAdminHistoryModel;
 import com.teamon5.livepick.shop.model.ShopAdminModel;
 import com.teamon5.livepick.shop.model.ShopMemberPolicy;
@@ -55,7 +57,7 @@ public class ShopMemberServiceImpl implements ShopMemberService {
 
         ShopAdminModel targetAdmin = shopAdminRepository
                 .findActiveByShopIdAndUserUuid(shopModel.getShopId(), targetUserUuid)
-                .orElseThrow(() -> new IllegalArgumentException("존재하지 않는 직원입니다."));
+                .orElseThrow(() -> new BusinessException(ShopErrorCode.MEMBER_NOT_FOUND));
 
         targetAdmin.remove();
         shopAdminRepository.save(targetAdmin);

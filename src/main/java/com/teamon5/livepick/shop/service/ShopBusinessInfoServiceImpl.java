@@ -1,7 +1,9 @@
 package com.teamon5.livepick.shop.service;
 
+import com.msa.common.core.error.BusinessException;
 import com.teamon5.livepick.shop.dto.request.ShopBusinessInfoUpdateRequest;
 import com.teamon5.livepick.shop.dto.response.ShopBusinessInfoResponse;
+import com.teamon5.livepick.shop.exception.ShopErrorCode;
 import com.teamon5.livepick.shop.model.MediaPurpose;
 import com.teamon5.livepick.shop.model.ShopBusinessInfoModel;
 import com.teamon5.livepick.shop.model.ShopModel;
@@ -46,7 +48,7 @@ public class ShopBusinessInfoServiceImpl implements ShopBusinessInfoService {
 
         // 수정: 다른 쇼핑몰이 같은 번호를 동시에 저장해도 중복되지 않도록 같은 번호의 행을 잠그고 확인
         if (shopBusinessInfoRepository.existsByBusinessNumberAndShopIdNotForUpdate(request.businessNumber(), shopId)) {
-            throw new IllegalArgumentException("이미 등록된 사업자 등록 번호입니다.");
+            throw new BusinessException(ShopErrorCode.DUPLICATE_BUSINESS_NUMBER);
         }
 
         Optional<ShopBusinessInfoModel> existingBusinessInfo = shopBusinessInfoRepository.findByShopId(shopId);
@@ -98,7 +100,7 @@ public class ShopBusinessInfoServiceImpl implements ShopBusinessInfoService {
         } catch (DataIntegrityViolationException exception) {
             // 추가: 같은 번호를 동시에 등록한 경우 DB UNIQUE에서 막힘
             if (UniqueKeyViolation.matches(exception, UniqueKeyViolation.BUSINESS_NUMBER)) {
-                throw new IllegalArgumentException("이미 등록된 사업자 등록 번호입니다.");
+                throw new BusinessException(ShopErrorCode.DUPLICATE_BUSINESS_NUMBER);
             }
 
             throw exception;
@@ -124,7 +126,7 @@ public class ShopBusinessInfoServiceImpl implements ShopBusinessInfoService {
 
     private ShopBusinessInfoModel findBusinessInfo(Long shopId) {
         return shopBusinessInfoRepository.findByShopId(shopId)
-                .orElseThrow(() -> new IllegalArgumentException("등록된 사업자 정보가 없습니다."));
+                .orElseThrow(() -> new BusinessException(ShopErrorCode.BUSINESS_INFO_NOT_FOUND));
     }
 
     // 추가: 사업자 정보 응답 변환 (서류는 비공개라 판매자 API에서만 조회용 임시 URL을 발급해서 담음)

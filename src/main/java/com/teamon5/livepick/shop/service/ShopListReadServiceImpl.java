@@ -1,15 +1,15 @@
 package com.teamon5.livepick.shop.service;
 
+import com.msa.common.core.error.BusinessException;
 import com.teamon5.livepick.shop.dto.response.ShopListReadResponse;
+import com.teamon5.livepick.shop.exception.ShopErrorCode;
 import com.teamon5.livepick.shop.model.ShopListReadModel;
 import com.teamon5.livepick.shop.model.ShopStatus;
 import com.teamon5.livepick.shop.repository.ShopListReadRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
-import org.springframework.web.server.ResponseStatusException;
 
 // MongoDB 쇼핑몰 목록 조회 데이터 저장 및 조회
 // 현재 트랜잭션 설정은 MySQL(JPA)용이라 MongoDB 작업에는 @Transactional을 사용하지 않음
@@ -35,7 +35,7 @@ public class ShopListReadServiceImpl implements ShopListReadService {
         return shopListReadRepository.findByShopUuid(shopUuid)
                 .filter(shopListReadModel -> ShopStatus.isVisibleToUser(shopListReadModel.getShopStatus()))
                 .map(this::toResponse)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "존재하지 않는 쇼핑몰입니다."));
+                .orElseThrow(() -> new BusinessException(ShopErrorCode.SHOP_NOT_FOUND));
     }
 
     // 쇼핑몰 목록 조회 (페이지는 0부터, 운영 상태가 없으면 영업·휴업 쇼핑몰 전체 조회)

@@ -1,8 +1,10 @@
 package com.teamon5.livepick.shop.service;
 
+import com.msa.common.core.error.BusinessException;
 import com.teamon5.livepick.shop.dto.request.ShopCreateRequest;
 import com.teamon5.livepick.shop.dto.response.ShopCreateResponse;
 import com.teamon5.livepick.shop.dto.response.ShopUrlAvailabilityResponse;
+import com.teamon5.livepick.shop.exception.ShopErrorCode;
 import com.teamon5.livepick.shop.model.MediaPurpose;
 import com.teamon5.livepick.shop.model.ShopAdminHistoryModel;
 import com.teamon5.livepick.shop.model.ShopAdminModel;
@@ -40,11 +42,11 @@ public class ShopCreationServiceImpl implements ShopCreationService {
         } catch (DataIntegrityViolationException exception) {
             // 코드 확인을 동시에 통과한 요청은 DB UNIQUE에서 막힘 → 같은 안내 메시지로 응답
             if (UniqueKeyViolation.matches(exception, UniqueKeyViolation.SHOP_URL)) {
-                throw new IllegalStateException("이미 사용 중인 쇼핑몰 URL입니다.");
+                throw new BusinessException(ShopErrorCode.DUPLICATE_SHOP_URL);
             }
 
             if (UniqueKeyViolation.matches(exception, UniqueKeyViolation.BUSINESS_NUMBER)) {
-                throw new IllegalStateException("이미 등록된 사업자 등록 번호입니다.");
+                throw new BusinessException(ShopErrorCode.DUPLICATE_BUSINESS_NUMBER);
             }
 
             throw exception;
@@ -60,15 +62,15 @@ public class ShopCreationServiceImpl implements ShopCreationService {
                 .count();
 
         if (ownedShopCount >= ShopMemberPolicy.MAX_OWNED_SHOPS) {
-            throw new IllegalStateException("오너로 운영할 수 있는 쇼핑몰은 최대 " + ShopMemberPolicy.MAX_OWNED_SHOPS + "개입니다.");
+            throw new BusinessException(ShopErrorCode.OWNED_SHOP_LIMIT_EXCEEDED);
         }
 
         if (shopRepository.existsByShopUrlForUpdate(request.shopUrl())) {
-            throw new IllegalStateException("이미 사용 중인 쇼핑몰 URL입니다.");
+            throw new BusinessException(ShopErrorCode.DUPLICATE_SHOP_URL);
         }
 
         if (shopBusinessInfoRepository.existsByBusinessNumberAndShopIdNotForUpdate(request.businessNumber(), null)) {
-            throw new IllegalStateException("이미 등록된 사업자 등록 번호입니다.");
+            throw new BusinessException(ShopErrorCode.DUPLICATE_BUSINESS_NUMBER);
         }
 
         ShopModel savedShop = shopRepository.save(ShopModel.create(

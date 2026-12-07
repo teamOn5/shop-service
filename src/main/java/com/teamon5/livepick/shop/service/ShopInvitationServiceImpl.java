@@ -1,7 +1,9 @@
 package com.teamon5.livepick.shop.service;
 
+import com.msa.common.core.error.BusinessException;
 import com.teamon5.livepick.shop.dto.response.InvitationAcceptResponse;
 import com.teamon5.livepick.shop.dto.response.InvitationCodeResponse;
+import com.teamon5.livepick.shop.exception.ShopErrorCode;
 import com.teamon5.livepick.shop.model.ShopAdminHistoryModel;
 import com.teamon5.livepick.shop.model.ShopAdminModel;
 import com.teamon5.livepick.shop.model.ShopInvitationModel;
@@ -24,7 +26,6 @@ import java.util.List;
 @Transactional(readOnly = true)
 public class ShopInvitationServiceImpl implements ShopInvitationService {
 
-    private static final String INVALID_CODE_MESSAGE = "유효하지 않은 초대코드입니다.";
     private static final int MAX_CODE_GENERATION_ATTEMPTS = 5;
 
     private final ShopFinder shopFinder;
@@ -70,7 +71,7 @@ public class ShopInvitationServiceImpl implements ShopInvitationService {
         ShopModel shopModel = shopFinder.getShopForUpdate(shopUuid);
 
         if (shopModel.isSuspended()) {
-            throw new IllegalStateException("운영 정지된 쇼핑몰은 초대코드를 재설정할 수 없습니다.");
+            throw new BusinessException(ShopErrorCode.SUSPENDED_SHOP_INVITATION_RESET);
         }
 
         List<ShopInvitationModel> activeInvitations = shopInvitationRepository.findAllActiveByShopId(shopModel.getShopId());
@@ -97,7 +98,7 @@ public class ShopInvitationServiceImpl implements ShopInvitationService {
         // (트랜잭션 밖에서 조회하면 참여 처리가 끝날 때까지 연결을 하나 더 붙잡고 있어서, 요청이 몰리면 연결이 모자람)
         Long shopId = transactionTemplate.execute(status -> shopInvitationRepository.findActiveByInviteCode(normalizedCode)
                 .map(ShopInvitationModel::getShopId)
-                .orElseThrow(() -> new IllegalArgumentException(INVALID_CODE_MESSAGE)));
+                .orElseThrow(() -> new BusinessException(ShopErrorCode.INVALID_INVITATION_CODE)));
 
         return transactionTemplate.execute(status -> joinShop(shopId, normalizedCode, userUuid));
     }
@@ -111,30 +112,28 @@ public class ShopInvitationServiceImpl implements ShopInvitationService {
         // 잠그는 동안 오너가 코드를 재설정했을 수 있으므로 다시 확인
         shopInvitationRepository.findActiveByInviteCode(inviteCode)
                 .filter(invitation -> invitation.getShopId().equals(shopId))
-                .orElseThrow(() -> new IllegalArgumentException(INVALID_CODE_MESSAGE));
+                .orElseThrow(() -> new BusinessException(ShopErrorCode.INVALID_INVITATION_CODE));
 
         if (shopModel.isSuspended()) {
-            throw new IllegalStateException("운영 정지된 쇼핑몰에는 참여할 수 없습니다.");
+            throw new BusinessException(ShopErrorCode.SUSPENDED_SHOP_JOIN);
         }
 
         List<ShopAdminModel> myAdmins = shopAdminRepository.findAllActiveByUserUuid(userUuid);
 
         if (myAdmins.stream().anyMatch(admin -> admin.getShopId().equals(shopId))) {
-            throw new IllegalStateException("이미 참여 중인 쇼핑몰입니다.");
+            throw new BusinessException(ShopErrorCode.ALREADY_SHOP_MEMBER);
         }
 
         long myStaffShopCount = myAdmins.stream().filter(ShopAdminModel::isStaff).count();
 
         if (myStaffShopCount >= ShopMemberPolicy.MAX_STAFF_SHOPS) {
-            throw new IllegalStateException(
-                    "직원으로 참여할 수 있는 쇼핑몰은 최대 " + ShopMemberPolicy.MAX_STAFF_SHOPS + "개입니다.");
+            throw new BusinessException(ShopErrorCode.STAFF_SHOP_LIMIT_EXCEEDED);
         }
 
         long memberCount = shopAdminRepository.countActiveByShopId(shopId);
 
         if (memberCount >= ShopMemberPolicy.MAX_MEMBERS_PER_SHOP) {
-            throw new IllegalStateException(
-                    "쇼핑몰 구성원이 가득 찼습니다. (최대 " + ShopMemberPolicy.MAX_MEMBERS_PER_SHOP + "명)");
+            throw new BusinessException(ShopErrorCode.SHOP_MEMBER_LIMIT_EXCEEDED);
         }
 
         shopAdminRepository.save(ShopAdminModel.joinAsStaff(shopId, userUuid));
@@ -154,7 +153,7 @@ public class ShopInvitationServiceImpl implements ShopInvitationService {
                 } catch (DataIntegrityViolationException exception) {
                     // 다른 쇼핑몰이 같은 순간 같은 코드를 발급한 경우 (DB UNIQUE)
                     if (UniqueKeyViolation.matches(exception, UniqueKeyViolation.INVITE_CODE)) {
-                        throw new IllegalStateException("초대코드 발급에 실패했습니다. 다시 시도해 주세요.");
+                        throw new BusinessException(ShopErrorCode.INVITATION_CODE_ISSUE_FAILED);
                     }
 
                     throw exception;
@@ -162,6 +161,6 @@ public class ShopInvitationServiceImpl implements ShopInvitationService {
             }
         }
 
-        throw new IllegalStateException("초대코드 발급에 실패했습니다. 잠시 후 다시 시도해 주세요.");
+        throw new BusinessException(ShopErrorCode.INVITATION_CODE_ISSUE_FAILED);
     }
 }
