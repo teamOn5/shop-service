@@ -1,5 +1,7 @@
 package com.teamon5.livepick.shop.model;
 
+import com.msa.common.core.error.BusinessException;
+import com.teamon5.livepick.shop.exception.ShopErrorCode;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -54,7 +56,7 @@ public class ShopAdminModel {
     // 추가: 직원 삭제 (행은 남기고 삭제 일시만 기록, 오너는 삭제 불가)
     public void remove() {
         if (isOwner()) {
-            throw new IllegalStateException("오너는 삭제할 수 없습니다.");
+            throw new BusinessException(ShopErrorCode.OWNER_NOT_REMOVABLE);
         }
 
         this.deletedAt = LocalDateTime.now();

@@ -1,5 +1,7 @@
 package com.teamon5.livepick.shop.model;
 
+import com.msa.common.core.error.BusinessException;
+import com.teamon5.livepick.shop.exception.ShopErrorCode;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -63,11 +65,11 @@ public class ShopMediaModel {
     // S3에서 실제 파일을 확인한 뒤 업로드 완료 처리
     public void complete(long actualFileSize, String actualContentType) {
         if (actualFileSize != fileSize) {
-            throw new IllegalStateException("업로드된 파일 크기가 요청한 크기와 다릅니다. 다시 업로드해 주세요.");
+            throw new BusinessException(ShopErrorCode.UPLOAD_SIZE_MISMATCH);
         }
 
         if (!contentType.equals(actualContentType)) {
-            throw new IllegalStateException("업로드된 파일 형식이 요청한 형식과 다릅니다. 다시 업로드해 주세요.");
+            throw new BusinessException(ShopErrorCode.UPLOAD_TYPE_MISMATCH);
         }
 
         this.uploadStatus = MediaUploadStatus.COMPLETED;

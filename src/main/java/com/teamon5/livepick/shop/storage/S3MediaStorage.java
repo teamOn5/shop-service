@@ -1,5 +1,7 @@
 package com.teamon5.livepick.shop.storage;
 
+import com.msa.common.core.error.BusinessException;
+import com.teamon5.livepick.shop.exception.ShopErrorCode;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
@@ -84,9 +86,9 @@ public class S3MediaStorage implements MediaStorage {
                 return Optional.empty();
             }
 
-            throw new IllegalStateException("파일 저장소 확인 중 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.", e);
+            throw new BusinessException(ShopErrorCode.MEDIA_STORAGE_ERROR, e);
         } catch (SdkException e) {
-            throw new IllegalStateException("파일 저장소 확인 중 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.", e);
+            throw new BusinessException(ShopErrorCode.MEDIA_STORAGE_ERROR, e);
         }
     }
 }

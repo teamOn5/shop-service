@@ -1,6 +1,8 @@
 
 package com.teamon5.livepick.shop.model;
 
+import com.msa.common.core.error.BusinessException;
+import com.msa.common.core.error.CommonErrorCode;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -30,19 +32,19 @@ public class ShopListReadModel {
     // 저장 전 필수값 확인 및 기본값 설정 (shop_list_read의 NOT NULL, DEFAULT 0 기준)
     public void prepareForSave() {
         if (shopId == null) {
-            throw new IllegalArgumentException("쇼핑몰 ID는 필수입니다.");
+            throw new BusinessException(CommonErrorCode.INVALID_INPUT, "쇼핑몰 ID는 필수입니다.");
         }
 
         if (shopUuid == null || shopUuid.isBlank()) {
-            throw new IllegalArgumentException("쇼핑몰 UUID는 필수입니다.");
+            throw new BusinessException(CommonErrorCode.INVALID_INPUT, "쇼핑몰 UUID는 필수입니다.");
         }
 
         if (shopName == null || shopName.isBlank()) {
-            throw new IllegalArgumentException("쇼핑몰 이름은 필수입니다.");
+            throw new BusinessException(CommonErrorCode.INVALID_INPUT, "쇼핑몰 이름은 필수입니다.");
         }
 
         if (shopStatus == null) {
-            throw new IllegalArgumentException("쇼핑몰 운영 상태는 필수입니다.");
+            throw new BusinessException(CommonErrorCode.INVALID_INPUT, "쇼핑몰 운영 상태는 필수입니다.");
         }
 
         if (categoryList == null) {
