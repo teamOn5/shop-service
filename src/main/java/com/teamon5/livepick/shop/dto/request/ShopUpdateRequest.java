@@ -13,7 +13,9 @@ public record ShopUpdateRequest(
 
         String shopDescription,
 
-        @Size(max = 255, message = "쇼핑몰 URL은 255자 이하로 입력해 주세요.")
+        // 수정: 개설 신청과 같은 URL 규칙 적용 (빈 문자열은 URL 삭제)
+        @Pattern(regexp = "^$|" + ShopCreateRequest.SHOP_URL_PATTERN,
+                message = "쇼핑몰 URL은 영문 소문자·숫자·하이픈(-)으로 3~30자 입력해 주세요.")
         String shopUrl,
 
         @Size(max = 500, message = "쇼핑몰 주소는 500자 이하로 입력해 주세요.")

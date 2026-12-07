@@ -7,6 +7,7 @@ import com.teamon5.livepick.shop.model.ShopBusinessInfoModel;
 import com.teamon5.livepick.shop.model.ShopModel;
 import com.teamon5.livepick.shop.repository.ShopBusinessInfoRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -90,7 +91,18 @@ public class ShopBusinessInfoServiceImpl implements ShopBusinessInfoService {
             );
         }
 
-        ShopBusinessInfoModel savedBusinessInfo = shopBusinessInfoRepository.save(businessInfoModel);
+        ShopBusinessInfoModel savedBusinessInfo;
+
+        try {
+            savedBusinessInfo = shopBusinessInfoRepository.save(businessInfoModel);
+        } catch (DataIntegrityViolationException exception) {
+            // 추가: 같은 번호를 동시에 등록한 경우 DB UNIQUE에서 막힘
+            if (UniqueKeyViolation.matches(exception, UniqueKeyViolation.BUSINESS_NUMBER)) {
+                throw new IllegalArgumentException("이미 등록된 사업자 등록 번호입니다.");
+            }
+
+            throw exception;
+        }
 
         return toBusinessInfoResponse(shopUuid, savedBusinessInfo);
     }

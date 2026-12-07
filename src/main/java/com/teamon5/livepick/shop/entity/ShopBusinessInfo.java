@@ -8,7 +8,7 @@ import jakarta.persistence.EntityListeners;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.Id;
-import jakarta.persistence.Index;
+import jakarta.persistence.UniqueConstraint;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
 import lombok.AccessLevel;
@@ -25,7 +25,8 @@ import java.time.LocalDateTime;
 // 추가: 사업자 번호로 행을 잠글 때 테이블 전체를 훑지 않도록 인덱스 (UNIQUE 아님)
 @Table(
         name = "shop_business_info",
-        indexes = @Index(name = "idx_shop_business_info_business_number", columnList = "business_number")
+        // 수정: 사업자 등록 번호 중복 방지 (동시에 같은 번호를 등록해도 DB에서 하나만 저장)
+        uniqueConstraints = @UniqueConstraint(name = "uk_shop_business_info_business_number", columnNames = "business_number")
 )
 // 수정: 등록일과 수정일을 JPA Auditing으로 자동 입력
 @EntityListeners(AuditingEntityListener.class)

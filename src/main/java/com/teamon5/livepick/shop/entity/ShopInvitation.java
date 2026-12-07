@@ -12,6 +12,7 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Index;
 import jakarta.persistence.Table;
+import jakarta.persistence.UniqueConstraint;
 import lombok.AccessLevel;
 import lombok.Builder;
 import lombok.Getter;
@@ -25,10 +26,8 @@ import java.time.LocalDateTime;
 @Entity
 @Table(
         name = "shop_invitation",
-        indexes = {
-                @Index(name = "idx_shop_invitation_invite_code", columnList = "invite_code"),
-                @Index(name = "idx_shop_invitation_shop_id", columnList = "shop_id")
-        }
+        uniqueConstraints = @UniqueConstraint(name = "uk_shop_invitation_invite_code", columnNames = "invite_code"),
+        indexes = @Index(name = "idx_shop_invitation_shop_id", columnList = "shop_id")
 )
 @EntityListeners(AuditingEntityListener.class)
 @Getter

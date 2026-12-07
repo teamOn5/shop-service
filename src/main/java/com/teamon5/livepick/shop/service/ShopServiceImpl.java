@@ -10,6 +10,7 @@ import com.teamon5.livepick.shop.model.MediaPurpose;
 import com.teamon5.livepick.shop.model.ShopModel;
 import com.teamon5.livepick.shop.repository.ShopRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -54,6 +55,13 @@ public class ShopServiceImpl implements ShopService {
         // 동시 수정 시 변경 내용이 덮어써지지 않도록 쇼핑몰 행을 잠그고 조회
         ShopModel shopModel = shopFinder.getShopForUpdate(shopUuid);
 
+        // 추가: 다른 쇼핑몰이 쓰는 URL로는 바꿀 수 없음
+        if (request.shopUrl() != null && !request.shopUrl().isBlank()
+                && !request.shopUrl().equals(shopModel.getShopUrl())
+                && shopRepository.existsByShopUrl(request.shopUrl())) {
+            throw new IllegalStateException("이미 사용 중인 쇼핑몰 URL입니다.");
+        }
+
         shopModel.updateInfo(
                 request.shopName(),
                 request.shopDescription(),
@@ -70,7 +78,16 @@ public class ShopServiceImpl implements ShopService {
             shopModel.changeBanner(resolveMediaId(request.bannerMediaId(), userUuid, MediaPurpose.SHOP_BANNER));
         }
 
-        return toShopResponse(shopRepository.save(shopModel));
+        try {
+            return toShopResponse(shopRepository.save(shopModel));
+        } catch (DataIntegrityViolationException exception) {
+            // 추가: 같은 URL로 동시에 바꾼 경우 DB UNIQUE에서 막힘
+            if (UniqueKeyViolation.matches(exception, UniqueKeyViolation.SHOP_URL)) {
+                throw new IllegalStateException("이미 사용 중인 쇼핑몰 URL입니다.");
+            }
+
+            throw exception;
+        }
     }
 
     // 쇼핑몰 영업 상태 변경 (영업 / 휴업)
