@@ -11,6 +11,7 @@ import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.Index;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
 import lombok.AccessLevel;
@@ -25,7 +26,14 @@ import java.time.LocalDateTime;
 
 // 쇼핑몰 관리자(오너, 직원) 정보
 @Entity
-@Table(name = "shop_admin")
+// 추가: 사용자별 참여 쇼핑몰 조회와 잠금, 쇼핑몰별 구성원 조회용 인덱스
+@Table(
+        name = "shop_admin",
+        indexes = {
+                @Index(name = "idx_shop_admin_user_uuid", columnList = "user_uuid"),
+                @Index(name = "idx_shop_admin_shop_id", columnList = "shop_id")
+        }
+)
 @EntityListeners(AuditingEntityListener.class)
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)

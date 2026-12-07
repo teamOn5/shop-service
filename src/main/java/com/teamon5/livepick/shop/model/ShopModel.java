@@ -95,6 +95,11 @@ public class ShopModel {
         return !isDeleted() && shopStatus == ShopStatus.ACTIVE;
     }
 
+    // 추가: 운영 정지된 쇼핑몰인지 (정지된 쇼핑몰은 직원 초대·참여 불가)
+    public boolean isSuspended() {
+        return shopStatus == ShopStatus.SUSPENDED;
+    }
+
     // 추가: 부분 수정용 - 새 값이 null이면 기존 값 유지
     private static String keepIfNull(String newValue, String currentValue) {
         return newValue == null ? currentValue : newValue;
