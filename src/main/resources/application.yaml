@@ -47,3 +47,12 @@ springdoc:
     path: /api/shop/v3/api-docs
   swagger-ui:
     path: /swagger-ui.html
+
+# S3 (쇼핑몰 미디어 업로드) - 액세스 키는 환경변수 AWS_ACCESS_KEY_ID / AWS_SECRET_ACCESS_KEY로만 주입
+shop:
+  media:
+    s3:
+      bucket: app-media-storage-spharos
+      region: ap-northeast-2
+      upload-url-expiration-seconds: 300
+      view-url-expiration-seconds: 600

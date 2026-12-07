@@ -80,7 +80,7 @@ public class SellerShopController {
     ) {
         ShopAdminRole sellerRole = shopAdminService.getSellerRole(shopUuid, userUuid);
 
-        return ResponseEntity.ok(SellerResponse.of(sellerRole, shopService.updateShop(shopUuid, request)));
+        return ResponseEntity.ok(SellerResponse.of(sellerRole, shopService.updateShop(shopUuid, userUuid, request)));
     }
 
     // SHOP-04 쇼핑몰 운영 상태 변경
@@ -116,7 +116,7 @@ public class SellerShopController {
         ShopAdminRole sellerRole = shopAdminService.getSellerRole(shopUuid, userUuid);
 
         return ResponseEntity.ok(SellerResponse.of(sellerRole,
-                shopBusinessInfoService.updateBusinessInfo(shopUuid, request)));
+                shopBusinessInfoService.updateBusinessInfo(shopUuid, userUuid, request)));
     }
 
     // SHOP-07 사업자 정보 인증 요청

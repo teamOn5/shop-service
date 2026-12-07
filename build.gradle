@@ -44,6 +44,9 @@ dependencies {
     // MongoDB (쇼핑몰 조회용 Read DB)
     implementation 'org.springframework.boot:spring-boot-starter-data-mongodb'
 
+    // S3 (쇼핑몰 로고·배너·사업자 서류 업로드용 Presigned URL)
+    implementation 'software.amazon.awssdk:s3:2.60.0'
+
     testImplementation 'org.springframework.kafka:spring-kafka-test'
     compileOnly 'org.projectlombok:lombok'
     runtimeOnly 'com.mysql:mysql-connector-j'

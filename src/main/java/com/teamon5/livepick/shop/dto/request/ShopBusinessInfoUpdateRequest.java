@@ -22,6 +22,13 @@ public record ShopBusinessInfoUpdateRequest(
         String businessAddress,
 
         @Size(max = 100, message = "통신판매업 신고 번호는 100자 이하로 입력해 주세요.")
-        String ecommerceLicenseNumber
+        String ecommerceLicenseNumber,
+
+        // 추가: 사업자등록증·통신판매업 신고증 - 업로드 완료 응답의 mediaId (null: 기존 파일 유지, "": 파일 삭제)
+        @Size(max = 36, message = "사업자등록증 파일 ID 형식이 올바르지 않습니다.")
+        String businessCertificateMediaId,
+
+        @Size(max = 36, message = "통신판매업 신고증 파일 ID 형식이 올바르지 않습니다.")
+        String salesLicenseMediaId
 ) {
 }

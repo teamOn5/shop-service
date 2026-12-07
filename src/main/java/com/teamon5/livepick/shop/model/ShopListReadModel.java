@@ -19,8 +19,8 @@ public class ShopListReadModel {
     private String shopName;
     private String shopDescription;
     private ShopStatus shopStatus;
-    private String logoUrl;
-    private String bannerUrl;
+    private String logoKey;
+    private String bannerKey;
     private List<String> categoryList;
     private Long productCount;
     private Long likeCount;

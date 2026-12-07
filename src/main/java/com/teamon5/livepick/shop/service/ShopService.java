@@ -20,7 +20,8 @@ public interface ShopService {
     InternalShopResponse getShopForInternal(String shopUuid);
 
     // 쇼핑몰 기본 정보 수정
-    ShopResponse updateShop(String shopUuid, ShopUpdateRequest request);
+    // 수정: 로고·배너 연결 시 요청한 사람이 올린 파일인지 확인하도록 요청자 UUID를 함께 받음
+    ShopResponse updateShop(String shopUuid, String userUuid, ShopUpdateRequest request);
 
     // 쇼핑몰 운영 상태 변경
     ShopResponse changeOperatingStatus(String shopUuid, ShopOperatingStatusRequest request);

@@ -18,6 +18,7 @@ import org.springframework.web.server.ResponseStatusException;
 public class ShopListReadServiceImpl implements ShopListReadService {
 
     private final ShopListReadRepository shopListReadRepository;
+    private final ShopMediaService shopMediaService;
 
     // 쇼핑몰 목록 조회 데이터 저장 (같은 쇼핑몰을 다시 저장하면 최신 값으로 갱신)
     @Override
@@ -33,7 +34,7 @@ public class ShopListReadServiceImpl implements ShopListReadService {
     public ShopListReadResponse getShopListRead(String shopUuid) {
         return shopListReadRepository.findByShopUuid(shopUuid)
                 .filter(shopListReadModel -> ShopStatus.isVisibleToUser(shopListReadModel.getShopStatus()))
-                .map(ShopListReadResponse::from)
+                .map(this::toResponse)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "존재하지 않는 쇼핑몰입니다."));
     }
 
@@ -48,6 +49,15 @@ public class ShopListReadServiceImpl implements ShopListReadService {
         }
 
         return shopListReadRepository.findAll(shopStatus, page, size)
-                .map(ShopListReadResponse::from);
+                .map(this::toResponse);
+    }
+
+    // 추가: Read DB의 로고·배너 objectKey로 조회용 임시 URL을 발급해서 응답에 담음
+    private ShopListReadResponse toResponse(ShopListReadModel shopListReadModel) {
+        return ShopListReadResponse.from(
+                shopListReadModel,
+                shopMediaService.getViewUrlByObjectKey(shopListReadModel.getLogoKey()),
+                shopMediaService.getViewUrlByObjectKey(shopListReadModel.getBannerKey())
+        );
     }
 }
