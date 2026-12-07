@@ -1,5 +1,7 @@
 package com.teamon5.livepick.shop.model;
 
+import com.msa.common.core.error.BusinessException;
+import com.teamon5.livepick.shop.exception.ShopErrorCode;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -32,7 +34,7 @@ public class ShopSubscriptionModel {
     // 구독 해지한 쇼핑몰 다시 구독
     public void resubscribe() {
         if (Boolean.TRUE.equals(isActive)) {
-            throw new IllegalStateException("이미 구독 중인 쇼핑몰입니다.");
+            throw new BusinessException(ShopErrorCode.ALREADY_SUBSCRIBED);
         }
 
         this.isActive = true;
@@ -43,7 +45,7 @@ public class ShopSubscriptionModel {
     // 쇼핑몰 구독 해지
     public void unsubscribe() {
         if (!Boolean.TRUE.equals(isActive)) {
-            throw new IllegalStateException("구독 중인 쇼핑몰이 아닙니다.");
+            throw new BusinessException(ShopErrorCode.NOT_SUBSCRIBED);
         }
 
         this.isActive = false;

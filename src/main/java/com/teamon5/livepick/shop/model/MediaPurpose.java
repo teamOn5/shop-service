@@ -1,5 +1,8 @@
 package com.teamon5.livepick.shop.model;
 
+import com.msa.common.core.error.BusinessException;
+import com.teamon5.livepick.shop.exception.ShopErrorCode;
+
 import java.util.Map;
 
 // 쇼핑몰 서비스에서 올릴 수 있는 파일 용도 (shop_media.media_type)
@@ -48,11 +51,11 @@ public enum MediaPurpose {
     // 업로드 요청한 파일 형식·크기가 이 용도에서 허용되는지 확인
     public void validate(String contentType, long fileSize) {
         if (!allowedContentTypes.containsKey(contentType)) {
-            throw new IllegalArgumentException("허용하지 않는 파일 형식입니다.");
+            throw new BusinessException(ShopErrorCode.MEDIA_TYPE_NOT_ALLOWED);
         }
 
         if (fileSize <= 0 || fileSize > maxFileSize) {
-            throw new IllegalArgumentException("파일 크기는 " + (maxFileSize / 1024 / 1024) + "MB 이하여야 합니다.");
+            throw new BusinessException(ShopErrorCode.MEDIA_SIZE_EXCEEDED, "파일 크기는 " + (maxFileSize / 1024 / 1024) + "MB 이하여야 합니다.");
         }
     }
 

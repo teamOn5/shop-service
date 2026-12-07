@@ -1,5 +1,7 @@
 package com.teamon5.livepick.shop.model;
 
+import com.msa.common.core.error.BusinessException;
+import com.teamon5.livepick.shop.exception.ShopErrorCode;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -84,7 +86,7 @@ public class ShopBusinessInfoModel {
     // 사업자 정보 인증 요청
     public void requestVerification() {
         if (verificationStatus == VerificationStatus.VERIFIED) {
-            throw new IllegalStateException("이미 인증이 완료된 사업자 정보입니다.");
+            throw new BusinessException(ShopErrorCode.BUSINESS_INFO_ALREADY_VERIFIED);
         }
 
         changeToPending();
@@ -99,7 +101,7 @@ public class ShopBusinessInfoModel {
 
     private void validateRequired(String value, String fieldName) {
         if (value == null || value.isBlank()) {
-            throw new IllegalArgumentException(fieldName + "은(는) 필수입니다.");
+            throw new BusinessException(ShopErrorCode.BUSINESS_INFO_REQUIRED, fieldName + "은(는) 필수입니다.");
         }
     }
 }

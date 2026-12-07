@@ -1,5 +1,7 @@
 package com.teamon5.livepick.shop.model;
 
+import com.msa.common.core.error.BusinessException;
+import com.teamon5.livepick.shop.exception.ShopErrorCode;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -57,7 +59,7 @@ public class ShopModel {
         validateNotDeleted();
 
         if (shopName != null && shopName.isBlank()) {
-            throw new IllegalArgumentException("쇼핑몰 이름은 비워둘 수 없습니다.");
+            throw new BusinessException(ShopErrorCode.SHOP_NAME_BLANK);
         }
 
         this.shopName = keepIfNull(shopName, this.shopName);
@@ -72,11 +74,11 @@ public class ShopModel {
 
         // 수정: 현재 상태가 영업/휴업일 때만 변경 가능하도록 변경 (상태가 null이어도 거부)
         if (shopStatus != ShopStatus.ACTIVE && shopStatus != ShopStatus.INACTIVE) {
-            throw new IllegalStateException("승인 대기 또는 정지 상태에서는 영업 상태를 변경할 수 없습니다.");
+            throw new BusinessException(ShopErrorCode.OPERATING_STATUS_NOT_CHANGEABLE);
         }
 
         if (newStatus != ShopStatus.ACTIVE && newStatus != ShopStatus.INACTIVE) {
-            throw new IllegalArgumentException("영업 상태는 영업(ACTIVE) 또는 휴업(INACTIVE)으로만 변경할 수 있습니다.");
+            throw new BusinessException(ShopErrorCode.INVALID_OPERATING_STATUS);
         }
 
         this.shopStatus = newStatus;
@@ -136,7 +138,7 @@ public class ShopModel {
 
     private void validateNotDeleted() {
         if (isDeleted()) {
-            throw new IllegalStateException("삭제된 쇼핑몰입니다.");
+            throw new BusinessException(ShopErrorCode.SHOP_DELETED);
         }
     }
 }

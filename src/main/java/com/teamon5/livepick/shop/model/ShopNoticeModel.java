@@ -1,5 +1,7 @@
 package com.teamon5.livepick.shop.model;
 
+import com.msa.common.core.error.BusinessException;
+import com.teamon5.livepick.shop.exception.ShopErrorCode;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -59,17 +61,17 @@ public class ShopNoticeModel {
 
     private void validateNotDeleted() {
         if (isDeleted()) {
-            throw new IllegalStateException("삭제된 공지입니다.");
+            throw new BusinessException(ShopErrorCode.NOTICE_DELETED);
         }
     }
 
     private static void validateTitleAndContent(String noticeTitle, String noticeContent) {
         if (noticeTitle == null || noticeTitle.isBlank()) {
-            throw new IllegalArgumentException("공지 제목은 필수입니다.");
+            throw new BusinessException(ShopErrorCode.NOTICE_TITLE_REQUIRED);
         }
 
         if (noticeContent == null || noticeContent.isBlank()) {
-            throw new IllegalArgumentException("공지 내용은 필수입니다.");
+            throw new BusinessException(ShopErrorCode.NOTICE_CONTENT_REQUIRED);
         }
     }
 }
