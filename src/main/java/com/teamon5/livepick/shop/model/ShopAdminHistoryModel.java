@@ -22,6 +22,17 @@ public class ShopAdminHistoryModel {
     private String changeReason;
     private LocalDateTime createdAt;
 
+    // 쇼핑몰을 개설 신청해서 오너가 된 이력
+    public static ShopAdminHistoryModel created(Long shopId, String userUuid) {
+        return ShopAdminHistoryModel.builder()
+                .shopId(shopId)
+                .targetUserUuid(userUuid)
+                .actorUserUuid(userUuid)
+                .actionType(ShopAdminActionType.CREATED)
+                .changedRole(ShopAdminRole.OWNER)
+                .build();
+    }
+
     // 초대코드로 직원 합류한 이력 (본인이 직접 참여)
     public static ShopAdminHistoryModel joined(Long shopId, String userUuid) {
         return ShopAdminHistoryModel.builder()

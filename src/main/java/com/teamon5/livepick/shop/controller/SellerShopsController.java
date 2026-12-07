@@ -1,21 +1,27 @@
 package com.teamon5.livepick.shop.controller;
 
 import com.teamon5.livepick.shop.dto.request.InvitationAcceptRequest;
+import com.teamon5.livepick.shop.dto.request.ShopCreateRequest;
 import com.teamon5.livepick.shop.dto.response.InvitationAcceptResponse;
 import com.teamon5.livepick.shop.dto.response.MyShopListResponse;
+import com.teamon5.livepick.shop.dto.response.ShopCreateResponse;
+import com.teamon5.livepick.shop.dto.response.ShopUrlAvailabilityResponse;
+import com.teamon5.livepick.shop.service.ShopCreationService;
 import com.teamon5.livepick.shop.service.ShopInvitationService;
 import com.teamon5.livepick.shop.service.ShopMemberService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-// 특정 쇼핑몰에 속하지 않는 판매자 API (내 쇼핑몰 목록, 초대코드 참여)
+// 특정 쇼핑몰에 속하지 않는 판매자 API (내 쇼핑몰 목록, 쇼핑몰 개설 신청, 초대코드 참여)
 // 아직 쇼핑몰이 없는 사용자도 호출하므로 SellerResponse(sellerRole)로 감싸지 않음
 @RestController
 @RequiredArgsConstructor
@@ -27,6 +33,7 @@ public class SellerShopsController {
 
     private final ShopMemberService shopMemberService;
     private final ShopInvitationService shopInvitationService;
+    private final ShopCreationService shopCreationService;
 
     // 내 쇼핑몰 목록 (오너로 운영 중 / 직원으로 참여 중)
     @GetMapping
@@ -34,6 +41,23 @@ public class SellerShopsController {
             @RequestHeader(USER_UUID_HEADER) String userUuid
     ) {
         return ResponseEntity.ok(shopMemberService.getMyShops(userUuid));
+    }
+
+    // 쇼핑몰 개설 신청 (만든 사람이 오너, 승인 대기 상태로 생성)
+    @PostMapping
+    public ResponseEntity<ShopCreateResponse> createShop(
+            @RequestHeader(USER_UUID_HEADER) String userUuid,
+            @Valid @RequestBody ShopCreateRequest request
+    ) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(shopCreationService.createShop(userUuid, request));
+    }
+
+    // 쇼핑몰 URL 중복 확인
+    @GetMapping("/url-availability")
+    public ResponseEntity<ShopUrlAvailabilityResponse> checkShopUrl(
+            @RequestParam("shop_url") String shopUrl
+    ) {
+        return ResponseEntity.ok(shopCreationService.checkShopUrl(shopUrl));
     }
 
     // SHOP-20 초대코드로 직원 참여

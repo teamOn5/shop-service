@@ -38,7 +38,8 @@ public class ShopBusinessInfoRepositoryImpl implements ShopBusinessInfoRepositor
     @Override
     public ShopBusinessInfoModel save(ShopBusinessInfoModel businessInfoModel) {
         ShopBusinessInfo businessInfo = ShopBusinessInfo.from(businessInfoModel);
-        ShopBusinessInfo savedBusinessInfo = shopBusinessInfoJpaRepository.save(businessInfo);
+        // 수정: UNIQUE(사업자 등록 번호) 위반을 저장하는 자리에서 바로 알 수 있도록 즉시 DB에 반영
+        ShopBusinessInfo savedBusinessInfo = shopBusinessInfoJpaRepository.saveAndFlush(businessInfo);
 
         return savedBusinessInfo.toModel();
     }

@@ -11,6 +11,7 @@ import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.UniqueConstraint;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
 import lombok.AccessLevel;
@@ -25,7 +26,8 @@ import java.time.LocalDateTime;
 import java.util.UUID;
 
 @Entity
-@Table(name = "shop")
+// 추가: 쇼핑몰 URL 중복 방지 (동시에 같은 URL로 신청해도 DB에서 하나만 저장)
+@Table(name = "shop", uniqueConstraints = @UniqueConstraint(name = "uk_shop_shop_url", columnNames = "shop_url"))
 @EntityListeners(AuditingEntityListener.class)
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)

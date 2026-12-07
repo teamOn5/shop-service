@@ -48,10 +48,23 @@ public class ShopRepositoryImpl implements ShopRepository {
                 .toList();
     }
 
+    // 추가: 쇼핑몰 URL 사용 여부 (삭제된 쇼핑몰 제외)
+    @Override
+    public boolean existsByShopUrl(String shopUrl) {
+        return shopJpaRepository.existsByShopUrlAndDeletedAtIsNull(shopUrl);
+    }
+
+    // 추가: 같은 URL의 행을 잠그고 사용 여부 확인
+    @Override
+    public boolean existsByShopUrlForUpdate(String shopUrl) {
+        return !shopJpaRepository.findAllByShopUrlForUpdate(shopUrl).isEmpty();
+    }
+
     // 쇼핑몰 저장
+    // 수정: UNIQUE(URL) 위반을 저장하는 자리에서 바로 알 수 있도록 즉시 DB에 반영
     @Override
     public ShopModel save(ShopModel shopModel) {
-        Shop savedShop = shopJpaRepository.save(Shop.from(shopModel));
+        Shop savedShop = shopJpaRepository.saveAndFlush(Shop.from(shopModel));
 
         return savedShop.toModel();
     }

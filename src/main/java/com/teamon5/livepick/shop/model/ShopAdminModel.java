@@ -29,6 +29,17 @@ public class ShopAdminModel {
     private LocalDateTime updatedAt;
     private LocalDateTime deletedAt;
 
+    // 추가: 쇼핑몰을 처음 만든 사람은 오너
+    public static ShopAdminModel createOwner(Long shopId, String userUuid) {
+        return ShopAdminModel.builder()
+                .shopId(shopId)
+                .userUuid(userUuid)
+                .adminRole(ShopAdminRole.OWNER)
+                .adminStatus(ShopAdminStatus.ACTIVE)
+                .approvedAt(LocalDateTime.now())
+                .build();
+    }
+
     // 추가: 초대코드로 참여한 직원 (승인 절차 없이 바로 활동)
     public static ShopAdminModel joinAsStaff(Long shopId, String userUuid) {
         return ShopAdminModel.builder()

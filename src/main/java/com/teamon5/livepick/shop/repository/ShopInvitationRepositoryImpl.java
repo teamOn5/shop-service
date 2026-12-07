@@ -49,6 +49,6 @@ public class ShopInvitationRepositoryImpl implements ShopInvitationRepository {
     // 초대코드 저장
     @Override
     public ShopInvitationModel save(ShopInvitationModel invitationModel) {
-        return shopInvitationJpaRepository.save(ShopInvitation.from(invitationModel)).toModel();
+        return shopInvitationJpaRepository.saveAndFlush(ShopInvitation.from(invitationModel)).toModel();
     }
 }

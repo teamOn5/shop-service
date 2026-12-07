@@ -10,6 +10,7 @@ import com.teamon5.livepick.shop.model.ShopModel;
 import com.teamon5.livepick.shop.repository.ShopAdminHistoryRepository;
 import com.teamon5.livepick.shop.repository.ShopAdminRepository;
 import com.teamon5.livepick.shop.repository.ShopInvitationRepository;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.annotation.Propagation;
@@ -148,7 +149,16 @@ public class ShopInvitationServiceImpl implements ShopInvitationService {
             String inviteCode = ShopInvitationModel.generateCode();
 
             if (!shopInvitationRepository.existsByInviteCode(inviteCode)) {
-                return shopInvitationRepository.save(ShopInvitationModel.issue(shopId, inviteCode));
+                try {
+                    return shopInvitationRepository.save(ShopInvitationModel.issue(shopId, inviteCode));
+                } catch (DataIntegrityViolationException exception) {
+                    // 다른 쇼핑몰이 같은 순간 같은 코드를 발급한 경우 (DB UNIQUE)
+                    if (UniqueKeyViolation.matches(exception, UniqueKeyViolation.INVITE_CODE)) {
+                        throw new IllegalStateException("초대코드 발급에 실패했습니다. 다시 시도해 주세요.");
+                    }
+
+                    throw exception;
+                }
             }
         }
 

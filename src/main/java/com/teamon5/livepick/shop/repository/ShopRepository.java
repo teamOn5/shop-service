@@ -19,5 +19,11 @@ public interface ShopRepository {
     // 추가: 여러 쇼핑몰을 한 번에 조회 (내 쇼핑몰 목록)
     List<ShopModel> findAllByShopIds(Collection<Long> shopIds);
 
+    // 추가: 쇼핑몰 URL 사용 여부
+    boolean existsByShopUrl(String shopUrl);
+
+    // 추가: 개설 신청용 - 같은 URL의 행을 잠그고 사용 여부 확인
+    boolean existsByShopUrlForUpdate(String shopUrl);
+
     ShopModel save(ShopModel shopModel);
 }

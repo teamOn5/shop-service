@@ -27,6 +27,30 @@ public class ShopModel {
     private LocalDateTime updatedAt;
     private LocalDateTime deletedAt;
 
+    // 추가: 쇼핑몰 개설 신청 (관리자 승인 전까지 승인 대기 상태)
+    public static ShopModel create(
+            String shopName,
+            String shopDescription,
+            String shopUrl,
+            String customerServicePhone,
+            String customerServiceEmail,
+            String shopAddress,
+            Long logoMediaId,
+            Long bannerMediaId
+    ) {
+        return ShopModel.builder()
+                .shopName(shopName)
+                .shopDescription(clearIfEmpty(shopDescription))
+                .shopUrl(shopUrl)
+                .shopStatus(ShopStatus.PENDING)
+                .customerServicePhone(clearIfEmpty(customerServicePhone))
+                .customerServiceEmail(clearIfEmpty(customerServiceEmail))
+                .shopAddress(clearIfEmpty(shopAddress))
+                .logoMediaId(logoMediaId)
+                .bannerMediaId(bannerMediaId)
+                .build();
+    }
+
     // 쇼핑몰 기본 정보 수정
     // 수정: null이면 기존 값 유지, 빈 문자열("")이면 값을 비움 (이름은 비울 수 없음)
     public void updateInfo(String shopName, String shopDescription, String shopUrl, String shopAddress) {
