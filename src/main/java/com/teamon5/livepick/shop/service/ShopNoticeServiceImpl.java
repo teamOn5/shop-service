@@ -1,8 +1,10 @@
 package com.teamon5.livepick.shop.service;
 
+import com.msa.common.core.error.BusinessException;
 import com.teamon5.livepick.shop.dto.request.ShopNoticeCreateRequest;
 import com.teamon5.livepick.shop.dto.request.ShopNoticeUpdateRequest;
 import com.teamon5.livepick.shop.dto.response.ShopNoticeResponse;
+import com.teamon5.livepick.shop.exception.ShopErrorCode;
 import com.teamon5.livepick.shop.model.ShopModel;
 import com.teamon5.livepick.shop.model.ShopNoticeModel;
 import com.teamon5.livepick.shop.repository.ShopNoticeRepository;
@@ -48,7 +50,7 @@ public class ShopNoticeServiceImpl implements ShopNoticeService {
                 .filter(noticeModel -> noticeModel.getShopId().equals(shopModel.getShopId()))
                 .filter(noticeModel -> !noticeModel.isDeleted())
                 .map(ShopNoticeResponse::from)
-                .orElseThrow(() -> new IllegalArgumentException("존재하지 않는 공지입니다."));
+                .orElseThrow(() -> new BusinessException(ShopErrorCode.NOTICE_NOT_FOUND));
     }
 
     // 쇼핑몰의 공지 목록 조회 (상단 고정 우선, 최신 게시순)
@@ -117,7 +119,7 @@ public class ShopNoticeServiceImpl implements ShopNoticeService {
         return shopNoticeRepository.findByNoticeUuid(noticeUuid)
                 .filter(noticeModel -> noticeModel.getShopId().equals(shopModel.getShopId()))
                 .filter(noticeModel -> !noticeModel.isDeleted())
-                .orElseThrow(() -> new IllegalArgumentException("존재하지 않는 공지입니다."));
+                .orElseThrow(() -> new BusinessException(ShopErrorCode.NOTICE_NOT_FOUND));
     }
 
     // 수정: 수정·삭제용으로 해당 쇼핑몰의 삭제되지 않은 공지를 잠그고 조회
@@ -127,6 +129,6 @@ public class ShopNoticeServiceImpl implements ShopNoticeService {
         return shopNoticeRepository.findByNoticeUuidForUpdate(noticeUuid)
                 .filter(noticeModel -> noticeModel.getShopId().equals(shopModel.getShopId()))
                 .filter(noticeModel -> !noticeModel.isDeleted())
-                .orElseThrow(() -> new IllegalArgumentException("존재하지 않는 공지입니다."));
+                .orElseThrow(() -> new BusinessException(ShopErrorCode.NOTICE_NOT_FOUND));
     }
 }

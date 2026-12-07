@@ -1,8 +1,10 @@
 package com.teamon5.livepick.shop.service;
 
+import com.msa.common.core.error.BusinessException;
 import com.teamon5.livepick.shop.dto.request.MediaUploadUrlRequest;
 import com.teamon5.livepick.shop.dto.response.MediaCompleteResponse;
 import com.teamon5.livepick.shop.dto.response.MediaUploadUrlResponse;
+import com.teamon5.livepick.shop.exception.ShopErrorCode;
 import com.teamon5.livepick.shop.model.MediaPurpose;
 import com.teamon5.livepick.shop.model.ShopMediaModel;
 import com.teamon5.livepick.shop.repository.ShopMediaRepository;
@@ -22,8 +24,6 @@ import java.util.Map;
 @Transactional(readOnly = true)
 public class ShopMediaServiceImpl implements ShopMediaService {
 
-    private static final String UPLOAD_NOT_FOUND_MESSAGE = "존재하지 않는 업로드입니다.";
-    private static final String MEDIA_NOT_FOUND_MESSAGE = "존재하지 않는 파일입니다.";
 
     private final ShopMediaRepository shopMediaRepository;
     private final MediaStorage mediaStorage;
@@ -82,7 +82,7 @@ public class ShopMediaServiceImpl implements ShopMediaService {
         ShopMediaModel mediaModel = shopMediaRepository.findByMediaUuidForUpdate(uploadId)
                 // 다른 사람의 업로드는 존재 여부도 알려주지 않음
                 .filter(media -> media.isUploadedBy(userUuid))
-                .orElseThrow(() -> new IllegalArgumentException(UPLOAD_NOT_FOUND_MESSAGE));
+                .orElseThrow(() -> new BusinessException(ShopErrorCode.UPLOAD_NOT_FOUND));
 
         // 이미 완료된 업로드면 새로 만들지 않고 기존 결과 그대로 응답 (멱등)
         if (mediaModel.isCompleted()) {
@@ -90,9 +90,9 @@ public class ShopMediaServiceImpl implements ShopMediaService {
         }
 
         MediaStorage.StoredObject storedObject = mediaStorage.findObject(mediaModel.getObjectKey())
-                .orElseThrow(() -> new IllegalStateException(mediaModel.isExpired(LocalDateTime.now())
-                        ? "업로드 시간이 만료되었습니다. 업로드 URL을 다시 발급받아 주세요."
-                        : "파일이 아직 업로드되지 않았습니다. 업로드 후 다시 완료 요청해 주세요."));
+                .orElseThrow(() -> new BusinessException(mediaModel.isExpired(LocalDateTime.now())
+                        ? ShopErrorCode.UPLOAD_EXPIRED
+                        : ShopErrorCode.UPLOAD_FILE_MISSING));
 
         mediaModel.complete(storedObject.contentLength(), storedObject.contentType());
 
@@ -105,14 +105,14 @@ public class ShopMediaServiceImpl implements ShopMediaService {
         ShopMediaModel mediaModel = shopMediaRepository.findByMediaUuid(mediaUuid)
                 // 다른 사람이 올린 파일은 연결할 수 없음
                 .filter(media -> media.isUploadedBy(userUuid))
-                .orElseThrow(() -> new IllegalArgumentException(MEDIA_NOT_FOUND_MESSAGE));
+                .orElseThrow(() -> new BusinessException(ShopErrorCode.MEDIA_NOT_FOUND));
 
         if (!mediaModel.isCompleted()) {
-            throw new IllegalStateException("업로드가 완료되지 않은 파일입니다.");
+            throw new BusinessException(ShopErrorCode.UPLOAD_NOT_COMPLETED);
         }
 
         if (mediaModel.getPurpose() != purpose) {
-            throw new IllegalArgumentException("이 항목에 사용할 수 없는 파일입니다.");
+            throw new BusinessException(ShopErrorCode.MEDIA_PURPOSE_MISMATCH);
         }
 
         return mediaModel.getMediaId();

@@ -1,7 +1,9 @@
 package com.teamon5.livepick.shop.service;
 
+import com.msa.common.core.error.BusinessException;
 import com.teamon5.livepick.shop.dto.response.ShopSubscriberResponse;
 import com.teamon5.livepick.shop.dto.response.ShopSubscriptionResponse;
+import com.teamon5.livepick.shop.exception.ShopErrorCode;
 import com.teamon5.livepick.shop.model.ShopModel;
 import com.teamon5.livepick.shop.model.ShopSubscriptionModel;
 import com.teamon5.livepick.shop.repository.ShopSubscriptionRepository;
@@ -63,7 +65,7 @@ public class ShopSubscriptionServiceImpl implements ShopSubscriptionService {
 
         // 추가: 승인 대기·정지 쇼핑몰은 없는 쇼핑몰로 처리
         if (!shopModel.isVisibleToUser()) {
-            throw new IllegalArgumentException("존재하지 않는 쇼핑몰입니다.");
+            throw new BusinessException(ShopErrorCode.SHOP_NOT_FOUND);
         }
 
         // 추가: 여러 기기에서 서로 다른 쇼핑몰을 동시에 구독해도 100개를 넘지 않도록 회원의 구독 행을 먼저 잠금
@@ -81,14 +83,14 @@ public class ShopSubscriptionServiceImpl implements ShopSubscriptionService {
 
         // 추가: 휴업 중인 쇼핑몰은 화면에는 보이지만 새로 구독할 수는 없음
         if (!shopModel.isSubscribable()) {
-            throw new IllegalStateException("휴업 중인 쇼핑몰은 구독할 수 없습니다.");
+            throw new BusinessException(ShopErrorCode.SHOP_NOT_SUBSCRIBABLE);
         }
 
         // 추가: 회원 한 명당 구독은 최대 100개
         long activeSubscriptionCount = shopSubscriptionRepository.countActiveBySubscriberUuid(userUuid);
 
         if (activeSubscriptionCount >= MAX_SUBSCRIPTIONS_PER_USER) {
-            throw new IllegalStateException("쇼핑몰 구독은 최대 " + MAX_SUBSCRIPTIONS_PER_USER + "개까지 가능합니다.");
+            throw new BusinessException(ShopErrorCode.SUBSCRIPTION_LIMIT_EXCEEDED);
         }
 
         if (existingSubscription.isPresent()) {

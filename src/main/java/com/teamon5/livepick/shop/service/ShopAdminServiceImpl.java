@@ -1,5 +1,7 @@
 package com.teamon5.livepick.shop.service;
 
+import com.msa.common.core.error.BusinessException;
+import com.teamon5.livepick.shop.exception.ShopErrorCode;
 import com.teamon5.livepick.shop.model.ShopAdminModel;
 import com.teamon5.livepick.shop.model.ShopAdminRole;
 import com.teamon5.livepick.shop.model.ShopModel;
@@ -24,7 +26,7 @@ public class ShopAdminServiceImpl implements ShopAdminService {
 
         return shopAdminRepository.findActiveByShopIdAndUserUuid(shopModel.getShopId(), userUuid)
                 .map(ShopAdminModel::getAdminRole)
-                .orElseThrow(() -> new IllegalArgumentException("쇼핑몰 관리자 정보를 찾을 수 없습니다."));
+                .orElseThrow(() -> new BusinessException(ShopErrorCode.NOT_SHOP_ADMIN));
     }
 
     // 추가: 오너 전용 기능(초대코드 조회·재설정, 직원 목록·삭제)에서 사용
@@ -34,7 +36,7 @@ public class ShopAdminServiceImpl implements ShopAdminService {
         ShopAdminRole sellerRole = getSellerRole(shopUuid, userUuid);
 
         if (sellerRole != ShopAdminRole.OWNER) {
-            throw new IllegalStateException("쇼핑몰 오너만 사용할 수 있는 기능입니다.");
+            throw new BusinessException(ShopErrorCode.OWNER_ONLY);
         }
 
         return sellerRole;

@@ -1,11 +1,13 @@
 package com.teamon5.livepick.shop.service;
 
+import com.msa.common.core.error.BusinessException;
 import com.teamon5.livepick.shop.dto.request.ShopCustomerServiceUpdateRequest;
 import com.teamon5.livepick.shop.dto.request.ShopOperatingStatusRequest;
 import com.teamon5.livepick.shop.dto.request.ShopUpdateRequest;
 import com.teamon5.livepick.shop.dto.response.InternalShopResponse;
 import com.teamon5.livepick.shop.dto.response.ShopCustomerServiceResponse;
 import com.teamon5.livepick.shop.dto.response.ShopResponse;
+import com.teamon5.livepick.shop.exception.ShopErrorCode;
 import com.teamon5.livepick.shop.model.MediaPurpose;
 import com.teamon5.livepick.shop.model.ShopModel;
 import com.teamon5.livepick.shop.repository.ShopRepository;
@@ -59,7 +61,7 @@ public class ShopServiceImpl implements ShopService {
         if (request.shopUrl() != null && !request.shopUrl().isBlank()
                 && !request.shopUrl().equals(shopModel.getShopUrl())
                 && shopRepository.existsByShopUrl(request.shopUrl())) {
-            throw new IllegalStateException("이미 사용 중인 쇼핑몰 URL입니다.");
+            throw new BusinessException(ShopErrorCode.DUPLICATE_SHOP_URL);
         }
 
         shopModel.updateInfo(
@@ -83,7 +85,7 @@ public class ShopServiceImpl implements ShopService {
         } catch (DataIntegrityViolationException exception) {
             // 추가: 같은 URL로 동시에 바꾼 경우 DB UNIQUE에서 막힘
             if (UniqueKeyViolation.matches(exception, UniqueKeyViolation.SHOP_URL)) {
-                throw new IllegalStateException("이미 사용 중인 쇼핑몰 URL입니다.");
+                throw new BusinessException(ShopErrorCode.DUPLICATE_SHOP_URL);
             }
 
             throw exception;
