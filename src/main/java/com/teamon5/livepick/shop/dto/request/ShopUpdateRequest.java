@@ -17,6 +17,13 @@ public record ShopUpdateRequest(
         String shopUrl,
 
         @Size(max = 500, message = "쇼핑몰 주소는 500자 이하로 입력해 주세요.")
-        String shopAddress
+        String shopAddress,
+
+        // 추가: 로고·배너 - 업로드 완료 응답의 mediaId (null: 기존 이미지 유지, "": 이미지 삭제)
+        @Size(max = 36, message = "로고 파일 ID 형식이 올바르지 않습니다.")
+        String logoMediaId,
+
+        @Size(max = 36, message = "배너 파일 ID 형식이 올바르지 않습니다.")
+        String bannerMediaId
 ) {
 }

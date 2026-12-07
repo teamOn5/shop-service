@@ -1,0 +1,47 @@
+package com.teamon5.livepick.shop.controller;
+
+import com.teamon5.livepick.shop.dto.request.MediaUploadUrlRequest;
+import com.teamon5.livepick.shop.dto.response.MediaCompleteResponse;
+import com.teamon5.livepick.shop.dto.response.MediaUploadUrlResponse;
+import com.teamon5.livepick.shop.service.ShopMediaService;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+// 판매자 파일 업로드 API (쇼핑몰 로고·배너, 사업자 서류)
+// 쇼핑몰 개설 신청 전에도 올려야 하므로 특정 쇼핑몰 경로가 아닌 /seller/shops/media 아래에 둠
+// 흐름: 업로드 URL 발급 → 프론트가 S3에 직접 PUT → 완료 요청 → mediaId를 쇼핑몰·사업자 정보 수정 요청에 넣기
+@RestController
+@RequiredArgsConstructor
+@RequestMapping("/api/v1/seller/shops/media")
+public class SellerShopMediaController {
+
+    // 로그인한 사용자 UUID를 전달받는 헤더 (로그인 담당자와 헤더 이름 확정 시 변경)
+    private static final String USER_UUID_HEADER = "X-User-UUID";
+
+    private final ShopMediaService shopMediaService;
+
+    // 파일 업로드 URL 발급
+    @PostMapping("/upload-url")
+    public ResponseEntity<MediaUploadUrlResponse> issueUploadUrl(
+            @RequestHeader(USER_UUID_HEADER) String userUuid,
+            @Valid @RequestBody MediaUploadUrlRequest request
+    ) {
+        return ResponseEntity.ok(shopMediaService.issueUploadUrl(userUuid, request));
+    }
+
+    // 파일 업로드 완료 (본문 없음, 발급받은 uploadId만 경로에 전달)
+    @PostMapping("/{uploadId}/complete")
+    public ResponseEntity<MediaCompleteResponse> completeUpload(
+            @RequestHeader(USER_UUID_HEADER) String userUuid,
+            @PathVariable String uploadId
+    ) {
+        return ResponseEntity.ok(shopMediaService.completeUpload(userUuid, uploadId));
+    }
+}

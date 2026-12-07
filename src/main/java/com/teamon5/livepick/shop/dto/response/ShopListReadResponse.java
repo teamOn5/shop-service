@@ -21,15 +21,16 @@ public record ShopListReadResponse(
         LocalDateTime updatedAt
 ) {
 
-    public static ShopListReadResponse from(ShopListReadModel shopListReadModel) {
+    // 수정: Read DB에는 S3 objectKey만 있으므로 Service에서 발급한 임시 URL을 함께 받음
+    public static ShopListReadResponse from(ShopListReadModel shopListReadModel, String logoUrl, String bannerUrl) {
         return new ShopListReadResponse(
                 shopListReadModel.getShopId(),
                 shopListReadModel.getShopUuid(),
                 shopListReadModel.getShopName(),
                 shopListReadModel.getShopDescription(),
                 shopListReadModel.getShopStatus(),
-                shopListReadModel.getLogoUrl(),
-                shopListReadModel.getBannerUrl(),
+                logoUrl,
+                bannerUrl,
                 shopListReadModel.getCategoryList(),
                 shopListReadModel.getProductCount(),
                 shopListReadModel.getLikeCount(),

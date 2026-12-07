@@ -35,11 +35,12 @@ public class ShopListRead {
     @Field("shop_status")
     private ShopStatus shopStatus;
 
-    @Field("logo_url")
-    private String logoUrl;
+    // 수정: 임시 URL은 만료되므로 저장하지 않고 S3 objectKey만 저장 (조회할 때 임시 URL 발급)
+    @Field("logo_key")
+    private String logoKey;
 
-    @Field("banner_url")
-    private String bannerUrl;
+    @Field("banner_key")
+    private String bannerKey;
 
     @Field("category_list")
     private List<String> categoryList;
@@ -63,8 +64,8 @@ public class ShopListRead {
             String shopName,
             String shopDescription,
             ShopStatus shopStatus,
-            String logoUrl,
-            String bannerUrl,
+            String logoKey,
+            String bannerKey,
             List<String> categoryList,
             Long productCount,
             Long likeCount,
@@ -76,8 +77,8 @@ public class ShopListRead {
         this.shopName = shopName;
         this.shopDescription = shopDescription;
         this.shopStatus = shopStatus;
-        this.logoUrl = logoUrl;
-        this.bannerUrl = bannerUrl;
+        this.logoKey = logoKey;
+        this.bannerKey = bannerKey;
         this.categoryList = categoryList;
         this.productCount = productCount;
         this.likeCount = likeCount;
@@ -92,8 +93,8 @@ public class ShopListRead {
                 .shopName(shopListReadModel.getShopName())
                 .shopDescription(shopListReadModel.getShopDescription())
                 .shopStatus(shopListReadModel.getShopStatus())
-                .logoUrl(shopListReadModel.getLogoUrl())
-                .bannerUrl(shopListReadModel.getBannerUrl())
+                .logoKey(shopListReadModel.getLogoKey())
+                .bannerKey(shopListReadModel.getBannerKey())
                 .categoryList(shopListReadModel.getCategoryList())
                 .productCount(shopListReadModel.getProductCount())
                 .likeCount(shopListReadModel.getLikeCount())
@@ -109,8 +110,8 @@ public class ShopListRead {
                 .shopName(shopName)
                 .shopDescription(shopDescription)
                 .shopStatus(shopStatus)
-                .logoUrl(logoUrl)
-                .bannerUrl(bannerUrl)
+                .logoKey(logoKey)
+                .bannerKey(bannerKey)
                 .categoryList(categoryList)
                 .productCount(productCount)
                 .likeCount(likeCount)

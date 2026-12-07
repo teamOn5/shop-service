@@ -22,6 +22,7 @@ public class ShopDashboardServiceImpl implements ShopDashboardService {
     private final ShopFinder shopFinder;
     private final ShopSubscriptionRepository shopSubscriptionRepository;
     private final ShopNoticeRepository shopNoticeRepository;
+    private final ShopMediaService shopMediaService;
 
     // 대시보드 조회 (쇼핑몰 정보, 구독자 수, 최근 공지)
     @Override
@@ -37,7 +38,12 @@ public class ShopDashboardServiceImpl implements ShopDashboardService {
                 .toList();
 
         return new ShopDashboardResponse(
-                ShopResponse.from(shopModel),
+                // 수정: 로고·배너 조회용 임시 URL 포함
+                ShopResponse.from(
+                        shopModel,
+                        shopMediaService.getViewUrl(shopModel.getLogoMediaId()),
+                        shopMediaService.getViewUrl(shopModel.getBannerMediaId())
+                ),
                 shopSubscriptionRepository.countActiveByShopId(shopId),
                 shopNoticeRepository.countByShopId(shopId),
                 recentNotices
