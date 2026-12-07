@@ -32,4 +32,11 @@ public class ShopFinder {
                 .filter(shopModel -> !shopModel.isDeleted())
                 .orElseThrow(() -> new IllegalArgumentException("존재하지 않는 쇼핑몰입니다."));
     }
+
+    // 추가: 쇼핑몰 ID로 행을 잠그고 조회 (초대코드 참여처럼 쇼핑몰 ID만 알 때)
+    public ShopModel getShopForUpdate(Long shopId) {
+        return shopRepository.findByShopIdForUpdate(shopId)
+                .filter(shopModel -> !shopModel.isDeleted())
+                .orElseThrow(() -> new IllegalArgumentException("존재하지 않는 쇼핑몰입니다."));
+    }
 }

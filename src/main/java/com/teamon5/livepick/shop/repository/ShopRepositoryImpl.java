@@ -5,6 +5,8 @@ import com.teamon5.livepick.shop.model.ShopModel;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Repository;
 
+import java.util.Collection;
+import java.util.List;
 import java.util.Optional;
 
 @Repository
@@ -25,6 +27,25 @@ public class ShopRepositoryImpl implements ShopRepository {
     public Optional<ShopModel> findByShopUuidForUpdate(String shopUuid) {
         return shopJpaRepository.findByShopUuidForUpdate(shopUuid)
                 .map(Shop::toModel);
+    }
+
+    // 추가: 쇼핑몰 ID로 행을 잠그고 조회
+    @Override
+    public Optional<ShopModel> findByShopIdForUpdate(Long shopId) {
+        return shopJpaRepository.findByShopIdForUpdate(shopId)
+                .map(Shop::toModel);
+    }
+
+    // 추가: 여러 쇼핑몰을 한 번에 조회
+    @Override
+    public List<ShopModel> findAllByShopIds(Collection<Long> shopIds) {
+        if (shopIds.isEmpty()) {
+            return List.of();
+        }
+
+        return shopJpaRepository.findAllById(shopIds).stream()
+                .map(Shop::toModel)
+                .toList();
     }
 
     // 쇼핑몰 저장

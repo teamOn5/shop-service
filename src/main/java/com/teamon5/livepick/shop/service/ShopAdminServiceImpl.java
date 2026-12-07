@@ -26,4 +26,17 @@ public class ShopAdminServiceImpl implements ShopAdminService {
                 .map(ShopAdminModel::getAdminRole)
                 .orElseThrow(() -> new IllegalArgumentException("쇼핑몰 관리자 정보를 찾을 수 없습니다."));
     }
+
+    // 추가: 오너 전용 기능(초대코드 조회·재설정, 직원 목록·삭제)에서 사용
+    // 직원이 프론트 화면을 거치지 않고 API를 직접 호출해도 서버에서 막음
+    @Override
+    public ShopAdminRole getOwnerRole(String shopUuid, String userUuid) {
+        ShopAdminRole sellerRole = getSellerRole(shopUuid, userUuid);
+
+        if (sellerRole != ShopAdminRole.OWNER) {
+            throw new IllegalStateException("쇼핑몰 오너만 사용할 수 있는 기능입니다.");
+        }
+
+        return sellerRole;
+    }
 }

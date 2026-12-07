@@ -1,0 +1,47 @@
+package com.teamon5.livepick.shop.controller;
+
+import com.teamon5.livepick.shop.dto.request.InvitationAcceptRequest;
+import com.teamon5.livepick.shop.dto.response.InvitationAcceptResponse;
+import com.teamon5.livepick.shop.dto.response.MyShopListResponse;
+import com.teamon5.livepick.shop.service.ShopInvitationService;
+import com.teamon5.livepick.shop.service.ShopMemberService;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+// 특정 쇼핑몰에 속하지 않는 판매자 API (내 쇼핑몰 목록, 초대코드 참여)
+// 아직 쇼핑몰이 없는 사용자도 호출하므로 SellerResponse(sellerRole)로 감싸지 않음
+@RestController
+@RequiredArgsConstructor
+@RequestMapping("/api/v1/seller/shops")
+public class SellerShopsController {
+
+    // 로그인한 사용자 UUID를 전달받는 헤더 (로그인 담당자와 헤더 이름 확정 시 변경)
+    private static final String USER_UUID_HEADER = "X-User-UUID";
+
+    private final ShopMemberService shopMemberService;
+    private final ShopInvitationService shopInvitationService;
+
+    // 내 쇼핑몰 목록 (오너로 운영 중 / 직원으로 참여 중)
+    @GetMapping
+    public ResponseEntity<MyShopListResponse> getMyShops(
+            @RequestHeader(USER_UUID_HEADER) String userUuid
+    ) {
+        return ResponseEntity.ok(shopMemberService.getMyShops(userUuid));
+    }
+
+    // SHOP-20 초대코드로 직원 참여
+    @PostMapping("/invitations/accept")
+    public ResponseEntity<InvitationAcceptResponse> acceptInvitation(
+            @RequestHeader(USER_UUID_HEADER) String userUuid,
+            @Valid @RequestBody InvitationAcceptRequest request
+    ) {
+        return ResponseEntity.ok(shopInvitationService.acceptInvitation(request.invitationCode(), userUuid));
+    }
+}
