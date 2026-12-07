@@ -32,6 +32,7 @@ ext {
 
 dependencies {
     implementation 'com.teamon5:common-core:0.2.1'
+    implementation 'com.teamon5:common-web:0.1.0'
     implementation 'com.teamon5:common-monitoring:0.2.0'
 
     implementation 'org.springframework.boot:spring-boot-starter-data-jpa'

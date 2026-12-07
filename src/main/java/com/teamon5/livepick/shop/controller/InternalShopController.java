@@ -1,5 +1,7 @@
 package com.teamon5.livepick.shop.controller;
 
+import com.msa.common.web.response.ApiResponse;
+import com.msa.common.web.response.ApiResponses;
 import com.teamon5.livepick.shop.dto.response.InternalShopResponse;
 import com.teamon5.livepick.shop.service.ShopService;
 import lombok.RequiredArgsConstructor;
@@ -19,7 +21,7 @@ public class InternalShopController {
 
     // 쇼핑몰 식별자와 운영 상태 조회
     @GetMapping("/shops/{shopUuid}")
-    public ResponseEntity<InternalShopResponse> getShop(@PathVariable String shopUuid) {
-        return ResponseEntity.ok(shopService.getShopForInternal(shopUuid));
+    public ResponseEntity<ApiResponse<InternalShopResponse>> getShop(@PathVariable String shopUuid) {
+        return ApiResponses.ok(shopService.getShopForInternal(shopUuid));
     }
 }

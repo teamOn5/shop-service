@@ -1,5 +1,7 @@
 package com.teamon5.livepick.shop.controller;
 
+import com.msa.common.web.response.ApiResponse;
+import com.msa.common.web.response.ApiResponses;
 import com.teamon5.livepick.shop.dto.request.ShopNoticeCreateRequest;
 import com.teamon5.livepick.shop.dto.request.ShopNoticeUpdateRequest;
 import com.teamon5.livepick.shop.dto.response.SellerResponse;
@@ -12,7 +14,6 @@ import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.web.PagedModel;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -41,7 +42,7 @@ public class SellerShopNoticeController {
 
     // SHOP-12 공지 목록 조회 (페이지는 0부터, 기본 20개)
     @GetMapping
-    public ResponseEntity<SellerResponse<PagedModel<ShopNoticeResponse>>> getNotices(
+    public ResponseEntity<ApiResponse<SellerResponse<PagedModel<ShopNoticeResponse>>>> getNotices(
             @PathVariable String shopUuid,
             @RequestHeader(USER_UUID_HEADER) String userUuid,
             @RequestParam(defaultValue = "0") @Min(value = 0, message = "페이지 번호는 0 이상이어야 합니다.") int page,
@@ -51,38 +52,37 @@ public class SellerShopNoticeController {
     ) {
         ShopAdminRole sellerRole = shopAdminService.getSellerRole(shopUuid, userUuid);
 
-        return ResponseEntity.ok(SellerResponse.of(sellerRole,
+        return ApiResponses.ok(SellerResponse.of(sellerRole,
                 new PagedModel<>(shopNoticeService.getNotices(shopUuid, page, size))));
     }
 
     // SHOP-13 공지 등록
     @PostMapping
-    public ResponseEntity<SellerResponse<ShopNoticeResponse>> createNotice(
+    public ResponseEntity<ApiResponse<SellerResponse<ShopNoticeResponse>>> createNotice(
             @PathVariable String shopUuid,
             @RequestHeader(USER_UUID_HEADER) String userUuid,
             @Valid @RequestBody ShopNoticeCreateRequest request
     ) {
         ShopAdminRole sellerRole = shopAdminService.getSellerRole(shopUuid, userUuid);
 
-        return ResponseEntity.status(HttpStatus.CREATED)
-                .body(SellerResponse.of(sellerRole, shopNoticeService.createNotice(shopUuid, request)));
+        return ApiResponses.created(SellerResponse.of(sellerRole, shopNoticeService.createNotice(shopUuid, request)));
     }
 
     // SHOP-14 공지 상세 조회
     @GetMapping("/{noticeUuid}")
-    public ResponseEntity<SellerResponse<ShopNoticeResponse>> getNotice(
+    public ResponseEntity<ApiResponse<SellerResponse<ShopNoticeResponse>>> getNotice(
             @PathVariable String shopUuid,
             @PathVariable String noticeUuid,
             @RequestHeader(USER_UUID_HEADER) String userUuid
     ) {
         ShopAdminRole sellerRole = shopAdminService.getSellerRole(shopUuid, userUuid);
 
-        return ResponseEntity.ok(SellerResponse.of(sellerRole, shopNoticeService.getNotice(shopUuid, noticeUuid)));
+        return ApiResponses.ok(SellerResponse.of(sellerRole, shopNoticeService.getNotice(shopUuid, noticeUuid)));
     }
 
     // SHOP-15 공지 수정
     @PatchMapping("/{noticeUuid}")
-    public ResponseEntity<SellerResponse<ShopNoticeResponse>> updateNotice(
+    public ResponseEntity<ApiResponse<SellerResponse<ShopNoticeResponse>>> updateNotice(
             @PathVariable String shopUuid,
             @PathVariable String noticeUuid,
             @RequestHeader(USER_UUID_HEADER) String userUuid,
@@ -90,14 +90,14 @@ public class SellerShopNoticeController {
     ) {
         ShopAdminRole sellerRole = shopAdminService.getSellerRole(shopUuid, userUuid);
 
-        return ResponseEntity.ok(SellerResponse.of(sellerRole,
+        return ApiResponses.ok(SellerResponse.of(sellerRole,
                 shopNoticeService.updateNotice(shopUuid, noticeUuid, request)));
     }
 
     // SHOP-16 공지 삭제
     // 수정: 삭제 응답에도 sellerRole을 담기 위해 204 대신 200으로 응답 (data는 null)
     @DeleteMapping("/{noticeUuid}")
-    public ResponseEntity<SellerResponse<Void>> deleteNotice(
+    public ResponseEntity<ApiResponse<SellerResponse<Void>>> deleteNotice(
             @PathVariable String shopUuid,
             @PathVariable String noticeUuid,
             @RequestHeader(USER_UUID_HEADER) String userUuid
@@ -105,6 +105,6 @@ public class SellerShopNoticeController {
         ShopAdminRole sellerRole = shopAdminService.getSellerRole(shopUuid, userUuid);
         shopNoticeService.deleteNotice(shopUuid, noticeUuid);
 
-        return ResponseEntity.ok(SellerResponse.of(sellerRole, null));
+        return ApiResponses.ok(SellerResponse.of(sellerRole, null));
     }
 }
