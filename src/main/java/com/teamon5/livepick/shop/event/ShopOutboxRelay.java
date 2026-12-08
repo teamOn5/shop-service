@@ -19,6 +19,8 @@ import java.util.Set;
 // 1. 잠금 행을 잠가서 서버가 여러 대여도 한 번에 하나의 Relay만 전송 (중복 전송 방지)
 // 2. 저장된 순서대로 보내고, 성공하면 같은 트랜잭션에서 SENT로 바꿈
 // 3. 실패하면 재시도 시각을 뒤로 미루고 이번 실행은 멈춤 (같은 쇼핑몰의 뒤 이벤트가 먼저 나가지 않도록)
+// 4. 다시 보내도 실패하는 오류(메시지 크기 초과 등)는 바로 FAILED로 두고 다음 이벤트를 계속 보냄
+//    → 같은 쇼핑몰의 뒤 이벤트가 먼저 나가므로, FAILED 이벤트는 재처리(ShopOutboxFailedRetryRunner)하지 않으면 계속 빠진 상태로 남음
 @Slf4j
 @Component
 public class ShopOutboxRelay {
@@ -93,6 +95,17 @@ public class ShopOutboxRelay {
             try {
                 shopEventSender.send(EventTopics.SHOP_EVENTS, aggregateUuid, outboxModel.getPayload());
             } catch (RuntimeException exception) {
+                if (exception instanceof ShopEventSendException sendException && !sendException.isRetriable()) {
+                    // 메시지 자체 문제라 재시도해도 실패하고 브로커 장애도 아니므로 이번 실행을 멈추지 않음
+                    outboxModel.markPermanentlyFailed(errorMessage(exception));
+                    shopOutboxRepository.save(outboxModel);
+                    log.error("Outbox 이벤트를 다시 보내도 실패하는 오류라 바로 FAILED로 바꿉니다. 재처리하지 않으면 이 이벤트는 전달되지 않습니다. "
+                                    + "eventId={}, eventType={}, aggregateUuid={}",
+                            outboxModel.getEventId(), outboxModel.getEventType(), outboxModel.getAggregateUuid(), exception);
+                    continue;
+                }
+
+                // 다시 보내면 성공할 수 있는 오류: 기존 정책대로 재시도 시각을 미룸 (10번 실패하면 FAILED)
                 outboxModel.markSendFailed(errorMessage(exception), now);
                 shopOutboxRepository.save(outboxModel);
                 logFailure(outboxModel, exception);

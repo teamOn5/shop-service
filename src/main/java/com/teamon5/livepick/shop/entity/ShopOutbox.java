@@ -32,7 +32,9 @@ import java.time.LocalDateTime;
         indexes = {
                 @Index(name = "idx_shop_outbox_status_outbox_id", columnList = "outbox_status, outbox_id"),
                 // Read DB 동기화 버전(쇼핑몰별 최신 outbox_id) 조회용
-                @Index(name = "idx_shop_outbox_aggregate_uuid_outbox_id", columnList = "aggregate_uuid, outbox_id")
+                @Index(name = "idx_shop_outbox_aggregate_uuid_outbox_id", columnList = "aggregate_uuid, outbox_id"),
+                // 오래된 SENT 이벤트 정리용
+                @Index(name = "idx_shop_outbox_status_sent_at", columnList = "outbox_status, sent_at")
         }
 )
 @EntityListeners(AuditingEntityListener.class)
