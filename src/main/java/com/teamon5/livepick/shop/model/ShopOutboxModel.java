@@ -79,6 +79,15 @@ public class ShopOutboxModel {
         this.nextAttemptAt = now.plusSeconds(backoffSeconds);
     }
 
+    // 다시 보내도 실패하는 오류(메시지 크기 초과 등): 재시도하지 않고 바로 FAILED
+    // FAILED는 Relay가 다시 보내지 않으므로 재처리하지 않으면 이 이벤트는 전달되지 않음
+    public void markPermanentlyFailed(String error) {
+        this.attemptCount++;
+        this.lastError = truncate(error);
+        this.outboxStatus = ShopOutboxStatus.FAILED;
+        this.nextAttemptAt = null;
+    }
+
     private static String truncate(String error) {
         if (error == null || error.length() <= MAX_ERROR_LENGTH) {
             return error;
