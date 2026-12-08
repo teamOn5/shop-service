@@ -3,10 +3,12 @@ package com.teamon5.livepick.shop.service;
 import com.msa.common.core.error.BusinessException;
 import com.teamon5.livepick.shop.dto.request.ShopBusinessInfoUpdateRequest;
 import com.teamon5.livepick.shop.dto.response.ShopBusinessInfoResponse;
+import com.teamon5.livepick.shop.dto.response.ShopPublicBusinessInfoResponse;
 import com.teamon5.livepick.shop.exception.ShopErrorCode;
 import com.teamon5.livepick.shop.model.MediaPurpose;
 import com.teamon5.livepick.shop.model.ShopBusinessInfoModel;
 import com.teamon5.livepick.shop.model.ShopModel;
+import com.teamon5.livepick.shop.model.VerificationStatus;
 import com.teamon5.livepick.shop.repository.ShopBusinessInfoRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -122,6 +124,18 @@ public class ShopBusinessInfoServiceImpl implements ShopBusinessInfoService {
         ShopBusinessInfoModel savedBusinessInfo = shopBusinessInfoRepository.save(businessInfoModel);
 
         return toBusinessInfoResponse(shopUuid, savedBusinessInfo);
+    }
+
+    // 추가: 사용자 화면용 사업자 정보 조회
+    // 영업·휴업 쇼핑몰만 조회하고, 인증 완료(VERIFIED)된 정보만 공개 (미등록·인증 대기·반려는 null)
+    @Override
+    public ShopPublicBusinessInfoResponse getPublicBusinessInfo(String shopUuid) {
+        ShopModel shopModel = shopFinder.getVisibleShop(shopUuid);
+
+        return shopBusinessInfoRepository.findByShopId(shopModel.getShopId())
+                .filter(businessInfoModel -> businessInfoModel.getVerificationStatus() == VerificationStatus.VERIFIED)
+                .map(businessInfoModel -> ShopPublicBusinessInfoResponse.from(shopUuid, businessInfoModel))
+                .orElse(null);
     }
 
     private ShopBusinessInfoModel findBusinessInfo(Long shopId) {

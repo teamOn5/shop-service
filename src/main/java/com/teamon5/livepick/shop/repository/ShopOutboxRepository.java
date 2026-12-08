@@ -14,4 +14,8 @@ public interface ShopOutboxRepository {
 
     // 보내지 않은 이벤트가 있는지
     boolean existsPending();
+
+    // 쇼핑몰(aggregate)의 가장 최근 이벤트 번호 (이벤트가 없으면 0)
+    // 같은 쇼핑몰의 변경은 쇼핑몰 행 잠금으로 순서대로 처리되므로 이 값은 계속 커짐 → Read DB 동기화 버전으로 사용
+    long findLatestOutboxId(String aggregateUuid);
 }

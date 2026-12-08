@@ -3,6 +3,7 @@ package com.teamon5.livepick.shop.repository;
 import com.teamon5.livepick.shop.entity.Shop;
 import com.teamon5.livepick.shop.model.ShopModel;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Repository;
 
 import java.util.Collection;
@@ -34,6 +35,14 @@ public class ShopRepositoryImpl implements ShopRepository {
     public Optional<ShopModel> findByShopIdForUpdate(Long shopId) {
         return shopJpaRepository.findByShopIdForUpdate(shopId)
                 .map(Shop::toModel);
+    }
+
+    // Read DB 백필용: 쇼핑몰 ID 순서로 다음 페이지 조회
+    @Override
+    public List<ShopModel> findNextPage(Long lastShopId, int size) {
+        return shopJpaRepository.findByShopIdGreaterThanOrderByShopIdAsc(lastShopId, PageRequest.of(0, size)).stream()
+                .map(Shop::toModel)
+                .toList();
     }
 
     // 추가: 여러 쇼핑몰을 한 번에 조회

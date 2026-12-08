@@ -3,6 +3,8 @@ package com.teamon5.livepick.shop.service;
 import com.msa.common.core.error.BusinessException;
 import com.teamon5.livepick.shop.dto.response.ShopSubscriberResponse;
 import com.teamon5.livepick.shop.dto.response.ShopSubscriptionResponse;
+import com.teamon5.livepick.shop.event.ShopEventFactory;
+import com.teamon5.livepick.shop.event.ShopEventPublisher;
 import com.teamon5.livepick.shop.exception.ShopErrorCode;
 import com.teamon5.livepick.shop.model.ShopModel;
 import com.teamon5.livepick.shop.model.ShopSubscriptionModel;
@@ -27,6 +29,8 @@ public class ShopSubscriptionServiceImpl implements ShopSubscriptionService {
 
     private final ShopFinder shopFinder;
     private final ShopSubscriptionRepository shopSubscriptionRepository;
+    private final ShopEventPublisher shopEventPublisher;
+    private final ShopEventFactory shopEventFactory;
 
     // 쇼핑몰 구독 회원 목록 조회 (최근 구독순)
     @Override
@@ -102,6 +106,9 @@ public class ShopSubscriptionServiceImpl implements ShopSubscriptionService {
 
         ShopSubscriptionModel savedSubscription = shopSubscriptionRepository.save(subscriptionModel);
 
+        // 실제로 구독 상태가 바뀐 경우에만 발행 (이미 구독 중이면 위에서 그대로 응답)
+        shopEventPublisher.publish(shopEventFactory.subscribed(shopUuid, userUuid, savedSubscription.getSubscribedAt()));
+
         return ShopSubscriptionResponse.from(shopUuid, savedSubscription);
     }
 
@@ -129,6 +136,9 @@ public class ShopSubscriptionServiceImpl implements ShopSubscriptionService {
         subscriptionModel.unsubscribe();
 
         ShopSubscriptionModel savedSubscription = shopSubscriptionRepository.save(subscriptionModel);
+
+        // 실제로 구독이 해지된 경우에만 발행 (구독 중이 아니면 위에서 그대로 응답)
+        shopEventPublisher.publish(shopEventFactory.unsubscribed(shopUuid, userUuid, savedSubscription.getUnsubscribedAt()));
 
         return ShopSubscriptionResponse.from(shopUuid, savedSubscription);
     }

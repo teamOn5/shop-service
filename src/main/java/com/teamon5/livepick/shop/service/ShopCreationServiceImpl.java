@@ -4,6 +4,8 @@ import com.msa.common.core.error.BusinessException;
 import com.teamon5.livepick.shop.dto.request.ShopCreateRequest;
 import com.teamon5.livepick.shop.dto.response.ShopCreateResponse;
 import com.teamon5.livepick.shop.dto.response.ShopUrlAvailabilityResponse;
+import com.teamon5.livepick.shop.event.ShopEventFactory;
+import com.teamon5.livepick.shop.event.ShopEventPublisher;
 import com.teamon5.livepick.shop.exception.ShopErrorCode;
 import com.teamon5.livepick.shop.model.MediaPurpose;
 import com.teamon5.livepick.shop.model.ShopAdminHistoryModel;
@@ -33,6 +35,8 @@ public class ShopCreationServiceImpl implements ShopCreationService {
     private final ShopBusinessInfoRepository shopBusinessInfoRepository;
     private final ShopInvitationService shopInvitationService;
     private final ShopMediaService shopMediaService;
+    private final ShopEventPublisher shopEventPublisher;
+    private final ShopEventFactory shopEventFactory;
 
     @Override
     @Transactional
@@ -97,6 +101,9 @@ public class ShopCreationServiceImpl implements ShopCreationService {
                 resolveMediaId(request.businessCertificateMediaId(), userUuid, MediaPurpose.BUSINESS_CERTIFICATE),
                 resolveMediaId(request.salesLicenseMediaId(), userUuid, MediaPurpose.SALES_LICENSE)
         ));
+
+        // 개설 신청 이벤트 (관리자 승인 대기 목록, 검색, Read DB에서 사용)
+        shopEventPublisher.publish(shopEventFactory.created(savedShop, userUuid));
 
         // 초대코드는 처음 조회할 때 발급되므로 여기서 바로 발급해서 응답에 담음
         String invitationCode = shopInvitationService.getInvitationCode(savedShop.getShopUuid()).invitationCode();
