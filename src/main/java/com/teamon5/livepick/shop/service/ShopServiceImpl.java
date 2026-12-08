@@ -7,14 +7,19 @@ import com.teamon5.livepick.shop.dto.request.ShopUpdateRequest;
 import com.teamon5.livepick.shop.dto.response.InternalShopResponse;
 import com.teamon5.livepick.shop.dto.response.ShopCustomerServiceResponse;
 import com.teamon5.livepick.shop.dto.response.ShopResponse;
+import com.teamon5.livepick.shop.event.ShopEventFactory;
+import com.teamon5.livepick.shop.event.ShopEventPublisher;
 import com.teamon5.livepick.shop.exception.ShopErrorCode;
 import com.teamon5.livepick.shop.model.MediaPurpose;
 import com.teamon5.livepick.shop.model.ShopModel;
+import com.teamon5.livepick.shop.model.ShopStatus;
 import com.teamon5.livepick.shop.repository.ShopRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import java.util.Objects;
 
 @Service
 @RequiredArgsConstructor
@@ -24,6 +29,8 @@ public class ShopServiceImpl implements ShopService {
     private final ShopRepository shopRepository;
     private final ShopFinder shopFinder;
     private final ShopMediaService shopMediaService;
+    private final ShopEventPublisher shopEventPublisher;
+    private final ShopEventFactory shopEventFactory;
 
     // 쇼핑몰 정보 조회
     @Override
@@ -57,6 +64,12 @@ public class ShopServiceImpl implements ShopService {
         // 동시 수정 시 변경 내용이 덮어써지지 않도록 쇼핑몰 행을 잠그고 조회
         ShopModel shopModel = shopFinder.getShopForUpdate(shopUuid);
 
+        // 이벤트로 알릴 항목(이름, 소개, 로고, 배너)이 바뀌었는지 비교하기 위해 수정 전 값을 보관
+        String previousName = shopModel.getShopName();
+        String previousDescription = shopModel.getShopDescription();
+        Long previousLogoMediaId = shopModel.getLogoMediaId();
+        Long previousBannerMediaId = shopModel.getBannerMediaId();
+
         // 추가: 다른 쇼핑몰이 쓰는 URL로는 바꿀 수 없음
         if (request.shopUrl() != null && !request.shopUrl().isBlank()
                 && !request.shopUrl().equals(shopModel.getShopUrl())
@@ -81,7 +94,19 @@ public class ShopServiceImpl implements ShopService {
         }
 
         try {
-            return toShopResponse(shopRepository.save(shopModel));
+            ShopModel savedShop = shopRepository.save(shopModel);
+
+            // URL·주소만 바뀐 경우는 이벤트에 담을 내용이 없으므로 발행하지 않음
+            boolean eventFieldsChanged = !Objects.equals(previousName, savedShop.getShopName())
+                    || !Objects.equals(previousDescription, savedShop.getShopDescription())
+                    || !Objects.equals(previousLogoMediaId, savedShop.getLogoMediaId())
+                    || !Objects.equals(previousBannerMediaId, savedShop.getBannerMediaId());
+
+            if (eventFieldsChanged) {
+                shopEventPublisher.publish(shopEventFactory.updated(savedShop));
+            }
+
+            return toShopResponse(savedShop);
         } catch (DataIntegrityViolationException exception) {
             // 추가: 같은 URL로 동시에 바꾼 경우 DB UNIQUE에서 막힘
             if (UniqueKeyViolation.matches(exception, UniqueKeyViolation.SHOP_URL)) {
@@ -99,9 +124,18 @@ public class ShopServiceImpl implements ShopService {
         // 동시 수정 시 변경 내용이 덮어써지지 않도록 쇼핑몰 행을 잠그고 조회
         ShopModel shopModel = shopFinder.getShopForUpdate(shopUuid);
 
+        ShopStatus previousStatus = shopModel.getShopStatus();
+
         shopModel.changeOperatingStatus(request.shopStatus());
 
-        return toShopResponse(shopRepository.save(shopModel));
+        ShopModel savedShop = shopRepository.save(shopModel);
+
+        // 같은 상태로 다시 요청한 경우는 바뀐 것이 없으므로 발행하지 않음
+        if (previousStatus != savedShop.getShopStatus()) {
+            shopEventPublisher.publish(shopEventFactory.statusChanged(savedShop, previousStatus));
+        }
+
+        return toShopResponse(savedShop);
     }
 
     // 고객센터 정보 조회

@@ -131,6 +131,19 @@ public class ShopMediaServiceImpl implements ShopMediaService {
                 .orElse(null);
     }
 
+    // 연결된 파일의 S3 objectKey (업로드 완료된 파일만)
+    @Override
+    public String getObjectKey(Long mediaId) {
+        if (mediaId == null) {
+            return null;
+        }
+
+        return shopMediaRepository.findByMediaId(mediaId)
+                .filter(ShopMediaModel::isCompleted)
+                .map(ShopMediaModel::getObjectKey)
+                .orElse(null);
+    }
+
     // S3 objectKey로 조회용 임시 URL 발급 (쇼핑몰 서비스 경로인 shop/ 하위만 허용)
     // DB를 쓰지 않는 작업이라 트랜잭션 없이 실행
     @Override

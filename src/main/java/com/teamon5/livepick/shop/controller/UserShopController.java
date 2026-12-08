@@ -3,7 +3,9 @@ package com.teamon5.livepick.shop.controller;
 import com.msa.common.web.response.ApiResponse;
 import com.msa.common.web.response.ApiResponses;
 import com.teamon5.livepick.shop.dto.response.ShopNoticeResponse;
+import com.teamon5.livepick.shop.dto.response.ShopPublicBusinessInfoResponse;
 import com.teamon5.livepick.shop.dto.response.ShopResponse;
+import com.teamon5.livepick.shop.service.ShopBusinessInfoService;
 import com.teamon5.livepick.shop.service.ShopNoticeService;
 import com.teamon5.livepick.shop.service.ShopService;
 import jakarta.validation.constraints.Max;
@@ -26,11 +28,19 @@ public class UserShopController {
 
     private final ShopService shopService;
     private final ShopNoticeService shopNoticeService;
+    // 추가: 사용자 화면용 사업자 정보 조회
+    private final ShopBusinessInfoService shopBusinessInfoService;
 
     // SHOP-02 쇼핑몰 정보 조회 (고객센터 정보 포함)
     @GetMapping
     public ResponseEntity<ApiResponse<ShopResponse>> getShop(@PathVariable String shopUuid) {
         return ApiResponses.ok(shopService.getShopForUser(shopUuid));
+    }
+
+    // 추가: 사업자 정보 조회 (인증 완료된 정보만 공개, 미등록·인증 대기·반려면 data가 null)
+    @GetMapping("/business-info")
+    public ResponseEntity<ApiResponse<ShopPublicBusinessInfoResponse>> getBusinessInfo(@PathVariable String shopUuid) {
+        return ApiResponses.ok(shopBusinessInfoService.getPublicBusinessInfo(shopUuid));
     }
 
     // SHOP-12 공지 목록 조회 (페이지는 0부터, 기본 20개)

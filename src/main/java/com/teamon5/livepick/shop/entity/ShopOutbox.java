@@ -29,7 +29,11 @@ import java.time.LocalDateTime;
 @Table(
         name = "shop_outbox",
         uniqueConstraints = @UniqueConstraint(name = "uk_shop_outbox_event_id", columnNames = "event_id"),
-        indexes = @Index(name = "idx_shop_outbox_status_outbox_id", columnList = "outbox_status, outbox_id")
+        indexes = {
+                @Index(name = "idx_shop_outbox_status_outbox_id", columnList = "outbox_status, outbox_id"),
+                // Read DB 동기화 버전(쇼핑몰별 최신 outbox_id) 조회용
+                @Index(name = "idx_shop_outbox_aggregate_uuid_outbox_id", columnList = "aggregate_uuid, outbox_id")
+        }
 )
 @EntityListeners(AuditingEntityListener.class)
 @Getter

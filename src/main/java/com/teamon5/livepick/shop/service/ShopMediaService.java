@@ -20,6 +20,9 @@ public interface ShopMediaService {
     // 연결된 파일의 조회용 임시 URL (파일이 없으면 null)
     String getViewUrl(Long mediaId);
 
+    // 연결된 파일의 S3 objectKey (만료되지 않는 값이라 이벤트에 담을 때 사용, 파일이 없으면 null)
+    String getObjectKey(Long mediaId);
+
     // S3 objectKey로 조회용 임시 URL 발급 (Read DB처럼 objectKey만 저장한 곳에서 사용, 키가 없으면 null)
     String getViewUrlByObjectKey(String objectKey);
 }

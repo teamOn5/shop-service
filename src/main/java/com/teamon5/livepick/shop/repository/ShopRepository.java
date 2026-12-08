@@ -25,5 +25,8 @@ public interface ShopRepository {
     // 추가: 개설 신청용 - 같은 URL의 행을 잠그고 사용 여부 확인
     boolean existsByShopUrlForUpdate(String shopUrl);
 
+    // Read DB 백필용: 쇼핑몰 ID가 lastShopId보다 큰 쇼핑몰을 ID 순서로 최대 size개 조회
+    List<ShopModel> findNextPage(Long lastShopId, int size);
+
     ShopModel save(ShopModel shopModel);
 }

@@ -36,4 +36,12 @@ public class ShopOutboxRepositoryImpl implements ShopOutboxRepository {
     public boolean existsPending() {
         return shopOutboxJpaRepository.existsByOutboxStatus(ShopOutboxStatus.PENDING);
     }
+
+    // 쇼핑몰의 가장 최근 이벤트 번호
+    @Override
+    public long findLatestOutboxId(String aggregateUuid) {
+        Long latestOutboxId = shopOutboxJpaRepository.findMaxOutboxIdByAggregateUuid(aggregateUuid);
+
+        return latestOutboxId == null ? 0L : latestOutboxId;
+    }
 }
