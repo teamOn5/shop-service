@@ -1,0 +1,39 @@
+package com.teamon5.livepick.shop.repository;
+
+import com.teamon5.livepick.shop.entity.ShopOutbox;
+import com.teamon5.livepick.shop.model.ShopOutboxModel;
+import com.teamon5.livepick.shop.model.ShopOutboxStatus;
+import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.stereotype.Repository;
+
+import java.util.List;
+
+@Repository
+@RequiredArgsConstructor
+public class ShopOutboxRepositoryImpl implements ShopOutboxRepository {
+
+    private final ShopOutboxJpaRepository shopOutboxJpaRepository;
+
+    // 이벤트 저장
+    @Override
+    public ShopOutboxModel save(ShopOutboxModel outboxModel) {
+        return shopOutboxJpaRepository.saveAndFlush(ShopOutbox.from(outboxModel)).toModel();
+    }
+
+    // 보내지 않은 이벤트를 저장 순서대로 조회
+    @Override
+    public List<ShopOutboxModel> findPending(int limit) {
+        return shopOutboxJpaRepository
+                .findByOutboxStatusOrderByOutboxIdAsc(ShopOutboxStatus.PENDING, PageRequest.of(0, limit))
+                .stream()
+                .map(ShopOutbox::toModel)
+                .toList();
+    }
+
+    // 보내지 않은 이벤트가 있는지
+    @Override
+    public boolean existsPending() {
+        return shopOutboxJpaRepository.existsByOutboxStatus(ShopOutboxStatus.PENDING);
+    }
+}
