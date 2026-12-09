@@ -92,6 +92,37 @@ public class ShopBusinessInfoModel {
         changeToPending();
     }
 
+    // 추가: 관리자 인증 결과 반영 (인증 요청 상태에서만 가능, 같은 결과로 다시 요청하면 그대로 둠)
+    public void applyVerificationResult(VerificationStatus result, String rejectionReason) {
+        if (result != VerificationStatus.VERIFIED && result != VerificationStatus.REJECTED) {
+            throw new BusinessException(ShopErrorCode.INVALID_VERIFICATION_RESULT);
+        }
+
+        if (verificationStatus == result) {
+            return;
+        }
+
+        if (verificationStatus != VerificationStatus.PENDING) {
+            throw new BusinessException(ShopErrorCode.VERIFICATION_NOT_REQUESTED);
+        }
+
+        if (result == VerificationStatus.VERIFIED) {
+            this.verificationStatus = VerificationStatus.VERIFIED;
+            this.verifiedAt = LocalDateTime.now();
+            this.rejectedAt = null;
+            this.rejectionReason = null;
+            return;
+        }
+
+        if (rejectionReason == null || rejectionReason.isBlank()) {
+            throw new BusinessException(ShopErrorCode.REJECTION_REASON_REQUIRED);
+        }
+        this.verificationStatus = VerificationStatus.REJECTED;
+        this.verifiedAt = null;
+        this.rejectedAt = LocalDateTime.now();
+        this.rejectionReason = rejectionReason.strip();
+    }
+
     private void changeToPending() {
         this.verificationStatus = VerificationStatus.PENDING;
         this.verifiedAt = null;

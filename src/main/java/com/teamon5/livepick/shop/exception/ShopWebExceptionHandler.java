@@ -23,15 +23,15 @@ import java.util.List;
 @RestControllerAdvice
 public class ShopWebExceptionHandler {
 
-    private static final String USER_UUID_HEADER = "X-User-UUID";
+    private static final String ACCOUNT_ID_HEADER = "X-Account-Id";
 
     // 필수 요청 헤더 누락 → 400 (공통 응답 형식, COMMON4000)
     @ExceptionHandler(MissingRequestHeaderException.class)
     public ResponseEntity<ApiResponse<Void>> handleMissingHeader(MissingRequestHeaderException e, HttpServletRequest request) {
         CommonErrorCode errorCode = CommonErrorCode.INVALID_INPUT;
         String headerName = e.getHeaderName();
-        String message = USER_UUID_HEADER.equalsIgnoreCase(headerName)
-                ? "필수 사용자 식별 헤더(X-User-UUID)가 누락되었습니다."
+        String message = ACCOUNT_ID_HEADER.equalsIgnoreCase(headerName)
+                ? "필수 계정 식별 헤더(X-Account-Id)가 누락되었습니다."
                 : "필수 요청 헤더(" + headerName + ")가 누락되었습니다.";
 
         log.warn("[{}] {} {} - missing header {}", errorCode.code(), request.getMethod(), request.getRequestURI(), headerName);

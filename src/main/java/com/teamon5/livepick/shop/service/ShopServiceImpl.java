@@ -138,6 +138,27 @@ public class ShopServiceImpl implements ShopService {
         return toShopResponse(savedShop);
     }
 
+    // 추가: [내부] 관리자 심사 승인·정지
+    // 영업 상태 변경과 같이 행을 잠그고 바꾸며, 상태가 바뀐 경우에만 저장·이벤트 발행 (Read DB·다른 서비스 반영)
+    @Override
+    @Transactional
+    public InternalShopResponse changeStatusByAdmin(String shopUuid, ShopStatus shopStatus) {
+        ShopModel shopModel = shopFinder.getShopForUpdate(shopUuid);
+
+        ShopStatus previousStatus = shopModel.getShopStatus();
+
+        shopModel.changeStatusByAdmin(shopStatus);
+
+        if (previousStatus == shopModel.getShopStatus()) {
+            return InternalShopResponse.from(shopModel);
+        }
+
+        ShopModel savedShop = shopRepository.save(shopModel);
+        shopEventPublisher.publish(shopEventFactory.statusChanged(savedShop, previousStatus));
+
+        return InternalShopResponse.from(savedShop);
+    }
+
     // 고객센터 정보 조회
     @Override
     public ShopCustomerServiceResponse getCustomerService(String shopUuid) {

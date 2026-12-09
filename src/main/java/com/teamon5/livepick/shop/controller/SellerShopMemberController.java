@@ -1,5 +1,6 @@
 package com.teamon5.livepick.shop.controller;
 
+import com.teamon5.livepick.shop.controller.docs.SellerShopMemberControllerDocs;
 import com.msa.common.web.response.ApiResponse;
 import com.msa.common.web.response.ApiResponses;
 import com.teamon5.livepick.shop.dto.response.InvitationCodeResponse;
@@ -26,10 +27,10 @@ import java.util.List;
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/api/v1/seller/shop/{shopUuid}")
-public class SellerShopMemberController {
+public class SellerShopMemberController implements SellerShopMemberControllerDocs {
 
-    // 로그인한 사용자 UUID를 전달받는 헤더 (로그인 담당자와 헤더 이름 확정 시 변경)
-    private static final String USER_UUID_HEADER = "X-User-UUID";
+    // 로그인 계정 ID 헤더: Gateway가 JWT sub(auth 계정 UUID)를 꺼내 넣어 줌 (DB의 user_uuid 계열 컬럼 값과 같은 값)
+    private static final String ACCOUNT_ID_HEADER = "X-Account-Id";
 
     private final ShopAdminService shopAdminService;
     private final ShopInvitationService shopInvitationService;
@@ -39,7 +40,7 @@ public class SellerShopMemberController {
     @GetMapping("/members")
     public ResponseEntity<ApiResponse<SellerResponse<List<ShopMemberResponse>>>> getMembers(
             @PathVariable String shopUuid,
-            @RequestHeader(USER_UUID_HEADER) String userUuid
+            @RequestHeader(ACCOUNT_ID_HEADER) String userUuid
     ) {
         ShopAdminRole sellerRole = shopAdminService.getOwnerRole(shopUuid, userUuid);
 
@@ -50,7 +51,7 @@ public class SellerShopMemberController {
     @GetMapping("/invitation-code")
     public ResponseEntity<ApiResponse<SellerResponse<InvitationCodeResponse>>> getInvitationCode(
             @PathVariable String shopUuid,
-            @RequestHeader(USER_UUID_HEADER) String userUuid
+            @RequestHeader(ACCOUNT_ID_HEADER) String userUuid
     ) {
         ShopAdminRole sellerRole = shopAdminService.getOwnerRole(shopUuid, userUuid);
 
@@ -61,7 +62,7 @@ public class SellerShopMemberController {
     @PostMapping("/invitation-code/reset")
     public ResponseEntity<ApiResponse<SellerResponse<InvitationCodeResponse>>> resetInvitationCode(
             @PathVariable String shopUuid,
-            @RequestHeader(USER_UUID_HEADER) String userUuid
+            @RequestHeader(ACCOUNT_ID_HEADER) String userUuid
     ) {
         ShopAdminRole sellerRole = shopAdminService.getOwnerRole(shopUuid, userUuid);
 
@@ -73,7 +74,7 @@ public class SellerShopMemberController {
     public ResponseEntity<Void> removeMember(
             @PathVariable String shopUuid,
             @PathVariable String memberUserUuid,
-            @RequestHeader(USER_UUID_HEADER) String userUuid
+            @RequestHeader(ACCOUNT_ID_HEADER) String userUuid
     ) {
         shopAdminService.getOwnerRole(shopUuid, userUuid);
         shopMemberService.removeMember(shopUuid, memberUserUuid, userUuid);

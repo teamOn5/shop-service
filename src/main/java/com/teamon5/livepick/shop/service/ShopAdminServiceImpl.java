@@ -1,5 +1,7 @@
 package com.teamon5.livepick.shop.service;
 
+import com.teamon5.livepick.shop.dto.response.ShopOperatorResponse;
+import java.util.List;
 import com.msa.common.core.error.BusinessException;
 import com.teamon5.livepick.shop.exception.ShopErrorCode;
 import com.teamon5.livepick.shop.model.ShopAdminModel;
@@ -40,5 +42,15 @@ public class ShopAdminServiceImpl implements ShopAdminService {
         }
 
         return sellerRole;
+    }
+
+    // 추가: [내부] 쇼핑몰 관리자(오너·직원) 목록 - 활동 중인 관리자만, 관리자 ID 순
+    @Override
+    public List<ShopOperatorResponse> getOperators(String shopUuid) {
+        ShopModel shopModel = shopFinder.getShop(shopUuid);
+
+        return shopAdminRepository.findAllActiveByShopId(shopModel.getShopId()).stream()
+                .map(adminModel -> ShopOperatorResponse.of(shopModel.getShopUuid(), adminModel))
+                .toList();
     }
 }

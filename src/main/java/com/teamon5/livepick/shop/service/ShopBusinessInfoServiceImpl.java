@@ -1,5 +1,6 @@
 package com.teamon5.livepick.shop.service;
 
+import com.teamon5.livepick.shop.dto.request.InternalVerificationResultRequest;
 import com.msa.common.core.error.BusinessException;
 import com.teamon5.livepick.shop.dto.request.ShopBusinessInfoUpdateRequest;
 import com.teamon5.livepick.shop.dto.response.ShopBusinessInfoResponse;
@@ -120,6 +121,20 @@ public class ShopBusinessInfoServiceImpl implements ShopBusinessInfoService {
         ShopBusinessInfoModel businessInfoModel = findBusinessInfo(shopModel.getShopId());
 
         businessInfoModel.requestVerification();
+
+        ShopBusinessInfoModel savedBusinessInfo = shopBusinessInfoRepository.save(businessInfoModel);
+
+        return toBusinessInfoResponse(shopUuid, savedBusinessInfo);
+    }
+
+    // 추가: [내부] 관리자 사업자 인증 결과 반영 (인증 요청과 같이 쇼핑몰 행을 잠가 동시 처리 방지)
+    @Override
+    @Transactional
+    public ShopBusinessInfoResponse applyVerificationResult(String shopUuid, InternalVerificationResultRequest request) {
+        ShopModel shopModel = shopFinder.getShopForUpdate(shopUuid);
+        ShopBusinessInfoModel businessInfoModel = findBusinessInfo(shopModel.getShopId());
+
+        businessInfoModel.applyVerificationResult(request.verificationStatus(), request.rejectionReason());
 
         ShopBusinessInfoModel savedBusinessInfo = shopBusinessInfoRepository.save(businessInfoModel);
 

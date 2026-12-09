@@ -9,6 +9,28 @@ spring:
     hibernate:
       ddl-auto: create-drop
 
+  # application.yaml은 환경변수 기본값이 없으므로 테스트(CI)용 값을 둠
+  # Mongo·Kafka는 실제로 쓰일 때만 연결하므로 서버가 없어도 컨텍스트는 뜸
+  # 테스트가 로컬 Read DB를 건드리지 않도록 별도 DB 이름 사용
+  mongodb:
+    uri: mongodb://localhost:27017
+    database: shop_read_db_test
+
+  kafka:
+    bootstrap-servers: localhost:9092
+
+  data:
+    redis:
+      host: localhost
+      port: 6379
+      password:
+
 eureka:
   client:
     enabled: false
+
+shop:
+  read-db:
+    index:
+      # 테스트(CI)에는 Mongo가 없으므로 시작 시 인덱스 생성 끔 (Mongo 연결 대기로 느려지는 것 방지)
+      enabled: false

@@ -84,6 +84,27 @@ public class ShopModel {
         this.shopStatus = newStatus;
     }
 
+    // 추가: 관리자 심사 승인·정지 (같은 상태로 다시 요청하면 그대로 둠)
+    // - 승인(ACTIVE): 승인 대기 또는 정지 상태에서만 가능 (휴업 중인 쇼핑몰을 관리자가 영업으로 바꾸지 않음)
+    // - 정지(SUSPENDED): 어떤 상태에서도 가능
+    public void changeStatusByAdmin(ShopStatus newStatus) {
+        validateNotDeleted();
+
+        if (newStatus != ShopStatus.ACTIVE && newStatus != ShopStatus.SUSPENDED) {
+            throw new BusinessException(ShopErrorCode.INVALID_ADMIN_SHOP_STATUS);
+        }
+
+        if (shopStatus == newStatus) {
+            return;
+        }
+
+        if (newStatus == ShopStatus.ACTIVE && shopStatus != ShopStatus.PENDING && shopStatus != ShopStatus.SUSPENDED) {
+            throw new BusinessException(ShopErrorCode.SHOP_APPROVAL_NOT_ALLOWED);
+        }
+
+        this.shopStatus = newStatus;
+    }
+
     // 고객센터 정보 수정
     // 수정: null이면 기존 값 유지, 빈 문자열("")이면 값을 비움
     public void updateCustomerService(String customerServicePhone, String customerServiceEmail) {

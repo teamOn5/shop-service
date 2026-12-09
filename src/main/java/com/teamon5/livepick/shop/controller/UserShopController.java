@@ -1,5 +1,6 @@
 package com.teamon5.livepick.shop.controller;
 
+import com.teamon5.livepick.shop.controller.docs.UserShopControllerDocs;
 import com.msa.common.web.response.ApiResponse;
 import com.msa.common.web.response.ApiResponses;
 import com.teamon5.livepick.shop.dto.response.ShopNoticeResponse;
@@ -24,7 +25,7 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/api/v1/shop/{shopUuid}")
-public class UserShopController {
+public class UserShopController implements UserShopControllerDocs {
 
     private final ShopService shopService;
     private final ShopNoticeService shopNoticeService;

@@ -23,6 +23,9 @@ public enum ShopErrorCode implements ErrorCode {
     UPLOAD_EXPIRED(HttpStatus.BAD_REQUEST, "SHOP40012", "업로드 시간이 만료되었습니다. 업로드 URL을 다시 발급받아 주세요."),
     INVALID_PAGE_NUMBER(HttpStatus.BAD_REQUEST, "SHOP40013", "페이지 번호는 0 이상이어야 합니다."),
     INVALID_PAGE_SIZE(HttpStatus.BAD_REQUEST, "SHOP40014", "페이지 크기는 1 이상 100 이하여야 합니다."),
+    INVALID_ADMIN_SHOP_STATUS(HttpStatus.BAD_REQUEST, "SHOP40015", "관리자는 쇼핑몰을 승인(ACTIVE) 또는 정지(SUSPENDED)로만 변경할 수 있습니다."),
+    INVALID_VERIFICATION_RESULT(HttpStatus.BAD_REQUEST, "SHOP40016", "인증 결과는 승인(VERIFIED) 또는 반려(REJECTED)만 가능합니다."),
+    REJECTION_REASON_REQUIRED(HttpStatus.BAD_REQUEST, "SHOP40017", "반려 사유는 필수입니다."),
 
     // 403 권한 없음
     NOT_SHOP_ADMIN(HttpStatus.FORBIDDEN, "SHOP4030", "쇼핑몰 관리자 정보를 찾을 수 없습니다."),
@@ -55,6 +58,8 @@ public enum ShopErrorCode implements ErrorCode {
     SUSPENDED_SHOP_JOIN(HttpStatus.CONFLICT, "SHOP40914", "운영 정지된 쇼핑몰에는 참여할 수 없습니다."),
     SUSPENDED_SHOP_INVITATION_RESET(HttpStatus.CONFLICT, "SHOP40915", "운영 정지된 쇼핑몰은 초대코드를 재설정할 수 없습니다."),
     SHOP_NOT_SUBSCRIBABLE(HttpStatus.CONFLICT, "SHOP40916", "휴업 중인 쇼핑몰은 구독할 수 없습니다."),
+    SHOP_APPROVAL_NOT_ALLOWED(HttpStatus.CONFLICT, "SHOP40917", "승인 대기 또는 정지 상태의 쇼핑몰만 승인할 수 있습니다."),
+    VERIFICATION_NOT_REQUESTED(HttpStatus.CONFLICT, "SHOP40918", "인증 요청(PENDING) 상태의 사업자 정보만 결과를 반영할 수 있습니다."),
 
     // 500 서버 오류
     INVITATION_CODE_ISSUE_FAILED(HttpStatus.INTERNAL_SERVER_ERROR, "SHOP5000", "초대코드 발급에 실패했습니다. 잠시 후 다시 시도해 주세요."),

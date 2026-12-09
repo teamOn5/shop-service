@@ -1,5 +1,6 @@
 package com.teamon5.livepick.shop.controller;
 
+import com.teamon5.livepick.shop.controller.docs.SellerShopNoticeControllerDocs;
 import com.msa.common.web.response.ApiResponse;
 import com.msa.common.web.response.ApiResponses;
 import com.teamon5.livepick.shop.dto.request.ShopNoticeCreateRequest;
@@ -32,10 +33,10 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/api/v1/seller/shop/{shopUuid}/notices")
-public class SellerShopNoticeController {
+public class SellerShopNoticeController implements SellerShopNoticeControllerDocs {
 
-    // 로그인한 사용자 UUID를 전달받는 헤더 (로그인 담당자와 헤더 이름 확정 시 변경)
-    private static final String USER_UUID_HEADER = "X-User-UUID";
+    // 로그인 계정 ID 헤더: Gateway가 JWT sub(auth 계정 UUID)를 꺼내 넣어 줌 (DB의 user_uuid 계열 컬럼 값과 같은 값)
+    private static final String ACCOUNT_ID_HEADER = "X-Account-Id";
 
     private final ShopAdminService shopAdminService;
     private final ShopNoticeService shopNoticeService;
@@ -44,7 +45,7 @@ public class SellerShopNoticeController {
     @GetMapping
     public ResponseEntity<ApiResponse<SellerResponse<PagedModel<ShopNoticeResponse>>>> getNotices(
             @PathVariable String shopUuid,
-            @RequestHeader(USER_UUID_HEADER) String userUuid,
+            @RequestHeader(ACCOUNT_ID_HEADER) String userUuid,
             @RequestParam(defaultValue = "0") @Min(value = 0, message = "페이지 번호는 0 이상이어야 합니다.") int page,
             @RequestParam(defaultValue = "20")
             @Min(value = 1, message = "페이지 크기는 1 이상이어야 합니다.")
@@ -60,7 +61,7 @@ public class SellerShopNoticeController {
     @PostMapping
     public ResponseEntity<ApiResponse<SellerResponse<ShopNoticeResponse>>> createNotice(
             @PathVariable String shopUuid,
-            @RequestHeader(USER_UUID_HEADER) String userUuid,
+            @RequestHeader(ACCOUNT_ID_HEADER) String userUuid,
             @Valid @RequestBody ShopNoticeCreateRequest request
     ) {
         ShopAdminRole sellerRole = shopAdminService.getSellerRole(shopUuid, userUuid);
@@ -73,7 +74,7 @@ public class SellerShopNoticeController {
     public ResponseEntity<ApiResponse<SellerResponse<ShopNoticeResponse>>> getNotice(
             @PathVariable String shopUuid,
             @PathVariable String noticeUuid,
-            @RequestHeader(USER_UUID_HEADER) String userUuid
+            @RequestHeader(ACCOUNT_ID_HEADER) String userUuid
     ) {
         ShopAdminRole sellerRole = shopAdminService.getSellerRole(shopUuid, userUuid);
 
@@ -85,7 +86,7 @@ public class SellerShopNoticeController {
     public ResponseEntity<ApiResponse<SellerResponse<ShopNoticeResponse>>> updateNotice(
             @PathVariable String shopUuid,
             @PathVariable String noticeUuid,
-            @RequestHeader(USER_UUID_HEADER) String userUuid,
+            @RequestHeader(ACCOUNT_ID_HEADER) String userUuid,
             @Valid @RequestBody ShopNoticeUpdateRequest request
     ) {
         ShopAdminRole sellerRole = shopAdminService.getSellerRole(shopUuid, userUuid);
@@ -100,7 +101,7 @@ public class SellerShopNoticeController {
     public ResponseEntity<ApiResponse<SellerResponse<Void>>> deleteNotice(
             @PathVariable String shopUuid,
             @PathVariable String noticeUuid,
-            @RequestHeader(USER_UUID_HEADER) String userUuid
+            @RequestHeader(ACCOUNT_ID_HEADER) String userUuid
     ) {
         ShopAdminRole sellerRole = shopAdminService.getSellerRole(shopUuid, userUuid);
         shopNoticeService.deleteNotice(shopUuid, noticeUuid);
