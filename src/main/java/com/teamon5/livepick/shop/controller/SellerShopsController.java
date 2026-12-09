@@ -1,5 +1,6 @@
 package com.teamon5.livepick.shop.controller;
 
+import com.teamon5.livepick.shop.controller.docs.SellerShopsControllerDocs;
 import com.msa.common.web.response.ApiResponse;
 import com.msa.common.web.response.ApiResponses;
 import com.teamon5.livepick.shop.dto.request.InvitationAcceptRequest;
@@ -27,10 +28,10 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/api/v1/seller/shops")
-public class SellerShopsController {
+public class SellerShopsController implements SellerShopsControllerDocs {
 
-    // 로그인한 사용자 UUID를 전달받는 헤더 (로그인 담당자와 헤더 이름 확정 시 변경)
-    private static final String USER_UUID_HEADER = "X-User-UUID";
+    // 로그인 계정 ID 헤더: Gateway가 JWT sub(auth 계정 UUID)를 꺼내 넣어 줌 (DB의 user_uuid 계열 컬럼 값과 같은 값)
+    private static final String ACCOUNT_ID_HEADER = "X-Account-Id";
 
     private final ShopMemberService shopMemberService;
     private final ShopInvitationService shopInvitationService;
@@ -39,7 +40,7 @@ public class SellerShopsController {
     // 내 쇼핑몰 목록 (오너로 운영 중 / 직원으로 참여 중)
     @GetMapping
     public ResponseEntity<ApiResponse<MyShopListResponse>> getMyShops(
-            @RequestHeader(USER_UUID_HEADER) String userUuid
+            @RequestHeader(ACCOUNT_ID_HEADER) String userUuid
     ) {
         return ApiResponses.ok(shopMemberService.getMyShops(userUuid));
     }
@@ -47,7 +48,7 @@ public class SellerShopsController {
     // 쇼핑몰 개설 신청 (만든 사람이 오너, 승인 대기 상태로 생성)
     @PostMapping
     public ResponseEntity<ApiResponse<ShopCreateResponse>> createShop(
-            @RequestHeader(USER_UUID_HEADER) String userUuid,
+            @RequestHeader(ACCOUNT_ID_HEADER) String userUuid,
             @Valid @RequestBody ShopCreateRequest request
     ) {
         return ApiResponses.created(shopCreationService.createShop(userUuid, request));
@@ -64,7 +65,7 @@ public class SellerShopsController {
     // SHOP-20 초대코드로 직원 참여
     @PostMapping("/invitations/accept")
     public ResponseEntity<ApiResponse<InvitationAcceptResponse>> acceptInvitation(
-            @RequestHeader(USER_UUID_HEADER) String userUuid,
+            @RequestHeader(ACCOUNT_ID_HEADER) String userUuid,
             @Valid @RequestBody InvitationAcceptRequest request
     ) {
         return ApiResponses.ok(shopInvitationService.acceptInvitation(request.invitationCode(), userUuid));

@@ -1,5 +1,6 @@
 package com.teamon5.livepick.shop.controller;
 
+import com.teamon5.livepick.shop.controller.docs.UserShopSubscriptionControllerDocs;
 import com.msa.common.web.response.ApiResponse;
 import com.msa.common.web.response.ApiResponses;
 import com.teamon5.livepick.shop.dto.response.ShopSubscriptionResponse;
@@ -18,10 +19,10 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/api/v1/shop/{shopUuid}/subscription")
-public class UserShopSubscriptionController {
+public class UserShopSubscriptionController implements UserShopSubscriptionControllerDocs {
 
-    // 로그인한 사용자 UUID를 전달받는 헤더 (로그인 담당자와 헤더 이름 확정 시 변경)
-    private static final String USER_UUID_HEADER = "X-User-UUID";
+    // 로그인 계정 ID 헤더: Gateway가 JWT sub(auth 계정 UUID)를 꺼내 넣어 줌 (DB의 user_uuid 계열 컬럼 값과 같은 값)
+    private static final String ACCOUNT_ID_HEADER = "X-Account-Id";
 
     private final ShopSubscriptionService shopSubscriptionService;
 
@@ -29,7 +30,7 @@ public class UserShopSubscriptionController {
     @GetMapping
     public ResponseEntity<ApiResponse<ShopSubscriptionResponse>> getMySubscription(
             @PathVariable String shopUuid,
-            @RequestHeader(USER_UUID_HEADER) String userUuid
+            @RequestHeader(ACCOUNT_ID_HEADER) String userUuid
     ) {
         return ApiResponses.ok(shopSubscriptionService.getMySubscription(shopUuid, userUuid));
     }
@@ -38,7 +39,7 @@ public class UserShopSubscriptionController {
     @PutMapping
     public ResponseEntity<ApiResponse<ShopSubscriptionResponse>> subscribe(
             @PathVariable String shopUuid,
-            @RequestHeader(USER_UUID_HEADER) String userUuid
+            @RequestHeader(ACCOUNT_ID_HEADER) String userUuid
     ) {
         return ApiResponses.ok(shopSubscriptionService.subscribe(shopUuid, userUuid));
     }
@@ -47,7 +48,7 @@ public class UserShopSubscriptionController {
     @DeleteMapping
     public ResponseEntity<ApiResponse<ShopSubscriptionResponse>> unsubscribe(
             @PathVariable String shopUuid,
-            @RequestHeader(USER_UUID_HEADER) String userUuid
+            @RequestHeader(ACCOUNT_ID_HEADER) String userUuid
     ) {
         return ApiResponses.ok(shopSubscriptionService.unsubscribe(shopUuid, userUuid));
     }

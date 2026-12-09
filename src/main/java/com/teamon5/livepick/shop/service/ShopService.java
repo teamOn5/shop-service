@@ -1,5 +1,6 @@
 package com.teamon5.livepick.shop.service;
 
+import com.teamon5.livepick.shop.model.ShopStatus;
 import com.teamon5.livepick.shop.dto.request.ShopCustomerServiceUpdateRequest;
 import com.teamon5.livepick.shop.dto.request.ShopOperatingStatusRequest;
 import com.teamon5.livepick.shop.dto.request.ShopUpdateRequest;
@@ -25,6 +26,9 @@ public interface ShopService {
 
     // 쇼핑몰 운영 상태 변경
     ShopResponse changeOperatingStatus(String shopUuid, ShopOperatingStatusRequest request);
+
+    // 추가: [내부] 관리자 심사 승인·정지
+    InternalShopResponse changeStatusByAdmin(String shopUuid, ShopStatus shopStatus);
 
     // 고객센터 정보 조회
     ShopCustomerServiceResponse getCustomerService(String shopUuid);

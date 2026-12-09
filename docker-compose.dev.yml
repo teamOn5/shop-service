@@ -1,3 +1,4 @@
+
 networks:
   spharos:
     external: true
@@ -9,22 +10,42 @@ services:
       context: .
       dockerfile: Dockerfile
     ports:
-      - "8282:8282"
+      - "8282:8080"
     networks:
       - spharos
     environment:
       - JAVA_TOOL_OPTIONS=-Xms128m -Xmx256m -XX:+UseG1GC
+      - SERVER_PORT=8080
       - SPRING_PROFILES_ACTIVE=dev
+
+      # MySQL
       - SPRING_DATASOURCE_URL=jdbc:mysql://notification-mysql:3306/shop_db?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Seoul&characterEncoding=UTF-8
       - SPRING_DATASOURCE_USERNAME=root
       - SPRING_DATASOURCE_PASSWORD=root
       - SPRING_JPA_HIBERNATE_DDL_AUTO=update
+
+      # Redis
       - SPRING_DATA_REDIS_HOST=redis
       - SPRING_DATA_REDIS_PORT=6379
       - SPRING_DATA_REDIS_PASSWORD=redis1234
-      - SPRING_DATA_MONGODB_URI=${SPRING_DATA_MONGODB_URI:-mongodb://mongo:27017/shop_db}
-      - SPRING_MONGODB_URI=${SPRING_DATA_MONGODB_URI:-mongodb://mongo:27017/shop_db}
+
+      # MongoDB Read DB
+      - SPRING_MONGODB_URI=${SPRING_MONGODB_URI:?SPRING_MONGODB_URI is required}
+      - SPRING_MONGODB_DATABASE=live_stream_db
+
+      # Kafka
+      - SPRING_KAFKA_BOOTSTRAP_SERVERS=kafka:29092
+
+      # Eureka
       - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://eureka:8761/eureka/
       - EUREKA_INSTANCE_IP_ADDRESS=192.168.10.141
       - EUREKA_INSTANCE_NON_SECURE_PORT=8282
+
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q --spider http://localhost:8080/actuator/health || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 90s
+
     restart: always

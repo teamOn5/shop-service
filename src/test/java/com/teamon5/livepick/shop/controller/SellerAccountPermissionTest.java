@@ -1,0 +1,184 @@
+package com.teamon5.livepick.shop.controller;
+
+import com.teamon5.livepick.shop.model.ShopAdminModel;
+import com.teamon5.livepick.shop.model.ShopAdminRole;
+import com.teamon5.livepick.shop.model.ShopAdminStatus;
+import com.teamon5.livepick.shop.model.ShopModel;
+import com.teamon5.livepick.shop.repository.ShopAdminRepository;
+import com.teamon5.livepick.shop.repository.ShopRepository;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.web.servlet.MockMvc;
+
+import java.time.LocalDateTime;
+import java.util.UUID;
+
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+// X-Account-Id 기반 계정 식별과 OWNER / STAFF 권한 구분 (H2, 실제 서비스·저장소 사용)
+@SpringBootTest(properties = {
+        "shop.outbox.relay.enabled=false",
+        "shop.outbox.cleanup.enabled=false",
+        "spring.kafka.listener.auto-startup=false"
+})
+@AutoConfigureMockMvc
+@ActiveProfiles("test")
+class SellerAccountPermissionTest {
+
+    private static final String ACCOUNT_ID = "X-Account-Id";
+
+    @Autowired
+    private MockMvc mockMvc;
+
+    @Autowired
+    private ShopRepository shopRepository;
+
+    @Autowired
+    private ShopAdminRepository shopAdminRepository;
+
+    private String shopUuid;
+    private String owner;
+    private String staff;
+    private String removedStaff;
+    private String suspendedStaff;
+    private String otherShopOwner;
+
+    @BeforeEach
+    void setUp() {
+        ShopModel shop = saveShop();
+        ShopModel otherShop = saveShop();
+        shopUuid = shop.getShopUuid();
+
+        owner = newAccount();
+        staff = newAccount();
+        removedStaff = newAccount();
+        suspendedStaff = newAccount();
+        otherShopOwner = newAccount();
+
+        shopAdminRepository.save(ShopAdminModel.createOwner(shop.getShopId(), owner));
+        shopAdminRepository.save(ShopAdminModel.joinAsStaff(shop.getShopId(), staff));
+
+        ShopAdminModel removed = ShopAdminModel.joinAsStaff(shop.getShopId(), removedStaff);
+        removed.remove();
+        shopAdminRepository.save(removed);
+
+        shopAdminRepository.save(ShopAdminModel.builder()
+                .shopId(shop.getShopId())
+                .userUuid(suspendedStaff)
+                .adminRole(ShopAdminRole.STAFF)
+                .adminStatus(ShopAdminStatus.SUSPENDED)
+                .suspendedAt(LocalDateTime.now())
+                .build());
+
+        shopAdminRepository.save(ShopAdminModel.createOwner(otherShop.getShopId(), otherShopOwner));
+    }
+
+    @Test
+    void OWNER는_쇼핑몰을_조회하고_sellerRole이_OWNER로_내려간다() throws Exception {
+        mockMvc.perform(get("/api/v1/seller/shop/{shopUuid}", shopUuid).header(ACCOUNT_ID, owner))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.sellerRole").value("OWNER"))
+                .andExpect(jsonPath("$.data.data.shopUuid").value(shopUuid));
+    }
+
+    @Test
+    void STAFF는_쇼핑몰을_조회하고_sellerRole이_STAFF로_내려간다() throws Exception {
+        mockMvc.perform(get("/api/v1/seller/shop/{shopUuid}", shopUuid).header(ACCOUNT_ID, staff))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.sellerRole").value("STAFF"));
+    }
+
+    @Test
+    void 다른_쇼핑몰_오너는_403() throws Exception {
+        mockMvc.perform(get("/api/v1/seller/shop/{shopUuid}", shopUuid).header(ACCOUNT_ID, otherShopOwner))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.code").value("SHOP4030"));
+    }
+
+    @Test
+    void 삭제된_직원은_403() throws Exception {
+        mockMvc.perform(get("/api/v1/seller/shop/{shopUuid}", shopUuid).header(ACCOUNT_ID, removedStaff))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.code").value("SHOP4030"));
+    }
+
+    @Test
+    void 정지된_직원은_403() throws Exception {
+        mockMvc.perform(get("/api/v1/seller/shop/{shopUuid}", shopUuid).header(ACCOUNT_ID, suspendedStaff))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.code").value("SHOP4030"));
+    }
+
+    @Test
+    void STAFF는_오너_전용_직원목록에_403() throws Exception {
+        mockMvc.perform(get("/api/v1/seller/shop/{shopUuid}/members", shopUuid).header(ACCOUNT_ID, staff))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.code").value("SHOP4031"));
+    }
+
+    @Test
+    void OWNER는_직원목록을_조회한다() throws Exception {
+        mockMvc.perform(get("/api/v1/seller/shop/{shopUuid}/members", shopUuid).header(ACCOUNT_ID, owner))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.sellerRole").value("OWNER"));
+    }
+
+    @Test
+    void X_Account_Id가_없으면_400() throws Exception {
+        mockMvc.perform(get("/api/v1/seller/shop/{shopUuid}", shopUuid))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("COMMON4000"));
+    }
+
+    @Test
+    void 예전_X_User_UUID만_보내면_400() throws Exception {
+        mockMvc.perform(get("/api/v1/seller/shop/{shopUuid}", shopUuid).header("X-User-UUID", owner))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("COMMON4000"));
+    }
+
+    @Test
+    void 예전_X_User_UUID만_보내면_내_쇼핑몰_목록도_400() throws Exception {
+        mockMvc.perform(get("/api/v1/seller/shops").header("X-User-UUID", owner))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("COMMON4000"));
+    }
+
+    @Test
+    void 예전_X_User_UUID만_보내면_구독도_400() throws Exception {
+        mockMvc.perform(get("/api/v1/shop/{shopUuid}/subscription", shopUuid).header("X-User-UUID", owner))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("COMMON4000"));
+    }
+
+    @Test
+    void 내부_권한조회는_STAFF를_그대로_STAFF로_반환한다() throws Exception {
+        mockMvc.perform(get("/api/v1/internal/shops/{shopUuid}/admins/{accountId}/permissions", shopUuid, staff))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.shopRole").value("STAFF"));
+    }
+
+    @Test
+    void 내부_권한조회는_삭제된_직원과_다른_쇼핑몰_계정에_403() throws Exception {
+        mockMvc.perform(get("/api/v1/internal/shops/{shopUuid}/admins/{accountId}/permissions", shopUuid, removedStaff))
+                .andExpect(status().isForbidden());
+        mockMvc.perform(get("/api/v1/internal/shops/{shopUuid}/admins/{accountId}/permissions", shopUuid, otherShopOwner))
+                .andExpect(status().isForbidden());
+    }
+
+    private ShopModel saveShop() {
+        String suffix = UUID.randomUUID().toString().substring(0, 8);
+        return shopRepository.save(ShopModel.create(
+                "모노" + suffix, null, "mono-" + suffix, null, null, null, null, null));
+    }
+
+    private static String newAccount() {
+        return UUID.randomUUID().toString();
+    }
+}

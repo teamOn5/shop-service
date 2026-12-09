@@ -43,3 +43,6 @@ out/
 
 .run/LivepickApplication.run.xml
 
+
+# 로컬 환경변수 (비밀값) - 커밋 금지
+.env

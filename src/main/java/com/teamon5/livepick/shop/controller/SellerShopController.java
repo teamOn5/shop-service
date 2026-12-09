@@ -1,5 +1,6 @@
 package com.teamon5.livepick.shop.controller;
 
+import com.teamon5.livepick.shop.controller.docs.SellerShopControllerDocs;
 import com.msa.common.web.response.ApiResponse;
 import com.msa.common.web.response.ApiResponses;
 import com.teamon5.livepick.shop.dto.request.ShopBusinessInfoUpdateRequest;
@@ -40,10 +41,10 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/api/v1/seller/shop/{shopUuid}")
-public class SellerShopController {
+public class SellerShopController implements SellerShopControllerDocs {
 
-    // 로그인한 사용자 UUID를 전달받는 헤더 (로그인 담당자와 헤더 이름 확정 시 변경)
-    private static final String USER_UUID_HEADER = "X-User-UUID";
+    // 로그인 계정 ID 헤더: Gateway가 JWT sub(auth 계정 UUID)를 꺼내 넣어 줌 (DB의 user_uuid 계열 컬럼 값과 같은 값)
+    private static final String ACCOUNT_ID_HEADER = "X-Account-Id";
 
     private final ShopAdminService shopAdminService;
     private final ShopService shopService;
@@ -55,7 +56,7 @@ public class SellerShopController {
     @GetMapping("/dashboard")
     public ResponseEntity<ApiResponse<SellerResponse<ShopDashboardResponse>>> getDashboard(
             @PathVariable String shopUuid,
-            @RequestHeader(USER_UUID_HEADER) String userUuid
+            @RequestHeader(ACCOUNT_ID_HEADER) String userUuid
     ) {
         ShopAdminRole sellerRole = shopAdminService.getSellerRole(shopUuid, userUuid);
 
@@ -66,7 +67,7 @@ public class SellerShopController {
     @GetMapping
     public ResponseEntity<ApiResponse<SellerResponse<ShopResponse>>> getShop(
             @PathVariable String shopUuid,
-            @RequestHeader(USER_UUID_HEADER) String userUuid
+            @RequestHeader(ACCOUNT_ID_HEADER) String userUuid
     ) {
         ShopAdminRole sellerRole = shopAdminService.getSellerRole(shopUuid, userUuid);
 
@@ -77,7 +78,7 @@ public class SellerShopController {
     @PatchMapping
     public ResponseEntity<ApiResponse<SellerResponse<ShopResponse>>> updateShop(
             @PathVariable String shopUuid,
-            @RequestHeader(USER_UUID_HEADER) String userUuid,
+            @RequestHeader(ACCOUNT_ID_HEADER) String userUuid,
             @Valid @RequestBody ShopUpdateRequest request
     ) {
         ShopAdminRole sellerRole = shopAdminService.getSellerRole(shopUuid, userUuid);
@@ -89,7 +90,7 @@ public class SellerShopController {
     @PatchMapping("/operating-status")
     public ResponseEntity<ApiResponse<SellerResponse<ShopResponse>>> changeOperatingStatus(
             @PathVariable String shopUuid,
-            @RequestHeader(USER_UUID_HEADER) String userUuid,
+            @RequestHeader(ACCOUNT_ID_HEADER) String userUuid,
             @Valid @RequestBody ShopOperatingStatusRequest request
     ) {
         ShopAdminRole sellerRole = shopAdminService.getSellerRole(shopUuid, userUuid);
@@ -101,7 +102,7 @@ public class SellerShopController {
     @GetMapping("/business-info")
     public ResponseEntity<ApiResponse<SellerResponse<ShopBusinessInfoResponse>>> getBusinessInfo(
             @PathVariable String shopUuid,
-            @RequestHeader(USER_UUID_HEADER) String userUuid
+            @RequestHeader(ACCOUNT_ID_HEADER) String userUuid
     ) {
         ShopAdminRole sellerRole = shopAdminService.getSellerRole(shopUuid, userUuid);
 
@@ -112,7 +113,7 @@ public class SellerShopController {
     @PatchMapping("/business-info")
     public ResponseEntity<ApiResponse<SellerResponse<ShopBusinessInfoResponse>>> updateBusinessInfo(
             @PathVariable String shopUuid,
-            @RequestHeader(USER_UUID_HEADER) String userUuid,
+            @RequestHeader(ACCOUNT_ID_HEADER) String userUuid,
             @Valid @RequestBody ShopBusinessInfoUpdateRequest request
     ) {
         ShopAdminRole sellerRole = shopAdminService.getSellerRole(shopUuid, userUuid);
@@ -125,7 +126,7 @@ public class SellerShopController {
     @PostMapping("/business-info/verification-requests")
     public ResponseEntity<ApiResponse<SellerResponse<ShopBusinessInfoResponse>>> requestVerification(
             @PathVariable String shopUuid,
-            @RequestHeader(USER_UUID_HEADER) String userUuid
+            @RequestHeader(ACCOUNT_ID_HEADER) String userUuid
     ) {
         ShopAdminRole sellerRole = shopAdminService.getSellerRole(shopUuid, userUuid);
 
@@ -136,7 +137,7 @@ public class SellerShopController {
     @GetMapping("/customer-service")
     public ResponseEntity<ApiResponse<SellerResponse<ShopCustomerServiceResponse>>> getCustomerService(
             @PathVariable String shopUuid,
-            @RequestHeader(USER_UUID_HEADER) String userUuid
+            @RequestHeader(ACCOUNT_ID_HEADER) String userUuid
     ) {
         ShopAdminRole sellerRole = shopAdminService.getSellerRole(shopUuid, userUuid);
 
@@ -147,7 +148,7 @@ public class SellerShopController {
     @PatchMapping("/customer-service")
     public ResponseEntity<ApiResponse<SellerResponse<ShopCustomerServiceResponse>>> updateCustomerService(
             @PathVariable String shopUuid,
-            @RequestHeader(USER_UUID_HEADER) String userUuid,
+            @RequestHeader(ACCOUNT_ID_HEADER) String userUuid,
             @Valid @RequestBody ShopCustomerServiceUpdateRequest request
     ) {
         ShopAdminRole sellerRole = shopAdminService.getSellerRole(shopUuid, userUuid);
@@ -159,7 +160,7 @@ public class SellerShopController {
     @GetMapping("/subscriptions")
     public ResponseEntity<ApiResponse<SellerResponse<PagedModel<ShopSubscriberResponse>>>> getSubscribers(
             @PathVariable String shopUuid,
-            @RequestHeader(USER_UUID_HEADER) String userUuid,
+            @RequestHeader(ACCOUNT_ID_HEADER) String userUuid,
             @RequestParam(defaultValue = "0") @Min(value = 0, message = "페이지 번호는 0 이상이어야 합니다.") int page,
             @RequestParam(defaultValue = "20")
             @Min(value = 1, message = "페이지 크기는 1 이상이어야 합니다.")

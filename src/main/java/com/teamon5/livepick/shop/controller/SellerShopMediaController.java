@@ -1,5 +1,6 @@
 package com.teamon5.livepick.shop.controller;
 
+import com.teamon5.livepick.shop.controller.docs.SellerShopMediaControllerDocs;
 import com.msa.common.web.response.ApiResponse;
 import com.msa.common.web.response.ApiResponses;
 import com.teamon5.livepick.shop.dto.request.MediaUploadUrlRequest;
@@ -22,17 +23,17 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/api/v1/seller/shops/media")
-public class SellerShopMediaController {
+public class SellerShopMediaController implements SellerShopMediaControllerDocs {
 
-    // 로그인한 사용자 UUID를 전달받는 헤더 (로그인 담당자와 헤더 이름 확정 시 변경)
-    private static final String USER_UUID_HEADER = "X-User-UUID";
+    // 로그인 계정 ID 헤더: Gateway가 JWT sub(auth 계정 UUID)를 꺼내 넣어 줌 (DB의 user_uuid 계열 컬럼 값과 같은 값)
+    private static final String ACCOUNT_ID_HEADER = "X-Account-Id";
 
     private final ShopMediaService shopMediaService;
 
     // 파일 업로드 URL 발급
     @PostMapping("/upload-url")
     public ResponseEntity<ApiResponse<MediaUploadUrlResponse>> issueUploadUrl(
-            @RequestHeader(USER_UUID_HEADER) String userUuid,
+            @RequestHeader(ACCOUNT_ID_HEADER) String userUuid,
             @Valid @RequestBody MediaUploadUrlRequest request
     ) {
         return ApiResponses.ok(shopMediaService.issueUploadUrl(userUuid, request));
@@ -41,7 +42,7 @@ public class SellerShopMediaController {
     // 파일 업로드 완료 (본문 없음, 발급받은 uploadId만 경로에 전달)
     @PostMapping("/{uploadId}/complete")
     public ResponseEntity<ApiResponse<MediaCompleteResponse>> completeUpload(
-            @RequestHeader(USER_UUID_HEADER) String userUuid,
+            @RequestHeader(ACCOUNT_ID_HEADER) String userUuid,
             @PathVariable String uploadId
     ) {
         return ApiResponses.ok(shopMediaService.completeUpload(userUuid, uploadId));
