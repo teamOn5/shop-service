@@ -20,40 +20,40 @@ import static com.teamon5.livepick.shop.controller.docs.ShopApiDocs.PUBLIC_AUTH;
 import static com.teamon5.livepick.shop.controller.docs.ShopApiDocs.SHOP_UUID_DESC;
 import static com.teamon5.livepick.shop.controller.docs.ShopApiDocs.SIZE_DESC;
 
-@Tag(name = "User - Shop", description = "사용자 화면용 쇼핑몰 조회 (공개 API, MySQL 원본 조회)")
+@Tag(name = "쇼핑몰 정보", description = "쇼핑몰 정보·사업자 정보·공지를 보는 공개 API")
 public interface UserShopControllerDocs {
 
-    @Operation(summary = "SHOP-02 쇼핑몰 정보 (사용자)", description = "고객센터 정보를 포함한 쇼핑몰 정보입니다." + PUBLIC_AUTH)
+    @Operation(summary = "쇼핑몰 정보 조회", description = "고객센터 정보를 포함한 쇼핑몰 정보를 조회합니다." + PUBLIC_AUTH)
     @ApiResponses({
             @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "조회 성공"),
-            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "404", description = "없거나 공개되지 않은 쇼핑몰 (SHOP4040)",
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "404", description = "없거나 볼 수 없는 쇼핑몰",
                     content = @Content(examples = @ExampleObject(value = ERROR_404_SHOP)))
     })
     ResponseEntity<ApiResponse<ShopResponse>> getShop(@Parameter(description = SHOP_UUID_DESC) String shopUuid);
 
-    @Operation(summary = "사업자 정보 (사용자)",
-            description = "인증 완료(VERIFIED)된 사업자 정보만 공개합니다. 미등록·인증 대기·반려면 data가 null입니다." + PUBLIC_AUTH)
+    @Operation(summary = "사업자 정보 조회",
+            description = "인증 완료된 사업자 정보만 보여 줍니다. 등록 전이거나 심사 중·반려 상태면 data가 비어(null) 있습니다." + PUBLIC_AUTH)
     @ApiResponses({
-            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "조회 성공 (data null 가능)"),
-            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "404", description = "없거나 공개되지 않은 쇼핑몰 (SHOP4040)")
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "조회 성공 (data가 비어 있을 수 있음)"),
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "404", description = "없거나 볼 수 없는 쇼핑몰")
     })
     ResponseEntity<ApiResponse<ShopPublicBusinessInfoResponse>> getBusinessInfo(@Parameter(description = SHOP_UUID_DESC) String shopUuid);
 
-    @Operation(summary = "SHOP-12 공지 목록 (사용자)", description = "고정 공지 먼저, 최근 등록순입니다." + PUBLIC_AUTH)
+    @Operation(summary = "공지 목록 조회", description = "고정한 공지가 먼저, 그다음 최근 등록순으로 보여 줍니다." + PUBLIC_AUTH)
     @ApiResponses({
             @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "조회 성공"),
-            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "400", description = "페이지 값 오류 (COMMON4000)"),
-            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "404", description = "없거나 공개되지 않은 쇼핑몰 (SHOP4040)")
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "400", description = "페이지 값 오류"),
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "404", description = "없거나 볼 수 없는 쇼핑몰")
     })
     ResponseEntity<ApiResponse<PagedModel<ShopNoticeResponse>>> getNotices(
             @Parameter(description = SHOP_UUID_DESC) String shopUuid,
             @Parameter(description = PAGE_DESC) int page,
             @Parameter(description = SIZE_DESC) int size);
 
-    @Operation(summary = "SHOP-14 공지 상세 (사용자)", description = "공지 한 건을 조회합니다." + PUBLIC_AUTH)
+    @Operation(summary = "공지 상세 조회", description = "공지 한 건을 조회합니다." + PUBLIC_AUTH)
     @ApiResponses({
             @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "조회 성공"),
-            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "404", description = "쇼핑몰·공지 없음 (SHOP4040, SHOP4041)")
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "404", description = "쇼핑몰 또는 공지 없음")
     })
     ResponseEntity<ApiResponse<ShopNoticeResponse>> getNotice(
             @Parameter(description = SHOP_UUID_DESC) String shopUuid,

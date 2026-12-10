@@ -34,11 +34,15 @@ class ApiDocsTest {
 		mockMvc.perform(get("/api/shop/v3/api-docs"))
 				.andExpect(status().isOk())
 				.andExpect(jsonPath("$.info.title").value("Shop Service API"))
-				.andExpect(jsonPath("$.paths['/api/v1/seller/shop/{shopUuid}'].get.summary").value("SHOP-02 쇼핑몰 정보 조회 (판매자)"))
+				// [변경 2026-12-10] 기존 기대값: summary "SHOP-02 쇼핑몰 정보 조회 (판매자)", 태그 "Internal - Shop", 설명 "OWNER 전용"
+				// Swagger 문구를 코드를 모르는 사람도 읽기 쉽게 바꿈 (기능 번호·영문 태그·내부 용어 제거)
+				.andExpect(jsonPath("$.paths['/api/v1/seller/shop/{shopUuid}'].get.summary").value("쇼핑몰 정보 조회"))
+				.andExpect(jsonPath("$.paths['/api/v1/seller/shop/{shopUuid}'].get.tags[0]").value("판매자 쇼핑몰 관리"))
+				.andExpect(jsonPath("$.paths['/api/v1/shop/subscriptions/me'].get.tags[0]").value("쇼핑몰 구독"))
 				.andExpect(jsonPath("$.paths['/api/v1/seller/shop/{shopUuid}'].get.parameters[?(@.name == 'X-Account-Id')].in").value("header"))
 				.andExpect(jsonPath("$.paths['/api/v1/seller/shop/{shopUuid}'].get.parameters[?(@.name == 'X-Account-Id')].required").value(true))
 				.andExpect(jsonPath("$.paths['/api/v1/seller/shop/{shopUuid}'].get.parameters.length()").value(2))
-				.andExpect(jsonPath("$.paths['/api/v1/internal/shops/{shopUuid}/admins/{accountId}/permissions'].get.tags[0]").value("Internal - Shop"))
-				.andExpect(jsonPath("$.paths['/api/v1/seller/shop/{shopUuid}/members'].get.description").value(org.hamcrest.Matchers.containsString("OWNER 전용")));
+				.andExpect(jsonPath("$.paths['/api/v1/internal/shops/{shopUuid}/admins/{accountId}/permissions'].get.tags[0]").value("내부 쇼핑몰 API"))
+				.andExpect(jsonPath("$.paths['/api/v1/seller/shop/{shopUuid}/members'].get.description").value(org.hamcrest.Matchers.containsString("쇼핑몰 주인(OWNER)만")));
 	}
 }
