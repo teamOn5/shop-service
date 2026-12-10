@@ -23,7 +23,8 @@ public interface ShopListReadControllerDocs {
 
     @Operation(summary = "쇼핑몰 목록 조회",
             description = "쇼핑몰 목록을 최근에 정보가 바뀐 순서로 보여 줍니다. 상태(shopStatus)를 안 보내면 영업·휴업 쇼핑몰을 모두 보여 줍니다. "
-                    + "상품 수·카테고리·좋아요 수는 아직 채워 주는 서비스가 없어 0 또는 빈 목록으로 나옵니다." + PUBLIC_AUTH)
+                    // [수정 2026-12-10] 좋아요 수(likeCount) 응답 필드 제거에 맞춰 문구에서 제외
+                    + "상품 수·카테고리는 아직 채워 주는 서비스가 없어 0 또는 빈 목록으로 나옵니다." + PUBLIC_AUTH)
     @ApiResponses({
             @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "조회 성공"),
             @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "400", description = "잘못된 페이지 값 또는 상태 값")

@@ -52,8 +52,7 @@ public class ShopListRead {
     @Field("product_count")
     private Long productCount;
 
-    @Field("like_count")
-    private Long likeCount;
+    // [삭제 2026-12-10] like_count 제거: 쇼핑몰 좋아요 기능 없음 (엔티티·MySQL·API·공급 서비스 모두 없음)
 
     @Field("subscriber_count")
     private Long subscriberCount;
@@ -72,7 +71,6 @@ public class ShopListRead {
             String bannerKey,
             List<String> categoryList,
             Long productCount,
-            Long likeCount,
             Long subscriberCount,
             LocalDateTime updatedAt
     ) {
@@ -85,7 +83,6 @@ public class ShopListRead {
         this.bannerKey = bannerKey;
         this.categoryList = categoryList;
         this.productCount = productCount;
-        this.likeCount = likeCount;
         this.subscriberCount = subscriberCount;
         this.updatedAt = updatedAt;
     }
@@ -101,7 +98,6 @@ public class ShopListRead {
                 .bannerKey(shopListReadModel.getBannerKey())
                 .categoryList(shopListReadModel.getCategoryList())
                 .productCount(shopListReadModel.getProductCount())
-                .likeCount(shopListReadModel.getLikeCount())
                 .subscriberCount(shopListReadModel.getSubscriberCount())
                 .updatedAt(shopListReadModel.getUpdatedAt())
                 .build();
@@ -118,7 +114,6 @@ public class ShopListRead {
                 .bannerKey(bannerKey)
                 .categoryList(categoryList)
                 .productCount(productCount)
-                .likeCount(likeCount)
                 .subscriberCount(subscriberCount)
                 .updatedAt(updatedAt)
                 .build();

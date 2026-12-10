@@ -133,8 +133,8 @@ public class ShopListReadRepositoryImpl implements ShopListReadRepository {
                 .set(SYNC_VERSION_FIELD, syncVersion)
                 // 다른 서비스 소유 필드는 문서를 처음 만들 때만 초기값
                 .setOnInsert("categoryList", List.of())
-                .setOnInsert("productCount", 0L)
-                .setOnInsert("likeCount", 0L);
+                .setOnInsert("productCount", 0L);
+        // [삭제 2026-12-10] .setOnInsert("likeCount", 0L) 제거: 쇼핑몰 좋아요 기능 없음
 
         try {
             mongoTemplate.upsert(query, update, ShopListRead.class);
