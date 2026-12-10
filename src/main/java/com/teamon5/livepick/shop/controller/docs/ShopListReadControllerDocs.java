@@ -15,7 +15,7 @@ import static com.teamon5.livepick.shop.controller.docs.ShopApiDocs.PUBLIC_AUTH;
 import static com.teamon5.livepick.shop.controller.docs.ShopApiDocs.SHOP_UUID_DESC;
 import static com.teamon5.livepick.shop.controller.docs.ShopApiDocs.SIZE_DESC;
 
-@Tag(name = "User - Shop List (Read DB)", description = "쇼핑몰 목록·상세 (MongoDB Read DB shop_list_read 조회, 공개 API). "
+@Tag(name = "User - Shop List (Read DB)", description = "쇼핑몰 목록·상세 (MongoDB Read DB shop_reads 조회, 공개 API). "
         + "이벤트로 반영되므로 원본 변경 후 잠시 늦게 보일 수 있음")
 public interface ShopListReadControllerDocs {
 

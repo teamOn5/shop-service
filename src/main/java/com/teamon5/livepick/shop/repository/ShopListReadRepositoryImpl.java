@@ -2,6 +2,7 @@ package com.teamon5.livepick.shop.repository;
 
 import com.teamon5.livepick.shop.document.ShopListRead;
 import com.teamon5.livepick.shop.model.ShopListReadModel;
+import com.teamon5.livepick.shop.model.ShopReadKey;
 import com.teamon5.livepick.shop.model.ShopStatus;
 import lombok.RequiredArgsConstructor;
 import org.springframework.dao.DuplicateKeyException;
@@ -14,8 +15,11 @@ import org.springframework.data.mongodb.core.query.Query;
 import org.springframework.data.mongodb.core.query.Update;
 import org.springframework.stereotype.Repository;
 
+import org.bson.Document;
+
 import java.util.List;
 import java.util.Optional;
+import java.util.OptionalLong;
 
 @Repository
 @RequiredArgsConstructor
@@ -46,6 +50,76 @@ public class ShopListReadRepositoryImpl implements ShopListReadRepository {
                         Criteria.where(SYNC_VERSION_FIELD).lte(syncVersion)
                 ));
 
+        return upsert(query, shopListReadModel, syncVersion);
+    }
+
+    // 추가: 저장된 동기화 버전이 expectedVersion 그대로일 때만 갱신 (버전 값은 유지)
+    // MySQL Outbox가 보관 기간(기본 7일)이 지나 정리돼 버전을 알 수 없을 때(=0) 백필이 문서를 바로잡는 데 사용
+    // 그 사이 Consumer가 더 최신 버전을 쓰면 조건이 맞지 않아 반영하지 않음 (최신 값을 덮어쓰지 않음)
+    @Override
+    public boolean upsertShopFieldsIfVersionUnchanged(ShopListReadModel shopListReadModel, long expectedVersion) {
+        Query query = Query.query(Criteria.where("shopId").is(shopListReadModel.getShopId())
+                .and(SYNC_VERSION_FIELD).is(expectedVersion));
+
+        return upsert(query, shopListReadModel, expectedVersion);
+    }
+
+    // 추가: 문서에 저장된 동기화 버전 (문서가 없거나 버전 필드가 없는 예전 문서면 비어 있음)
+    @Override
+    public OptionalLong findSyncVersion(String shopUuid) {
+        // Document로 바로 읽으므로 엔티티 필드명이 아닌 실제 저장 필드명(shop_uuid) 사용
+        Query query = Query.query(Criteria.where("shop_uuid").is(shopUuid));
+        query.fields().include(SYNC_VERSION_FIELD);
+
+        Document document = mongoTemplate.findOne(query, Document.class, ShopListRead.COLLECTION);
+
+        if (document == null || !(document.get(SYNC_VERSION_FIELD) instanceof Number version)) {
+            return OptionalLong.empty();
+        }
+
+        return OptionalLong.of(version.longValue());
+    }
+
+    // 추가: 삭제됐거나 MySQL에 없는 쇼핑몰의 문서 제거 (저장된 버전이 syncVersion 이하일 때만)
+    @Override
+    public boolean deleteByShopUuid(String shopUuid, long syncVersion) {
+        Query query = Query.query(Criteria.where("shopUuid").is(shopUuid)
+                .orOperator(
+                        Criteria.where(SYNC_VERSION_FIELD).exists(false),
+                        Criteria.where(SYNC_VERSION_FIELD).lte(syncVersion)
+                ));
+
+        return mongoTemplate.remove(query, ShopListRead.class).getDeletedCount() > 0;
+    }
+
+    // 추가: 저장된 버전이 expectedVersion 그대로일 때만 문서 제거 (Outbox가 정리돼 버전을 알 수 없을 때)
+    @Override
+    public boolean deleteByShopUuidIfVersionUnchanged(String shopUuid, long expectedVersion) {
+        Query query = Query.query(Criteria.where("shopUuid").is(shopUuid)
+                .and(SYNC_VERSION_FIELD).is(expectedVersion));
+
+        return mongoTemplate.remove(query, ShopListRead.class).getDeletedCount() > 0;
+    }
+
+    // 추가: 백필의 고아 문서 정리용 - 쇼핑몰 ID(문서 ID)가 lastShopId보다 큰 문서를 ID 순서로 최대 size개 조회
+    @Override
+    public List<ShopReadKey> findNextKeys(Long lastShopId, int size) {
+        // 필드 형식이 다른 예전 문서도 건너뛰지 않도록 엔티티 변환 없이 _id·shop_uuid만 읽음
+        Query query = Query.query(Criteria.where("_id").gt(lastShopId))
+                .with(Sort.by(Sort.Order.asc("_id")))
+                .limit(size);
+        query.fields().include("_id").include("shop_uuid");
+
+        return mongoTemplate.find(query, Document.class, ShopListRead.COLLECTION).stream()
+                .filter(document -> document.get("_id") instanceof Number)
+                .map(document -> new ShopReadKey(
+                        ((Number) document.get("_id")).longValue(),
+                        document.getString("shop_uuid")
+                ))
+                .toList();
+    }
+
+    private boolean upsert(Query query, ShopListReadModel shopListReadModel, long syncVersion) {
         Update update = new Update()
                 // shop-service 소유 필드 (MySQL 원본)
                 .set("shopUuid", shopListReadModel.getShopUuid())

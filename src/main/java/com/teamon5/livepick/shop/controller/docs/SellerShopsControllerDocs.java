@@ -18,7 +18,7 @@ import org.springframework.http.ResponseEntity;
 
 import static com.teamon5.livepick.shop.controller.docs.ShopApiDocs.ACCOUNT_ID_DESC;
 import static com.teamon5.livepick.shop.controller.docs.ShopApiDocs.ACCOUNT_ID_HEADER;
-import static com.teamon5.livepick.shop.controller.docs.ShopApiDocs.ERROR_400_HEADER;
+import static com.teamon5.livepick.shop.controller.docs.ShopApiDocs.ERROR_401_LOGIN;
 import static com.teamon5.livepick.shop.controller.docs.ShopApiDocs.LOGIN_AUTH;
 
 @Tag(name = "Seller - My Shops", description = "특정 쇼핑몰에 속하지 않는 판매자 API (/api/v1/seller/shops). 응답에 sellerRole 없음")
@@ -28,8 +28,8 @@ public interface SellerShopsControllerDocs {
             description = "로그인 계정이 OWNER로 운영 중인 쇼핑몰과 STAFF로 참여 중인 쇼핑몰을 나눠서 반환합니다." + LOGIN_AUTH)
     @ApiResponses({
             @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "조회 성공"),
-            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "400", description = "X-Account-Id 누락 (COMMON4000)",
-                    content = @Content(examples = @ExampleObject(value = ERROR_400_HEADER)))
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "401", description = "X-Account-Id 누락·형식 오류 (COMMON4010)",
+                    content = @Content(examples = @ExampleObject(value = ERROR_401_LOGIN)))
     })
     ResponseEntity<ApiResponse<MyShopListResponse>> getMyShops(
             @Parameter(name = ACCOUNT_ID_HEADER, in = ParameterIn.HEADER, required = true, description = ACCOUNT_ID_DESC) String userUuid);

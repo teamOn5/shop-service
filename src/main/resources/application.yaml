@@ -49,7 +49,10 @@ spring:
       value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
 
   mongodb:
-    uri: ${SPRING_MONGODB_URI}
+    # [수정 2026-12-10] 기존: uri: ${SPRING_MONGODB_URI}
+    # 이유: 팀 GitHub Secret·live-service는 SPRING_DATA_MONGODB_URI 이름을 씀. 둘 중 있는 값을 사용하도록 변경
+    uri: ${SPRING_MONGODB_URI:${SPRING_DATA_MONGODB_URI}}
+    # DB: dev live_stream_db / prod livepick_prod (live와 공유, 컬렉션은 shop_reads로 분리)
     database: ${SPRING_MONGODB_DATABASE}
     representation:
       uuid: standard
@@ -86,3 +89,37 @@ shop:
       region: ${AWS_S3_REGION:ap-northeast-2}
       upload-url-expiration-seconds: 300
       view-url-expiration-seconds: 600
+
+# [추가 2026-12-10] common-auth (공통 인증 모듈 com.teamon5:common-auth:0.3.0)
+# - Gateway가 JWT를 검증한 뒤 넣는 X-Account-Id(계정 UUID)·X-User-Role(MEMBER/SELLER/MANAGER)로 로그인·역할 확인
+# - 쇼핑몰 OWNER/STAFF 권한은 기존대로 Shop 서비스 로직(ShopAdminService)이 확인 (공통 모듈은 쇼핑몰 단위 권한을 모름)
+common:
+  auth:
+    internal-token:
+      # X-Internal-Token 검증 모드: OFF | LOG | ENFORCE
+      # LOG: 실패해도 로그만 남기고 통과. live·order·coupon·product가 서명해서 호출하게 된 뒤 ENFORCE로 바꿈
+      # 비밀 키는 환경변수 INTERNAL_TOKEN_SECRET (Gateway와 같은 값, 32바이트 이상). 없으면 LOG는 검사하지 않음
+      mode: ${COMMON_AUTH_INTERNAL_TOKEN_MODE:LOG}
+      # Shop Swagger 문서 경로(/api/shop/v3/api-docs)가 공통 기본값(/v3/api-docs/**)과 달라 추가
+      excluded-paths: /actuator/**,/api/shop/v3/api-docs/**,/v3/api-docs/**,/swagger-ui/**,/swagger-ui.html,/error
+    access-rules-excluded-paths: /actuator/**,/api/shop/v3/api-docs/**,/v3/api-docs/**,/swagger-ui/**,/swagger-ui.html,/error
+    # 위에서부터 처음 맞는 규칙 하나만 적용 (구체적인 경로를 위에)
+    access-rules:
+      # 서비스 간 호출 (live·order·coupon FeignClient, 계정 헤더 없음)
+      - paths: /api/v1/internal/**
+        access: permit-all
+      # 쇼핑몰 URL 중복 확인은 기존처럼 계정 헤더 없이 호출 가능 (기존 API 계약 유지)
+      - paths: /api/v1/seller/shops/url-availability
+        methods: GET
+        access: permit-all
+      # 구독 여부·구독·취소·내 구독 목록은 로그인 필요
+      - paths: /api/v1/shop/*/subscription, /api/v1/shop/subscriptions/**
+        access: authenticated
+      # 쇼핑몰 정보·목록·공지·사업자 정보 조회는 공개
+      - paths: /api/v1/shop/**
+        methods: GET
+        access: permit-all
+      # 판매자 API: 로그인만 확인하고, 해당 쇼핑몰 OWNER/STAFF 여부는 Shop 서비스가 확인
+      # (SELLER 역할 강제 여부는 개설 신청·초대 수락 정책이 정해진 뒤 roles: SELLER, MANAGER 로 바꿀 수 있음)
+      - paths: /api/v1/seller/**
+        access: authenticated

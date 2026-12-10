@@ -30,7 +30,12 @@ services:
       - SPRING_DATA_REDIS_PASSWORD=redis1234
 
       # MongoDB Read DB
-      - SPRING_MONGODB_URI=${SPRING_MONGODB_URI:?SPRING_MONGODB_URI is required}
+      # [수정 2026-12-10] 기존 줄 (주석 처리):
+      # - SPRING_MONGODB_URI=${SPRING_MONGODB_URI:?SPRING_MONGODB_URI is required}
+      # 이유: #68에서 Secret 이름을 SPRING_MONGODB_URI로 바꿨지만 저장소에 등록된 Secret은 SPRING_DATA_MONGODB_URI(#45, live와 동일).
+      #       값이 비어 compose가 ':?' 에러로 중단 → 컨테이너가 down만 되고 다시 안 뜸 (12-09 dev 배포 5단계 실패) → Swagger·Eureka 끊김
+      # 변경: 등록된 Secret 이름(SPRING_DATA_MONGODB_URI)을 읽어 앱 변수 SPRING_MONGODB_URI로 넘김
+      - SPRING_MONGODB_URI=${SPRING_DATA_MONGODB_URI:?SPRING_DATA_MONGODB_URI is required}
       - SPRING_MONGODB_DATABASE=live_stream_db
 
       # Kafka

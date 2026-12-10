@@ -23,7 +23,7 @@ import org.springframework.http.ResponseEntity;
 
 import static com.teamon5.livepick.shop.controller.docs.ShopApiDocs.ACCOUNT_ID_DESC;
 import static com.teamon5.livepick.shop.controller.docs.ShopApiDocs.ACCOUNT_ID_HEADER;
-import static com.teamon5.livepick.shop.controller.docs.ShopApiDocs.ERROR_400_HEADER;
+import static com.teamon5.livepick.shop.controller.docs.ShopApiDocs.ERROR_401_LOGIN;
 import static com.teamon5.livepick.shop.controller.docs.ShopApiDocs.ERROR_403_NOT_ADMIN;
 import static com.teamon5.livepick.shop.controller.docs.ShopApiDocs.ERROR_404_SHOP;
 import static com.teamon5.livepick.shop.controller.docs.ShopApiDocs.PAGE_DESC;
@@ -37,8 +37,8 @@ public interface SellerShopControllerDocs {
     @Operation(summary = "SHOP-01 대시보드 조회", description = "쇼핑몰 정보, 구독자 수, 공지 수, 최근 공지를 한 번에 조회합니다." + SELLER_AUTH)
     @ApiResponses({
             @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "조회 성공"),
-            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "400", description = "X-Account-Id 누락 (COMMON4000)",
-                    content = @Content(examples = @ExampleObject(value = ERROR_400_HEADER))),
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "401", description = "X-Account-Id 누락·형식 오류 (COMMON4010)",
+                    content = @Content(examples = @ExampleObject(value = ERROR_401_LOGIN))),
             @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "403", description = "쇼핑몰 관리자가 아님 (SHOP4030)",
                     content = @Content(examples = @ExampleObject(value = ERROR_403_NOT_ADMIN))),
             @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "404", description = "쇼핑몰 없음 (SHOP4040)",
@@ -60,7 +60,7 @@ public interface SellerShopControllerDocs {
                             "shopAddress":"서울시 성동구","logoUrl":null,"bannerUrl":null,\
                             "createdAt":"2026-12-01T10:00:00","updatedAt":"2026-12-08T15:30:00"}},\
                             "errors":null,"timestamp":"2026-12-09T09:00:00.000Z"}"""))),
-            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "400", description = "X-Account-Id 누락 (COMMON4000)"),
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "401", description = "X-Account-Id 누락·형식 오류 (COMMON4010)"),
             @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "403", description = "쇼핑몰 관리자가 아님 (SHOP4030)"),
             @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "404", description = "쇼핑몰 없음 (SHOP4040)")
     })

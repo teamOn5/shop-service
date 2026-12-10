@@ -14,10 +14,14 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 // 쇼핑몰 목록 조회용 Read Model (MySQL shop_list_read 기준, 쇼핑몰 1개 = 문서 1개)
-@Document(collection = "shop_list_read")
+// 수정(2026-12-10): 팀 Mongo 규칙에 맞춰 컬렉션 이름 shop_list_read → shop_reads (DB는 dev live_stream_db / prod livepick_prod 공유, live는 live_reads)
+@Document(collection = ShopListRead.COLLECTION)
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class ShopListRead {
+
+    // Shop Read DB 컬렉션 이름 (live-service의 live_reads와 분리)
+    public static final String COLLECTION = "shop_reads";
 
     // shop_list_read의 기본 키인 shop_id를 문서 ID로 사용해 같은 쇼핑몰은 덮어쓰기
     @Id

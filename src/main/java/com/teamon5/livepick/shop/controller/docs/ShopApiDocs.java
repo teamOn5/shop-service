@@ -7,7 +7,8 @@ public final class ShopApiDocs {
 
     public static final String ACCOUNT_ID_DESC = "로그인 계정 ID (auth 계정 UUID). "
             + "Gateway가 JWT의 sub를 꺼내 넣어 주므로 프론트는 보내지 않습니다. "
-            + "Swagger나 서비스 포트로 직접 테스트할 때만 직접 입력합니다. 없으면 400(COMMON4000)";
+            + "Swagger나 서비스 포트로 직접 테스트할 때만 직접 입력합니다. "
+            + "없거나 UUID 형식이 아니면 common-auth 필터가 401(COMMON4010)로 응답합니다";
 
     public static final String SHOP_UUID_DESC = "쇼핑몰 UUID";
     public static final String NOTICE_UUID_DESC = "공지 UUID";
@@ -34,6 +35,11 @@ public final class ShopApiDocs {
             {"status":400,"code":"COMMON4000","message":"필수 계정 식별 헤더(X-Account-Id)가 누락되었습니다.",\
             "data":null,"errors":[{"field":"X-Account-Id","value":null,"reason":"필수 헤더입니다."}],\
             "timestamp":"2026-12-09T09:00:00.000Z"}""";
+
+    // common-auth 접근 규칙(AccessRuleFilter)이 로그인 정보가 없을 때 직접 쓰는 응답
+    public static final String ERROR_401_LOGIN = """
+            {"status":401,"code":"COMMON4010","message":"로그인이 필요합니다.",\
+            "data":null,"errors":null,"timestamp":"2026-12-09T09:00:00.000Z"}""";
 
     public static final String ERROR_403_NOT_ADMIN = """
             {"status":403,"code":"SHOP4030","message":"쇼핑몰 관리자 정보를 찾을 수 없습니다.",\

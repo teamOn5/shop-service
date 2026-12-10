@@ -1,8 +1,11 @@
 package com.teamon5.livepick.shop.service;
 
+import com.teamon5.livepick.shop.dto.response.MySubscribedShopResponse;
 import com.teamon5.livepick.shop.dto.response.ShopSubscriberResponse;
 import com.teamon5.livepick.shop.dto.response.ShopSubscriptionResponse;
 import org.springframework.data.domain.Page;
+
+import java.util.List;
 
 public interface ShopSubscriptionService {
 
@@ -13,6 +16,9 @@ public interface ShopSubscriptionService {
     ShopSubscriptionResponse getMySubscription(String shopUuid, String userUuid);
 
     ShopSubscriptionResponse subscribe(String shopUuid, String userUuid);
+
+    // 추가: 내 구독 쇼핑몰 목록 (최근 구독순, 최대 100개)
+    List<MySubscribedShopResponse> getMySubscribedShops(String userUuid);
 
     ShopSubscriptionResponse unsubscribe(String shopUuid, String userUuid);
 }

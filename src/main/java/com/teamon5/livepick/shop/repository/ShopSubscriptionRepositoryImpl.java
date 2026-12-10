@@ -7,7 +7,10 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Repository;
 
+import java.util.Collection;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 @Repository
@@ -55,6 +58,36 @@ public class ShopSubscriptionRepositoryImpl implements ShopSubscriptionRepositor
     @Override
     public long countActiveBySubscriberUuid(String subscriberUuid) {
         return shopSubscriptionJpaRepository.countBySubscriberUuidAndIsActiveTrue(subscriberUuid);
+    }
+
+    // 추가: 회원이 구독 중인 구독 목록 (최근 구독순, 구독일이 같으면 구독 ID 역순)
+    @Override
+    public List<ShopSubscriptionModel> findActiveBySubscriberUuid(String subscriberUuid) {
+        Sort sort = Sort.by(
+                Sort.Order.desc("subscribedAt"),
+                Sort.Order.desc("subscriptionId")
+        );
+
+        return shopSubscriptionJpaRepository.findAllBySubscriberUuidAndIsActiveTrue(subscriberUuid, sort)
+                .stream()
+                .map(ShopSubscription::toModel)
+                .toList();
+    }
+
+    // 추가: 여러 쇼핑몰의 구독자 수를 쿼리 한 번으로 조회
+    @Override
+    public Map<Long, Long> countActiveByShopIds(Collection<Long> shopIds) {
+        if (shopIds.isEmpty()) {
+            return Map.of();
+        }
+
+        Map<Long, Long> counts = new HashMap<>();
+
+        for (Object[] row : shopSubscriptionJpaRepository.countActiveGroupByShopId(shopIds)) {
+            counts.put((Long) row[0], (Long) row[1]);
+        }
+
+        return counts;
     }
 
     // 구독 정보 저장

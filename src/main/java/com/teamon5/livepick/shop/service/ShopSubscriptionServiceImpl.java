@@ -1,6 +1,7 @@
 package com.teamon5.livepick.shop.service;
 
 import com.msa.common.core.error.BusinessException;
+import com.teamon5.livepick.shop.dto.response.MySubscribedShopResponse;
 import com.teamon5.livepick.shop.dto.response.ShopSubscriberResponse;
 import com.teamon5.livepick.shop.dto.response.ShopSubscriptionResponse;
 import com.teamon5.livepick.shop.event.ShopEventFactory;
@@ -8,6 +9,7 @@ import com.teamon5.livepick.shop.event.ShopEventPublisher;
 import com.teamon5.livepick.shop.exception.ShopErrorCode;
 import com.teamon5.livepick.shop.model.ShopModel;
 import com.teamon5.livepick.shop.model.ShopSubscriptionModel;
+import com.teamon5.livepick.shop.repository.ShopRepository;
 import com.teamon5.livepick.shop.repository.ShopSubscriptionRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -17,7 +19,10 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -31,6 +36,46 @@ public class ShopSubscriptionServiceImpl implements ShopSubscriptionService {
     private final ShopSubscriptionRepository shopSubscriptionRepository;
     private final ShopEventPublisher shopEventPublisher;
     private final ShopEventFactory shopEventFactory;
+    private final ShopRepository shopRepository;
+    private final ShopMediaService shopMediaService;
+
+    // 추가: 내 구독 쇼핑몰 목록 (최근 구독순)
+    // - 구독 원본(MySQL)과 쇼핑몰 원본(MySQL)을 바로 읽음 → 구독·취소 직후에도 목록이 바로 맞음
+    // - 회원당 구독은 최대 100개라 페이지 없이 한 번에 반환하고, 쿼리는 구독·쇼핑몰·구독자 수 3번으로 고정
+    // - 사용자 노출 정책과 같게 영업·휴업 쇼핑몰만 보여줌 (승인 대기·정지·삭제 쇼핑몰은 제외)
+    @Override
+    public List<MySubscribedShopResponse> getMySubscribedShops(String userUuid) {
+        List<ShopSubscriptionModel> subscriptions = shopSubscriptionRepository.findActiveBySubscriberUuid(userUuid);
+
+        if (subscriptions.isEmpty()) {
+            return List.of();
+        }
+
+        List<Long> shopIds = subscriptions.stream()
+                .map(ShopSubscriptionModel::getShopId)
+                .toList();
+
+        Map<Long, ShopModel> shopsById = shopRepository.findAllByShopIds(shopIds).stream()
+                .collect(Collectors.toMap(ShopModel::getShopId, Function.identity()));
+        Map<Long, Long> subscriberCounts = shopSubscriptionRepository.countActiveByShopIds(shopIds);
+
+        return subscriptions.stream()
+                .filter(subscription -> {
+                    ShopModel shopModel = shopsById.get(subscription.getShopId());
+                    return shopModel != null && shopModel.isVisibleToUser();
+                })
+                .map(subscription -> {
+                    ShopModel shopModel = shopsById.get(subscription.getShopId());
+
+                    return MySubscribedShopResponse.of(
+                            shopModel,
+                            shopMediaService.getViewUrl(shopModel.getLogoMediaId()),
+                            subscriberCounts.getOrDefault(shopModel.getShopId(), 0L),
+                            subscription.getSubscribedAt()
+                    );
+                })
+                .toList();
+    }
 
     // 쇼핑몰 구독 회원 목록 조회 (최근 구독순)
     @Override

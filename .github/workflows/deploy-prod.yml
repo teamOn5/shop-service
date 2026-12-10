@@ -60,7 +60,10 @@ jobs:
           SPRING_DATA_REDIS_HOST: ${{ secrets.SPRING_DATA_REDIS_HOST }}
           SPRING_DATA_REDIS_PORT: ${{ secrets.SPRING_DATA_REDIS_PORT }}
           SPRING_DATA_REDIS_PASSWORD: ${{ secrets.SPRING_DATA_REDIS_PASSWORD }}
-          SPRING_MONGODB_URI: ${{ secrets.SPRING_MONGODB_URI }}
+          # [수정 2026-12-10] 기존 줄 (주석 처리):
+          # SPRING_MONGODB_URI: ${{ secrets.SPRING_MONGODB_URI }}
+          # 이유: 팀이 등록해 쓰는 Secret 이름은 SPRING_DATA_MONGODB_URI (live-service prod와 동일). 새 이름 Secret이 없으면 빈 값 → compose ':?' 실패
+          SPRING_MONGODB_URI: ${{ secrets.SPRING_MONGODB_URI || secrets.SPRING_DATA_MONGODB_URI }}
           SPRING_MONGODB_DATABASE: livepick_prod
           SPRING_KAFKA_BOOTSTRAP_SERVERS: ${{ secrets.SPRING_KAFKA_BOOTSTRAP_SERVERS }}
           EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: ${{ secrets.EUREKA_CLIENT_SERVICEURL_DEFAULTZONE }}
