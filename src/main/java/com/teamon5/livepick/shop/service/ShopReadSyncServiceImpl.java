@@ -16,6 +16,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.Optional;
+import java.util.OptionalLong;
 
 @Slf4j
 @Service
@@ -33,23 +34,34 @@ public class ShopReadSyncServiceImpl implements ShopReadSyncService {
     @Override
     @Transactional(readOnly = true)
     public ShopReadSyncResult syncShop(String shopUuid) {
+        // 추가: Read DB에 저장된 버전을 MySQL을 읽기 전에 먼저 확인
+        // Outbox가 보관 기간이 지나 정리되면 MySQL 버전이 0이 되어, 예전 버전 비교로는 백필이 문서를 고칠 수 없었음
+        // → 그때는 "저장된 버전이 그대로일 때만" 갱신해 그 사이 Consumer가 쓴 최신 값을 덮어쓰지 않음
+        OptionalLong storedVersion = shopListReadRepository.findSyncVersion(shopUuid);
+
         // 동기화 버전을 쇼핑몰 정보보다 먼저 읽음
         // → 함께 읽은 쇼핑몰 정보는 항상 이 버전 이후의 값이므로, 버전 비교로 오래된 데이터만 걸러낼 수 있음
         long syncVersion = shopOutboxRepository.findLatestOutboxId(shopUuid);
+        boolean outboxCleaned = syncVersion == 0L && storedVersion.isPresent() && storedVersion.getAsLong() > 0L;
 
         Optional<ShopModel> foundShop = shopRepository.findByShopUuid(shopUuid);
 
-        if (foundShop.isEmpty()) {
-            log.warn("Read DB 동기화: MySQL에 쇼핑몰이 없어 건너뜁니다. shopUuid={}", shopUuid);
-            return ShopReadSyncResult.SHOP_NOT_FOUND;
+        // 수정: MySQL에 없거나 삭제된 쇼핑몰은 건너뛰기만 하면 Read DB 문서가 계속 남아 목록에 보였음 → 문서 제거
+        if (foundShop.isEmpty() || foundShop.get().isDeleted()) {
+            boolean removed = outboxCleaned
+                    ? shopListReadRepository.deleteByShopUuidIfVersionUnchanged(shopUuid, storedVersion.getAsLong())
+                    : shopListReadRepository.deleteByShopUuid(shopUuid, syncVersion);
+
+            if (removed) {
+                log.info("Read DB 동기화: MySQL에 없거나 삭제된 쇼핑몰이라 Read DB 문서를 제거했습니다. shopUuid={}", shopUuid);
+                return ShopReadSyncResult.REMOVED;
+            }
+
+            log.info("Read DB 동기화: MySQL에 없거나 삭제된 쇼핑몰이고 지울 문서가 없습니다. shopUuid={}", shopUuid);
+            return foundShop.isEmpty() ? ShopReadSyncResult.SHOP_NOT_FOUND : ShopReadSyncResult.DELETED_SKIPPED;
         }
 
         ShopModel shopModel = foundShop.get();
-
-        if (shopModel.isDeleted()) {
-            log.info("Read DB 동기화: 삭제된 쇼핑몰이라 건너뜁니다. shopUuid={}", shopUuid);
-            return ShopReadSyncResult.DELETED_SKIPPED;
-        }
 
         ShopListReadModel shopListReadModel = ShopListReadModel.builder()
                 .shopId(shopModel.getShopId())
@@ -64,7 +76,11 @@ public class ShopReadSyncServiceImpl implements ShopReadSyncService {
                 .updatedAt(sourceUpdatedAt(shopModel))
                 .build();
 
-        if (!shopListReadRepository.upsertShopFields(shopListReadModel, syncVersion)) {
+        boolean applied = outboxCleaned
+                ? shopListReadRepository.upsertShopFieldsIfVersionUnchanged(shopListReadModel, storedVersion.getAsLong())
+                : shopListReadRepository.upsertShopFields(shopListReadModel, syncVersion);
+
+        if (!applied) {
             log.info("Read DB 동기화: 더 최신 버전이 이미 반영돼 있어 건너뜁니다. shopUuid={}, syncVersion={}",
                     shopUuid, syncVersion);
             return ShopReadSyncResult.STALE_SKIPPED;

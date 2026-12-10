@@ -1,5 +1,6 @@
 package com.teamon5.livepick.shop.service;
 
+import com.teamon5.livepick.shop.document.ShopListRead;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.ApplicationArguments;
@@ -15,7 +16,7 @@ import org.springframework.stereotype.Component;
 
 import java.util.List;
 
-// 추가: Read DB(shop_list_read) 조회용 인덱스를 서버 시작 시 만들어 둠
+// 추가: Read DB(shop_reads) 조회용 인덱스를 서버 시작 시 만들어 둠
 // - 이미 같은 인덱스가 있으면 Mongo가 아무것도 하지 않음 (여러 번 실행해도 안전)
 // - 문서는 삭제·변경하지 않고 인덱스만 추가
 // - 실패(Mongo 연결 불가, shop_uuid 중복 등)해도 서버는 계속 뜨고 경고 로그만 남김 → 원인 해결 후 재시작하면 다시 시도
@@ -27,9 +28,9 @@ import java.util.List;
 @ConditionalOnProperty(name = "shop.read-db.index.enabled", havingValue = "true", matchIfMissing = true)
 public class ShopReadDbIndexInitializer implements ApplicationRunner {
 
-    static final String COLLECTION = "shop_list_read";
-    static final String SHOP_UUID_INDEX = "uk_shop_list_read_shop_uuid";
-    static final String STATUS_UPDATED_AT_INDEX = "idx_shop_list_read_status_updated_at";
+    static final String COLLECTION = ShopListRead.COLLECTION;
+    static final String SHOP_UUID_INDEX = "uk_shop_reads_shop_uuid";
+    static final String STATUS_UPDATED_AT_INDEX = "idx_shop_reads_status_updated_at";
 
     private final MongoTemplate mongoTemplate;
 

@@ -49,7 +49,10 @@ jobs:
       - name: 5. Shop 컨테이너 배포 (dev)
         shell: powershell -NoProfile -ExecutionPolicy Bypass -Command ". '{0}'"
         env:
-          SPRING_MONGODB_URI: ${{ secrets.SPRING_MONGODB_URI }}
+          # [수정 2026-12-10] 기존 줄 (주석 처리):
+          # SPRING_MONGODB_URI: ${{ secrets.SPRING_MONGODB_URI }}
+          # 이유: 등록된 Secret은 SPRING_DATA_MONGODB_URI (#45, live-service와 동일). 없는 Secret을 읽어 빈 값 → compose 실패
+          SPRING_DATA_MONGODB_URI: ${{ secrets.SPRING_DATA_MONGODB_URI }}
         run: |
           docker rm -f app-shop-service-dev 2>$null
 

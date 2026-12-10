@@ -49,13 +49,18 @@ public class ShopReadDbSyncListener {
     }
 
     // 메시지 key = shopUuid (Outbox Relay가 aggregate_uuid로 보냄), key가 없으면 Envelope의 aggregateUuid 사용
-    private static String resolveShopUuid(ConsumerRecord<String, String> record) {
-        if (record.key() != null && !record.key().isBlank()) {
-            return record.key();
+    // 수정: 최종 실패 기록(KafkaConsumerConfig)에서도 같은 규칙으로 쇼핑몰을 찾도록 공개
+    public static String resolveShopUuid(ConsumerRecord<?, ?> record) {
+        if (record.key() != null && !record.key().toString().isBlank()) {
+            return record.key().toString();
+        }
+
+        if (record.value() == null) {
+            return null;
         }
 
         try {
-            String aggregateUuid = JSON_MAPPER.readTree(record.value()).path("aggregateUuid").asString(null);
+            String aggregateUuid = JSON_MAPPER.readTree(record.value().toString()).path("aggregateUuid").asString(null);
             return aggregateUuid == null || aggregateUuid.isBlank() ? null : aggregateUuid;
         } catch (JacksonException | IllegalArgumentException exception) {
             return null;

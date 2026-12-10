@@ -3,6 +3,7 @@ package com.teamon5.livepick.shop.event;
 import com.mongodb.client.MongoClient;
 import com.mongodb.client.MongoClients;
 import com.msa.common.event.EventTopics;
+import com.teamon5.livepick.shop.document.ShopListRead;
 import com.teamon5.livepick.shop.model.ShopListReadModel;
 import com.teamon5.livepick.shop.model.ShopModel;
 import com.teamon5.livepick.shop.model.ShopStatus;
@@ -99,7 +100,7 @@ class ShopReadDbKafkaSyncIT {
         // 4) 같은 버전을 다시 받아도(중복 이벤트) 결과가 같음
         ShopListReadModel current = shopListReadRepository.findByShopUuid(shopUuid).orElseThrow();
         assertThat(shopListReadRepository.upsertShopFields(current, secondVersion)).isTrue();
-        assertThat(mongoTemplate.getCollection("shop_list_read")
+        assertThat(mongoTemplate.getCollection(ShopListRead.COLLECTION)
                 .countDocuments(new Document("shop_uuid", shopUuid))).isEqualTo(1);
     }
 
@@ -112,7 +113,7 @@ class ShopReadDbKafkaSyncIT {
     }
 
     private long syncVersion(Long shopId) {
-        Document document = mongoTemplate.getCollection("shop_list_read")
+        Document document = mongoTemplate.getCollection(ShopListRead.COLLECTION)
                 .find(new Document("_id", shopId)).first();
         assertThat(document).isNotNull();
         return document.getLong("sync_version");

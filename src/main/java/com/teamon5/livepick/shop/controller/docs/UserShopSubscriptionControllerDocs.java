@@ -20,7 +20,7 @@ public interface UserShopSubscriptionControllerDocs {
     @Operation(summary = "USER-SHOP-01 내 구독 여부", description = "로그인 계정의 해당 쇼핑몰 구독 여부(isActive)와 구독·취소 일시입니다." + LOGIN_AUTH)
     @ApiResponses({
             @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "조회 성공"),
-            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "400", description = "X-Account-Id 누락 (COMMON4000)"),
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "401", description = "X-Account-Id 누락·형식 오류 (COMMON4010)"),
             @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "404", description = "쇼핑몰 없음 (SHOP4040)")
     })
     ResponseEntity<ApiResponse<ShopSubscriptionResponse>> getMySubscription(

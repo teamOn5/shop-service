@@ -129,32 +129,34 @@ class SellerAccountPermissionTest {
                 .andExpect(jsonPath("$.data.sellerRole").value("OWNER"));
     }
 
+    // [변경 2026-12-10] 아래 4개 테스트의 기존 기대값: 400(COMMON4000, 컨트롤러 필수 헤더 검사)
+    // common-auth 접근 규칙(AccessRuleFilter)이 컨트롤러보다 먼저 로그인 여부를 확인해 401(COMMON4010)로 응답
     @Test
-    void X_Account_Id가_없으면_400() throws Exception {
+    void X_Account_Id가_없으면_401() throws Exception {
         mockMvc.perform(get("/api/v1/seller/shop/{shopUuid}", shopUuid))
-                .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.code").value("COMMON4000"));
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.code").value("COMMON4010"));
     }
 
     @Test
-    void 예전_X_User_UUID만_보내면_400() throws Exception {
+    void 예전_X_User_UUID만_보내면_401() throws Exception {
         mockMvc.perform(get("/api/v1/seller/shop/{shopUuid}", shopUuid).header("X-User-UUID", owner))
-                .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.code").value("COMMON4000"));
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.code").value("COMMON4010"));
     }
 
     @Test
-    void 예전_X_User_UUID만_보내면_내_쇼핑몰_목록도_400() throws Exception {
+    void 예전_X_User_UUID만_보내면_내_쇼핑몰_목록도_401() throws Exception {
         mockMvc.perform(get("/api/v1/seller/shops").header("X-User-UUID", owner))
-                .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.code").value("COMMON4000"));
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.code").value("COMMON4010"));
     }
 
     @Test
-    void 예전_X_User_UUID만_보내면_구독도_400() throws Exception {
+    void 예전_X_User_UUID만_보내면_구독도_401() throws Exception {
         mockMvc.perform(get("/api/v1/shop/{shopUuid}/subscription", shopUuid).header("X-User-UUID", owner))
-                .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.code").value("COMMON4000"));
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.code").value("COMMON4010"));
     }
 
     @Test
