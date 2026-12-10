@@ -7,17 +7,21 @@ import com.teamon5.livepick.shop.dto.response.InternalShopResponse;
 import com.teamon5.livepick.shop.dto.response.ShopBusinessInfoResponse;
 import com.teamon5.livepick.shop.dto.response.ShopOperatorResponse;
 import com.teamon5.livepick.shop.dto.response.ShopPermissionResponse;
+import com.teamon5.livepick.shop.dto.response.ShopSubscriberResponse;
 import com.teamon5.livepick.shop.service.ShopAdminService;
 import com.teamon5.livepick.shop.service.ShopBusinessInfoService;
 import com.teamon5.livepick.shop.service.ShopService;
+import com.teamon5.livepick.shop.service.ShopSubscriptionService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.web.PagedModel;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
@@ -33,6 +37,8 @@ public class InternalShopController implements InternalShopControllerDocs {
     private final ShopService shopService;
     private final ShopAdminService shopAdminService;
     private final ShopBusinessInfoService shopBusinessInfoService;
+    // [추가 2026-12-10] 구독자 목록 내부 조회용 (판매자 API와 같은 Service 재사용)
+    private final ShopSubscriptionService shopSubscriptionService;
 
     // 쇼핑몰 식별자와 운영 상태 조회
     @GetMapping("/shops/{shopUuid}")
@@ -55,6 +61,18 @@ public class InternalShopController implements InternalShopControllerDocs {
             @PathVariable String accountId
     ) {
         return ResponseEntity.ok(new ShopPermissionResponse(shopAdminService.getSellerRole(shopUuid, accountId)));
+    }
+
+    // [추가 2026-12-10] 쇼핑몰 구독자 목록 조회 (구독 중인 회원만, 최근 구독순, 페이지는 0부터 기본 20개·최대 100개)
+    // 판매자 API(/seller/shop/{shopUuid}/subscriptions)와 같은 Service를 쓰되, 서비스 간 호출이라 판매자 권한 확인은 하지 않음
+    // 페이지 검증은 Service의 PageRequestValidator가 함 (잘못된 값이면 400 SHOP40013·SHOP40014)
+    @GetMapping("/shops/{shopUuid}/subscribers")
+    public ResponseEntity<PagedModel<ShopSubscriberResponse>> getSubscribers(
+            @PathVariable String shopUuid,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size
+    ) {
+        return ResponseEntity.ok(new PagedModel<>(shopSubscriptionService.getSubscribers(shopUuid, page, size)));
     }
 
     // 추가: [관리자] 쇼핑몰 심사 승인(ACTIVE)·정지(SUSPENDED)

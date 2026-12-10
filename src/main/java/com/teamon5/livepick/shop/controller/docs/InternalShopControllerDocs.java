@@ -6,6 +6,7 @@ import com.teamon5.livepick.shop.dto.response.InternalShopResponse;
 import com.teamon5.livepick.shop.dto.response.ShopBusinessInfoResponse;
 import com.teamon5.livepick.shop.dto.response.ShopOperatorResponse;
 import com.teamon5.livepick.shop.dto.response.ShopPermissionResponse;
+import com.teamon5.livepick.shop.dto.response.ShopSubscriberResponse;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.Content;
@@ -13,6 +14,7 @@ import io.swagger.v3.oas.annotations.media.ExampleObject;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import org.springframework.data.web.PagedModel;
 import org.springframework.http.ResponseEntity;
 
 import java.util.List;
@@ -20,7 +22,9 @@ import java.util.List;
 import static com.teamon5.livepick.shop.controller.docs.ShopApiDocs.ERROR_403_NOT_ADMIN;
 import static com.teamon5.livepick.shop.controller.docs.ShopApiDocs.ERROR_404_SHOP;
 import static com.teamon5.livepick.shop.controller.docs.ShopApiDocs.INTERNAL_AUTH;
+import static com.teamon5.livepick.shop.controller.docs.ShopApiDocs.PAGE_DESC;
 import static com.teamon5.livepick.shop.controller.docs.ShopApiDocs.SHOP_UUID_DESC;
+import static com.teamon5.livepick.shop.controller.docs.ShopApiDocs.SIZE_DESC;
 
 @Tag(name = "내부 쇼핑몰 API", description = "다른 서비스가 서버끼리 호출하는 API (프론트 사용 안 함)")
 public interface InternalShopControllerDocs {
@@ -68,6 +72,30 @@ public interface InternalShopControllerDocs {
     ResponseEntity<ShopPermissionResponse> getPermission(
             @Parameter(description = SHOP_UUID_DESC) String shopUuid,
             @Parameter(description = "확인할 계정 ID (요청한 사용자의 X-Account-Id 값)") String accountId);
+
+    // [추가 2026-12-10] 쇼핑몰 구독자 목록 (서비스 간 호출)
+    @Operation(summary = "쇼핑몰 구독자 목록 조회",
+            description = "쇼핑몰을 구독 중인 회원을 최근 구독순으로 돌려줍니다. 구독을 해지한 회원은 빠집니다. "
+                    + "`subscriberUuid`는 구독한 회원의 계정 UUID, `subscribedAt`은 구독(재구독) 일시입니다. "
+                    + "회원 이름·프로필은 없으므로 필요하면 회원 서비스에서 UUID로 조회합니다. "
+                    + "판매자 로그인 정보나 계정 헤더(X-Account-Id) 없이 호출합니다."
+                    + "\n\n**사용하는 서비스**: 다른 백엔드 서비스 (구독자 대상 처리)" + INTERNAL_AUTH)
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "조회 성공 (구독자가 없으면 content가 빈 배열)",
+                    content = @Content(examples = @ExampleObject(value = """
+                    {"content":[{"subscriberUuid":"0b3f6c1e-2222-4b7d-8f00-1a2b3c4d5e6f","subscribedAt":"2026-12-10T14:30:00"},\
+                    {"subscriberUuid":"9d8c7b6a-3333-4e5f-9a00-abcdefabcdef","subscribedAt":"2026-12-09T10:00:00"}],\
+                    "page":{"size":20,"number":0,"totalElements":2,"totalPages":1}}"""))),
+            @ApiResponse(responseCode = "400", description = "페이지 값 오류 (page 0 미만, size 1~100 밖)"),
+            @ApiResponse(responseCode = "404", description = "쇼핑몰 없음",
+                    content = @Content(examples = @ExampleObject(value = ERROR_404_SHOP)))
+    })
+    ResponseEntity<PagedModel<ShopSubscriberResponse>> getSubscribers(
+            @Parameter(description = SHOP_UUID_DESC) String shopUuid,
+            // 페이지 검증은 Service의 PageRequestValidator가 함 (400 SHOP40013·SHOP40014)
+            // 이 인터페이스에 @Min/@Max를 두면 기존 changeStatus의 @Valid 선언과 충돌(HV000151)해 내부 API 전체가 500이 됨
+            @Parameter(description = PAGE_DESC) int page,
+            @Parameter(description = SIZE_DESC) int size);
 
     @Operation(summary = "쇼핑몰 승인·정지 (관리자)",
             description = "쇼핑몰을 승인(ACTIVE)하거나 정지(SUSPENDED)합니다. "
