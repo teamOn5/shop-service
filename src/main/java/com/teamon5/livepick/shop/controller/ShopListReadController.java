@@ -6,8 +6,6 @@ import com.msa.common.web.response.ApiResponses;
 import com.teamon5.livepick.shop.dto.response.ShopListReadResponse;
 import com.teamon5.livepick.shop.model.ShopStatus;
 import com.teamon5.livepick.shop.service.ShopListReadService;
-import jakarta.validation.constraints.Max;
-import jakarta.validation.constraints.Min;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.web.PagedModel;
 import org.springframework.http.ResponseEntity;
@@ -29,10 +27,9 @@ public class ShopListReadController implements ShopListReadControllerDocs {
     @GetMapping
     public ResponseEntity<ApiResponse<PagedModel<ShopListReadResponse>>> getShopListReads(
             @RequestParam(required = false) ShopStatus shopStatus,
-            @RequestParam(defaultValue = "0") @Min(value = 0, message = "페이지 번호는 0 이상이어야 합니다.") int page,
-            @RequestParam(defaultValue = "20")
-            @Min(value = 1, message = "페이지 크기는 1 이상이어야 합니다.")
-            @Max(value = 100, message = "페이지 크기는 100 이하여야 합니다.") int size
+            // [수정 2026-12-10] 페이지 검증(@Min/@Max)은 Docs 인터페이스에만 선언 (Controller에도 두면 HV000151로 500)
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size
     ) {
         return ApiResponses.ok(new PagedModel<>(shopListReadService.getShopListReads(shopStatus, page, size)));
     }

@@ -46,6 +46,25 @@ services:
       - EUREKA_INSTANCE_IP_ADDRESS=192.168.10.141
       - EUREKA_INSTANCE_NON_SECURE_PORT=8282
 
+      # [추가 2026-12-10] S3 파일 업로드 (기존 줄 변경 없음, 새로 추가)
+      # 이유: DEV 컨테이너에 AWS 자격 증명이 하나도 없어 업로드 URL 발급(POST /api/v1/seller/shops/media/upload-url)이 500
+      # 방식: live-service docker-compose.dev.yml과 같게 호스트의 ~/.aws 프로필(livepick-dev)을 읽기 전용으로 연결
+      #       (키를 파일·이미지에 넣지 않음. 버킷·리전 Secret이 비어 있으면 팀 기본값 사용)
+      - AWS_S3_BUCKET=${AWS_S3_BUCKET:-app-media-storage-spharos}
+      - AWS_S3_REGION=${AWS_S3_REGION:-ap-northeast-2}
+      - AWS_PROFILE=${AWS_PROFILE:-livepick-dev}
+
+      # [추가 2026-12-10] common-auth 내부 토큰 (기존 줄 변경 없음, 새로 추가)
+      # 이유: 비밀 키가 전달되지 않아 LOG 모드에서도 X-Internal-Token 검사가 건너뛰어짐
+      # 방식: user-service docker-compose.dev.yml과 같음. Secret이 없으면 빈 값(검사 안 함), 모드는 기본 LOG(차단 안 함)
+      - INTERNAL_TOKEN_SECRET=${INTERNAL_TOKEN_SECRET:-}
+      - COMMON_AUTH_INTERNAL_TOKEN_MODE=${COMMON_AUTH_INTERNAL_TOKEN_MODE:-LOG}
+
+    # [추가 2026-12-10] AWS 자격 증명 파일 (live-service와 같은 방식, 읽기 전용)
+    volumes:
+      - ${USERPROFILE}/.aws/config:/root/.aws/config:ro
+      - ${USERPROFILE}/.aws/credentials:/root/.aws/credentials:ro
+
     healthcheck:
       test: ["CMD-SHELL", "wget -q --spider http://localhost:8080/actuator/health || exit 1"]
       interval: 30s
