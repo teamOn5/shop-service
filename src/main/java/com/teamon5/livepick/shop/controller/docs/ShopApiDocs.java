@@ -5,30 +5,28 @@ public final class ShopApiDocs {
 
     public static final String ACCOUNT_ID_HEADER = "X-Account-Id";
 
-    public static final String ACCOUNT_ID_DESC = "로그인 계정 ID (auth 계정 UUID). "
-            + "Gateway가 JWT의 sub를 꺼내 넣어 주므로 프론트는 보내지 않습니다. "
-            + "Swagger나 서비스 포트로 직접 테스트할 때만 직접 입력합니다. "
-            + "없거나 UUID 형식이 아니면 common-auth 필터가 401(COMMON4010)로 응답합니다";
+    // [수정 2026-12-10] 코드를 모르는 사람도 읽을 수 있게 내부 용어·오류 코드를 빼고 쉬운 말로 바꿈
+    public static final String ACCOUNT_ID_DESC = "로그인한 회원의 계정 UUID. "
+            + "Gateway를 거치면 액세스 토큰에서 자동으로 채워지므로 비워 둡니다. "
+            + "서비스 주소로 직접 테스트할 때만 입력합니다.";
 
     public static final String SHOP_UUID_DESC = "쇼핑몰 UUID";
     public static final String NOTICE_UUID_DESC = "공지 UUID";
-    public static final String PAGE_DESC = "페이지 번호 (0부터, 기본 0)";
-    public static final String SIZE_DESC = "페이지 크기 (1~100, 기본 20)";
+    public static final String PAGE_DESC = "페이지 번호, 0부터 시작";
+    public static final String SIZE_DESC = "페이지 크기, 기본 20, 최대 100";
 
-    public static final String SELLER_AUTH = "\n\n**권한**: 로그인(SELLER) + 해당 쇼핑몰의 OWNER 또는 STAFF "
-            + "(활성 상태이고 삭제되지 않은 관리자). 다른 쇼핑몰 계정·삭제·정지된 직원은 403(SHOP4030)."
-            + "\n\n응답 `data.sellerRole`에 요청자의 역할(OWNER / STAFF)이 담기며, `data.data`가 실제 내용입니다.";
+    public static final String SELLER_AUTH = "\n\n쇼핑몰 주인(OWNER)과 직원(STAFF)만 사용할 수 있습니다. "
+            + "응답의 `sellerRole`로 요청한 사람이 주인인지 직원인지 알 수 있습니다.";
 
-    public static final String OWNER_AUTH = "\n\n**권한**: 로그인(SELLER) + 해당 쇼핑몰 **OWNER 전용**. "
-            + "STAFF는 403(SHOP4031), 관리자가 아니면 403(SHOP4030).";
+    public static final String OWNER_AUTH = "\n\n쇼핑몰 주인(OWNER)만 사용할 수 있습니다. 직원(STAFF)은 사용할 수 없습니다.";
 
-    public static final String LOGIN_AUTH = "\n\n**권한**: 로그인한 계정이면 누구나 (쇼핑몰 관리자일 필요 없음).";
+    public static final String LOGIN_AUTH = "\n\n로그인한 회원이면 누구나 사용할 수 있습니다.";
 
-    public static final String PUBLIC_AUTH = "\n\n**권한**: 공개 (로그인 불필요). 영업(ACTIVE)·휴업(INACTIVE) 쇼핑몰만 조회되고 "
-            + "승인 대기·정지 쇼핑몰은 404(SHOP4040)로 응답합니다.";
+    public static final String PUBLIC_AUTH = "\n\n로그인 없이 볼 수 있습니다. 영업 중이거나 휴업 중인 쇼핑몰만 보이고, "
+            + "승인 대기·정지된 쇼핑몰은 찾을 수 없다고 응답합니다.";
 
-    public static final String INTERNAL_AUTH = "\n\n**호출**: 서비스 간 FeignClient 전용 (Gateway로 외부에 노출하지 않음). 요청 헤더 없음."
-            + "\n\n**응답 형식**: 성공은 ApiResponse로 감싸지 않은 본문만, 실패는 ApiResponse 에러 형식 + HTTP 상태 코드.";
+    public static final String INTERNAL_AUTH = "\n\n다른 서비스가 서버끼리 호출하는 API입니다. 프론트에서는 사용하지 않습니다. "
+            + "성공하면 공통 응답 형식으로 감싸지 않고 결과만 돌려줍니다.";
 
     // 공통 에러 응답 예시 (common-web ApiResponse)
     public static final String ERROR_400_HEADER = """

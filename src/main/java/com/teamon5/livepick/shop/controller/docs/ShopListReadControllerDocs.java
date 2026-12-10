@@ -15,27 +15,26 @@ import static com.teamon5.livepick.shop.controller.docs.ShopApiDocs.PUBLIC_AUTH;
 import static com.teamon5.livepick.shop.controller.docs.ShopApiDocs.SHOP_UUID_DESC;
 import static com.teamon5.livepick.shop.controller.docs.ShopApiDocs.SIZE_DESC;
 
-@Tag(name = "User - Shop List (Read DB)", description = "쇼핑몰 목록·상세 (MongoDB Read DB shop_reads 조회, 공개 API). "
-        + "이벤트로 반영되므로 원본 변경 후 잠시 늦게 보일 수 있음")
+@Tag(name = "쇼핑몰 둘러보기", description = "회원이 쇼핑몰 목록을 둘러보는 공개 API. "
+        + "쇼핑몰 정보가 바뀌면 몇 초 뒤에 반영될 수 있음")
 public interface ShopListReadControllerDocs {
 
-    @Operation(summary = "쇼핑몰 목록",
-            description = "최근 정보 변경순(같으면 쇼핑몰 ID 역순)입니다. shopStatus를 안 보내면 영업·휴업 쇼핑몰 모두, "
-                    + "승인 대기·정지로 걸러도 빈 목록입니다. "
-                    + "productCount·categoryList·likeCount는 아직 공급하는 서비스가 없어 항상 0·빈 목록입니다." + PUBLIC_AUTH)
+    @Operation(summary = "쇼핑몰 목록 조회",
+            description = "쇼핑몰 목록을 최근에 정보가 바뀐 순서로 보여 줍니다. 상태(shopStatus)를 안 보내면 영업·휴업 쇼핑몰을 모두 보여 줍니다. "
+                    + "상품 수·카테고리·좋아요 수는 아직 채워 주는 서비스가 없어 0 또는 빈 목록으로 나옵니다." + PUBLIC_AUTH)
     @ApiResponses({
             @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "조회 성공"),
-            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "400", description = "페이지 값·상태 값 오류 (COMMON4000)")
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "400", description = "잘못된 페이지 값 또는 상태 값")
     })
     ResponseEntity<ApiResponse<PagedModel<ShopListReadResponse>>> getShopListReads(
-            @Parameter(description = "운영 상태 필터 (ACTIVE / INACTIVE, 생략 가능)") ShopStatus shopStatus,
+            @Parameter(description = "상태로 거르기 (영업 ACTIVE, 휴업 INACTIVE, 안 보내도 됨)") ShopStatus shopStatus,
             @Parameter(description = PAGE_DESC) int page,
             @Parameter(description = SIZE_DESC) int size);
 
-    @Operation(summary = "쇼핑몰 상세 (Read DB)", description = "Read DB의 쇼핑몰 한 건입니다." + PUBLIC_AUTH)
+    @Operation(summary = "쇼핑몰 카드 상세 조회", description = "쇼핑몰 목록에 보이는 쇼핑몰 한 개의 정보를 조회합니다." + PUBLIC_AUTH)
     @ApiResponses({
             @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "조회 성공"),
-            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "404", description = "없거나 공개되지 않은 쇼핑몰 (SHOP4040)")
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "404", description = "없거나 볼 수 없는 쇼핑몰")
     })
     ResponseEntity<ApiResponse<ShopListReadResponse>> getShopListRead(@Parameter(description = SHOP_UUID_DESC) String shopUuid);
 }
