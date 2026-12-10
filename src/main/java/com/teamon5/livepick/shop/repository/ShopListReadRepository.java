@@ -24,6 +24,10 @@ public interface ShopListReadRepository {
     // 추가: 문서에 저장된 동기화 버전 (문서나 버전 필드가 없으면 비어 있음)
     OptionalLong findSyncVersion(String shopUuid);
 
+    // [추가 2026-12-10] 다른 쇼핑몰 문서와 식별자가 엇갈리는지 확인
+    // (_id가 같은데 shop_uuid가 다르거나 없음) 또는 (shop_uuid가 같은데 _id가 다름) 이면 true → 갱신하지 않음
+    boolean hasIdentityConflict(Long shopId, String shopUuid);
+
     // 추가: 삭제됐거나 MySQL에 없는 쇼핑몰 문서 제거 (저장된 버전이 syncVersion 이하일 때만, 지웠으면 true)
     boolean deleteByShopUuid(String shopUuid, long syncVersion);
 

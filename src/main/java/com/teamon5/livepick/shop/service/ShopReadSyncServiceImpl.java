@@ -63,6 +63,14 @@ public class ShopReadSyncServiceImpl implements ShopReadSyncService {
 
         ShopModel shopModel = foundShop.get();
 
+        // [추가 2026-12-10] 같은 _id인데 shop_uuid가 다른 문서(다른 환경·다른 쇼핑몰 문서)를 덮어쓰지 않도록 먼저 확인
+        // 기존: 바로 upsert → _id가 같으면 다른 쇼핑몰 문서의 Shop 필드가 이 쇼핑몰 값으로 바뀔 수 있었음
+        if (shopListReadRepository.hasIdentityConflict(shopModel.getShopId(), shopUuid)) {
+            log.warn("Read DB 동기화: 다른 쇼핑몰 문서와 식별자가 충돌해 갱신하지 않습니다. shopId={}, shopUuid={}",
+                    shopModel.getShopId(), shopUuid);
+            return ShopReadSyncResult.IDENTITY_CONFLICT_SKIPPED;
+        }
+
         ShopListReadModel shopListReadModel = ShopListReadModel.builder()
                 .shopId(shopModel.getShopId())
                 .shopUuid(shopModel.getShopUuid())

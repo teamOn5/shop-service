@@ -1,0 +1,1799 @@
+{
+  "info": {
+    "name": "LivePick DEV 직접 호출 (Gateway 우회, 조회 전용)",
+    "description": "Gateway를 거치지 않고 각 서비스에 직접 GET 요청합니다.\n- 사용자 헤더(X-Account-Id 등)는 직접 넣은 값이라 Gateway JWT 인증을 통과한 것이 아닙니다.\n- 데이터 변경 요청(POST/PATCH/DELETE)은 넣지 않았습니다.\n- UUID는 Self-host 더미데이터 값입니다. 비밀번호·토큰·DB 정보는 들어 있지 않습니다.\n- Tests 탭의 기대값은 2026-12-10 기준 '올바른 동작'입니다. 실패하면 문제 항목입니다.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "host",
+      "value": "192.168.10.141"
+    },
+    {
+      "key": "shop",
+      "value": "http://{{host}}:8282"
+    },
+    {
+      "key": "live",
+      "value": "http://{{host}}:8100"
+    },
+    {
+      "key": "coupon",
+      "value": "http://{{host}}:8102"
+    },
+    {
+      "key": "product",
+      "value": "http://{{host}}:8087"
+    },
+    {
+      "key": "order",
+      "value": "http://{{host}}:8086"
+    },
+    {
+      "key": "notification",
+      "value": "http://{{host}}:8084"
+    },
+    {
+      "key": "user",
+      "value": "http://{{host}}:8085"
+    },
+    {
+      "key": "gateway",
+      "value": "http://{{host}}:8080"
+    },
+    {
+      "key": "shopUuid",
+      "value": "03e8e89c-4f2c-41f6-8d43-8f878f741a8a"
+    },
+    {
+      "key": "ownerId",
+      "value": "1f0c6f82-51f2-4d20-bd1b-338826028071"
+    },
+    {
+      "key": "staffId",
+      "value": "87134e8a-f5ae-48ea-8f42-796f8520b385"
+    },
+    {
+      "key": "buyerId",
+      "value": "382a279f-e573-4612-9e73-7ce68a91608f"
+    },
+    {
+      "key": "otherSellerId",
+      "value": "717d3990-3530-4c5c-8819-190a2c301cf5"
+    },
+    {
+      "key": "productUuid",
+      "value": "e3112435-ca87-49b9-9528-4bc4459ff8be"
+    },
+    {
+      "key": "productShopUuid",
+      "value": "ddad0f8f-39db-46d2-8c5a-0d5916534910"
+    },
+    {
+      "key": "shopCouponId",
+      "value": "0e204ab5-d708-4713-b088-2b371d93d7b3"
+    },
+    {
+      "key": "orderId",
+      "value": "59288214-23b8-433a-9946-63e91bea71fb"
+    },
+    {
+      "key": "randomUuid",
+      "value": "00000000-0000-0000-0000-000000000000"
+    }
+  ],
+  "item": [
+    {
+      "name": "0. 상태 확인",
+      "item": [
+        {
+          "name": "Shop health",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{shop}}/actuator/health"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"기대: 200\", function () { pm.expect([200]).to.include(pm.response.code); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Live health",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{live}}/actuator/health"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"기대: 200\", function () { pm.expect([200]).to.include(pm.response.code); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Coupon health",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{coupon}}/actuator/health"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"기대: 200\", function () { pm.expect([200]).to.include(pm.response.code); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Order health",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{order}}/actuator/health"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"기대: 200\", function () { pm.expect([200]).to.include(pm.response.code); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Notification health",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{notification}}/actuator/health"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"기대: 200\", function () { pm.expect([200]).to.include(pm.response.code); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Gateway health",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{gateway}}/actuator/health"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"기대: 200\", function () { pm.expect([200]).to.include(pm.response.code); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "1. Shop",
+      "item": [
+        {
+          "name": "목록 (비로그인)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{shop}}/api/v1/shop/list?page=0&size=20"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"기대: 200\", function () { pm.expect([200]).to.include(pm.response.code); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "상세 (비로그인)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{shop}}/api/v1/shop/{{shopUuid}}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"기대: 200\", function () { pm.expect([200]).to.include(pm.response.code); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "공지 (비로그인)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{shop}}/api/v1/shop/{{shopUuid}}/notices"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"기대: 200\", function () { pm.expect([200]).to.include(pm.response.code); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "사업자 정보 (비로그인)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{shop}}/api/v1/shop/{{shopUuid}}/business-info"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"기대: 200\", function () { pm.expect([200]).to.include(pm.response.code); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Read DB 상세 (백필 전 404)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{shop}}/api/v1/shop/list/{{shopUuid}}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"기대: 200\", function () { pm.expect([200]).to.include(pm.response.code); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "내 구독 (구매자)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Account-Id",
+                "value": "{{buyerId}}"
+              },
+              {
+                "key": "X-User-Id",
+                "value": "{{buyerId}}"
+              },
+              {
+                "key": "X-User-UUID",
+                "value": "{{buyerId}}"
+              },
+              {
+                "key": "X-User-Role",
+                "value": "MEMBER"
+              }
+            ],
+            "url": {
+              "raw": "{{shop}}/api/v1/shop/subscriptions/me"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"기대: 200\", function () { pm.expect([200]).to.include(pm.response.code); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "내 쇼핑몰 (OWNER)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Account-Id",
+                "value": "{{ownerId}}"
+              },
+              {
+                "key": "X-User-Id",
+                "value": "{{ownerId}}"
+              },
+              {
+                "key": "X-User-UUID",
+                "value": "{{ownerId}}"
+              },
+              {
+                "key": "X-User-Role",
+                "value": "SELLER"
+              }
+            ],
+            "url": {
+              "raw": "{{shop}}/api/v1/seller/shops"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"기대: 200\", function () { pm.expect([200]).to.include(pm.response.code); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "판매자 상세 (OWNER)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Account-Id",
+                "value": "{{ownerId}}"
+              },
+              {
+                "key": "X-User-Id",
+                "value": "{{ownerId}}"
+              },
+              {
+                "key": "X-User-UUID",
+                "value": "{{ownerId}}"
+              },
+              {
+                "key": "X-User-Role",
+                "value": "SELLER"
+              }
+            ],
+            "url": {
+              "raw": "{{shop}}/api/v1/seller/shop/{{shopUuid}}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"기대: 200\", function () { pm.expect([200]).to.include(pm.response.code); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "판매자 상세 (STAFF)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Account-Id",
+                "value": "{{staffId}}"
+              },
+              {
+                "key": "X-User-Id",
+                "value": "{{staffId}}"
+              },
+              {
+                "key": "X-User-UUID",
+                "value": "{{staffId}}"
+              },
+              {
+                "key": "X-User-Role",
+                "value": "SELLER"
+              }
+            ],
+            "url": {
+              "raw": "{{shop}}/api/v1/seller/shop/{{shopUuid}}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"기대: 200\", function () { pm.expect([200]).to.include(pm.response.code); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "판매자 상세 (구매자 → 403)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Account-Id",
+                "value": "{{buyerId}}"
+              },
+              {
+                "key": "X-User-Id",
+                "value": "{{buyerId}}"
+              },
+              {
+                "key": "X-User-UUID",
+                "value": "{{buyerId}}"
+              },
+              {
+                "key": "X-User-Role",
+                "value": "MEMBER"
+              }
+            ],
+            "url": {
+              "raw": "{{shop}}/api/v1/seller/shop/{{shopUuid}}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"기대: 403\", function () { pm.expect([403]).to.include(pm.response.code); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "판매자 상세 (다른 쇼핑몰 판매자 → 403)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Account-Id",
+                "value": "{{otherSellerId}}"
+              },
+              {
+                "key": "X-User-Id",
+                "value": "{{otherSellerId}}"
+              },
+              {
+                "key": "X-User-UUID",
+                "value": "{{otherSellerId}}"
+              },
+              {
+                "key": "X-User-Role",
+                "value": "SELLER"
+              }
+            ],
+            "url": {
+              "raw": "{{shop}}/api/v1/seller/shop/{{shopUuid}}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"기대: 403\", function () { pm.expect([403]).to.include(pm.response.code); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "대시보드 (OWNER)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Account-Id",
+                "value": "{{ownerId}}"
+              },
+              {
+                "key": "X-User-Id",
+                "value": "{{ownerId}}"
+              },
+              {
+                "key": "X-User-UUID",
+                "value": "{{ownerId}}"
+              },
+              {
+                "key": "X-User-Role",
+                "value": "SELLER"
+              }
+            ],
+            "url": {
+              "raw": "{{shop}}/api/v1/seller/shop/{{shopUuid}}/dashboard"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"기대: 200\", function () { pm.expect([200]).to.include(pm.response.code); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "구독자 (OWNER)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Account-Id",
+                "value": "{{ownerId}}"
+              },
+              {
+                "key": "X-User-Id",
+                "value": "{{ownerId}}"
+              },
+              {
+                "key": "X-User-UUID",
+                "value": "{{ownerId}}"
+              },
+              {
+                "key": "X-User-Role",
+                "value": "SELLER"
+              }
+            ],
+            "url": {
+              "raw": "{{shop}}/api/v1/seller/shop/{{shopUuid}}/subscriptions"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"기대: 200\", function () { pm.expect([200]).to.include(pm.response.code); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "공지 (STAFF)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Account-Id",
+                "value": "{{staffId}}"
+              },
+              {
+                "key": "X-User-Id",
+                "value": "{{staffId}}"
+              },
+              {
+                "key": "X-User-UUID",
+                "value": "{{staffId}}"
+              },
+              {
+                "key": "X-User-Role",
+                "value": "SELLER"
+              }
+            ],
+            "url": {
+              "raw": "{{shop}}/api/v1/seller/shop/{{shopUuid}}/notices"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"기대: 200\", function () { pm.expect([200]).to.include(pm.response.code); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "멤버 (OWNER)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Account-Id",
+                "value": "{{ownerId}}"
+              },
+              {
+                "key": "X-User-Id",
+                "value": "{{ownerId}}"
+              },
+              {
+                "key": "X-User-UUID",
+                "value": "{{ownerId}}"
+              },
+              {
+                "key": "X-User-Role",
+                "value": "SELLER"
+              }
+            ],
+            "url": {
+              "raw": "{{shop}}/api/v1/seller/shop/{{shopUuid}}/members"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"기대: 200\", function () { pm.expect([200]).to.include(pm.response.code); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "멤버 (STAFF → 403 오너 전용)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Account-Id",
+                "value": "{{staffId}}"
+              },
+              {
+                "key": "X-User-Id",
+                "value": "{{staffId}}"
+              },
+              {
+                "key": "X-User-UUID",
+                "value": "{{staffId}}"
+              },
+              {
+                "key": "X-User-Role",
+                "value": "SELLER"
+              }
+            ],
+            "url": {
+              "raw": "{{shop}}/api/v1/seller/shop/{{shopUuid}}/members"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"기대: 403\", function () { pm.expect([403]).to.include(pm.response.code); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "헤더 없음 → 401",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{shop}}/api/v1/seller/shops"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"기대: 401\", function () { pm.expect([401]).to.include(pm.response.code); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "2. Shop 내부 API (서비스 간 호출용)",
+      "item": [
+        {
+          "name": "쇼핑몰 정보",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{shop}}/api/v1/internal/shops/{{shopUuid}}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"기대: 200\", function () { pm.expect([200]).to.include(pm.response.code); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "운영자 목록",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{shop}}/api/v1/internal/shops/{{shopUuid}}/operators"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"기대: 200\", function () { pm.expect([200]).to.include(pm.response.code); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "권한 OWNER",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{shop}}/api/v1/internal/shops/{{shopUuid}}/admins/{{ownerId}}/permissions"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"기대: 200\", function () { pm.expect([200]).to.include(pm.response.code); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "권한 STAFF",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{shop}}/api/v1/internal/shops/{{shopUuid}}/admins/{{staffId}}/permissions"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"기대: 200\", function () { pm.expect([200]).to.include(pm.response.code); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "권한 없음 → 403",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{shop}}/api/v1/internal/shops/{{shopUuid}}/admins/{{buyerId}}/permissions"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"기대: 403\", function () { pm.expect([403]).to.include(pm.response.code); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "없는 쇼핑몰 → 404",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{shop}}/api/v1/internal/shops/{{randomUuid}}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"기대: 404\", function () { pm.expect([404]).to.include(pm.response.code); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "3. Live",
+      "item": [
+        {
+          "name": "공개 목록 (현재 500)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{live}}/api/v1/lives?size=12"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"기대: 200\", function () { pm.expect([200]).to.include(pm.response.code); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "카테고리",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{live}}/api/v1/lives/categories"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"기대: 200\", function () { pm.expect([200]).to.include(pm.response.code); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "판매자 목록 (OWNER)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Account-Id",
+                "value": "{{ownerId}}"
+              },
+              {
+                "key": "X-User-Id",
+                "value": "{{ownerId}}"
+              },
+              {
+                "key": "X-User-UUID",
+                "value": "{{ownerId}}"
+              },
+              {
+                "key": "X-User-Role",
+                "value": "SELLER"
+              }
+            ],
+            "url": {
+              "raw": "{{live}}/api/v1/seller/shops/{{shopUuid}}/lives"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"기대: 200\", function () { pm.expect([200]).to.include(pm.response.code); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "판매자 상태별 개수 (OWNER)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Account-Id",
+                "value": "{{ownerId}}"
+              },
+              {
+                "key": "X-User-Id",
+                "value": "{{ownerId}}"
+              },
+              {
+                "key": "X-User-UUID",
+                "value": "{{ownerId}}"
+              },
+              {
+                "key": "X-User-Role",
+                "value": "SELLER"
+              }
+            ],
+            "url": {
+              "raw": "{{live}}/api/v1/seller/shops/{{shopUuid}}/lives/status-counts"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"기대: 200\", function () { pm.expect([200]).to.include(pm.response.code); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "판매자 목록 (구매자 → 403이어야 함)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Account-Id",
+                "value": "{{buyerId}}"
+              },
+              {
+                "key": "X-User-Id",
+                "value": "{{buyerId}}"
+              },
+              {
+                "key": "X-User-UUID",
+                "value": "{{buyerId}}"
+              },
+              {
+                "key": "X-User-Role",
+                "value": "MEMBER"
+              }
+            ],
+            "url": {
+              "raw": "{{live}}/api/v1/seller/shops/{{shopUuid}}/lives"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"기대: 403\", function () { pm.expect([403]).to.include(pm.response.code); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "판매자 목록 (다른 쇼핑몰 판매자 → 403이어야 함)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Account-Id",
+                "value": "{{otherSellerId}}"
+              },
+              {
+                "key": "X-User-Id",
+                "value": "{{otherSellerId}}"
+              },
+              {
+                "key": "X-User-UUID",
+                "value": "{{otherSellerId}}"
+              },
+              {
+                "key": "X-User-Role",
+                "value": "SELLER"
+              }
+            ],
+            "url": {
+              "raw": "{{live}}/api/v1/seller/shops/{{shopUuid}}/lives"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"기대: 403\", function () { pm.expect([403]).to.include(pm.response.code); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "4. Coupon",
+      "item": [
+        {
+          "name": "내 쿠폰 (구매자)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Account-Id",
+                "value": "{{buyerId}}"
+              },
+              {
+                "key": "X-User-Id",
+                "value": "{{buyerId}}"
+              },
+              {
+                "key": "X-User-UUID",
+                "value": "{{buyerId}}"
+              },
+              {
+                "key": "X-User-Role",
+                "value": "MEMBER"
+              }
+            ],
+            "url": {
+              "raw": "{{coupon}}/api/v1/coupons/me"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"기대: 200\", function () { pm.expect([200]).to.include(pm.response.code); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "쇼핑몰 쿠폰 (구매자)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Account-Id",
+                "value": "{{buyerId}}"
+              },
+              {
+                "key": "X-User-Id",
+                "value": "{{buyerId}}"
+              },
+              {
+                "key": "X-User-UUID",
+                "value": "{{buyerId}}"
+              },
+              {
+                "key": "X-User-Role",
+                "value": "MEMBER"
+              }
+            ],
+            "url": {
+              "raw": "{{coupon}}/api/v1/coupons/shops/{{shopUuid}}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"기대: 200\", function () { pm.expect([200]).to.include(pm.response.code); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "판매자 목록 (OWNER)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Account-Id",
+                "value": "{{ownerId}}"
+              },
+              {
+                "key": "X-User-Id",
+                "value": "{{ownerId}}"
+              },
+              {
+                "key": "X-User-UUID",
+                "value": "{{ownerId}}"
+              },
+              {
+                "key": "X-User-Role",
+                "value": "SELLER"
+              }
+            ],
+            "url": {
+              "raw": "{{coupon}}/api/v1/seller/coupons/shops/{{shopUuid}}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"기대: 200\", function () { pm.expect([200]).to.include(pm.response.code); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "판매자 목록 (STAFF)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Account-Id",
+                "value": "{{staffId}}"
+              },
+              {
+                "key": "X-User-Id",
+                "value": "{{staffId}}"
+              },
+              {
+                "key": "X-User-UUID",
+                "value": "{{staffId}}"
+              },
+              {
+                "key": "X-User-Role",
+                "value": "SELLER"
+              }
+            ],
+            "url": {
+              "raw": "{{coupon}}/api/v1/seller/coupons/shops/{{shopUuid}}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"기대: 200\", function () { pm.expect([200]).to.include(pm.response.code); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "판매자 상세 (OWNER, shopCouponId 변수 필요)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Account-Id",
+                "value": "{{ownerId}}"
+              },
+              {
+                "key": "X-User-Id",
+                "value": "{{ownerId}}"
+              },
+              {
+                "key": "X-User-UUID",
+                "value": "{{ownerId}}"
+              },
+              {
+                "key": "X-User-Role",
+                "value": "SELLER"
+              }
+            ],
+            "url": {
+              "raw": "{{coupon}}/api/v1/seller/coupons/shops/{{shopUuid}}/{{shopCouponId}}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"기대: 200\", function () { pm.expect([200]).to.include(pm.response.code); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "판매자 목록 (구매자 → 403)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Account-Id",
+                "value": "{{buyerId}}"
+              },
+              {
+                "key": "X-User-Id",
+                "value": "{{buyerId}}"
+              },
+              {
+                "key": "X-User-UUID",
+                "value": "{{buyerId}}"
+              },
+              {
+                "key": "X-User-Role",
+                "value": "MEMBER"
+              }
+            ],
+            "url": {
+              "raw": "{{coupon}}/api/v1/seller/coupons/shops/{{shopUuid}}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"기대: 403\", function () { pm.expect([403]).to.include(pm.response.code); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "판매자 목록 (다른 쇼핑몰 판매자 → 403이어야 함)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Account-Id",
+                "value": "{{otherSellerId}}"
+              },
+              {
+                "key": "X-User-Id",
+                "value": "{{otherSellerId}}"
+              },
+              {
+                "key": "X-User-UUID",
+                "value": "{{otherSellerId}}"
+              },
+              {
+                "key": "X-User-Role",
+                "value": "SELLER"
+              }
+            ],
+            "url": {
+              "raw": "{{coupon}}/api/v1/seller/coupons/shops/{{shopUuid}}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"기대: 403\", function () { pm.expect([403]).to.include(pm.response.code); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "5. Product",
+      "item": [
+        {
+          "name": "목록",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{product}}/api/v1/products?size=20"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"기대: 200\", function () { pm.expect([200]).to.include(pm.response.code); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "상세 (옵션·재고 포함)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{product}}/api/v1/products/{{productUuid}}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"기대: 200\", function () { pm.expect([200]).to.include(pm.response.code); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "판매자 목록 (현재 503: Shop 주소 미설정)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Account-Id",
+                "value": "{{ownerId}}"
+              },
+              {
+                "key": "X-User-Id",
+                "value": "{{ownerId}}"
+              },
+              {
+                "key": "X-User-UUID",
+                "value": "{{ownerId}}"
+              },
+              {
+                "key": "X-User-Role",
+                "value": "SELLER"
+              }
+            ],
+            "url": {
+              "raw": "{{product}}/api/v1/seller/shops/{{productShopUuid}}/products"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"기대: 200\", function () { pm.expect([200]).to.include(pm.response.code); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "6. Order",
+      "item": [
+        {
+          "name": "구매자 주문 목록",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Account-Id",
+                "value": "{{buyerId}}"
+              },
+              {
+                "key": "X-User-Id",
+                "value": "{{buyerId}}"
+              },
+              {
+                "key": "X-User-UUID",
+                "value": "{{buyerId}}"
+              },
+              {
+                "key": "X-User-Role",
+                "value": "MEMBER"
+              }
+            ],
+            "url": {
+              "raw": "{{order}}/api/v1/orders"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"기대: 200\", function () { pm.expect([200]).to.include(pm.response.code); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "구매자 주문 상세 (orderId 변수 필요)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Account-Id",
+                "value": "{{buyerId}}"
+              },
+              {
+                "key": "X-User-Id",
+                "value": "{{buyerId}}"
+              },
+              {
+                "key": "X-User-UUID",
+                "value": "{{buyerId}}"
+              },
+              {
+                "key": "X-User-Role",
+                "value": "MEMBER"
+              }
+            ],
+            "url": {
+              "raw": "{{order}}/api/v1/orders/{{orderId}}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"기대: 200\", function () { pm.expect([200]).to.include(pm.response.code); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "다른 사람 주문 상세 → 404",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Account-Id",
+                "value": "{{ownerId}}"
+              },
+              {
+                "key": "X-User-Id",
+                "value": "{{ownerId}}"
+              },
+              {
+                "key": "X-User-UUID",
+                "value": "{{ownerId}}"
+              },
+              {
+                "key": "X-User-Role",
+                "value": "MEMBER"
+              }
+            ],
+            "url": {
+              "raw": "{{order}}/api/v1/orders/{{orderId}}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"기대: 404\", function () { pm.expect([404]).to.include(pm.response.code); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "판매자 주문 목록 (OWNER)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Account-Id",
+                "value": "{{ownerId}}"
+              },
+              {
+                "key": "X-User-Id",
+                "value": "{{ownerId}}"
+              },
+              {
+                "key": "X-User-UUID",
+                "value": "{{ownerId}}"
+              },
+              {
+                "key": "X-User-Role",
+                "value": "SELLER"
+              }
+            ],
+            "url": {
+              "raw": "{{order}}/api/v1/seller/shops/{{shopUuid}}/orders"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"기대: 200\", function () { pm.expect([200]).to.include(pm.response.code); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "판매자 주문 목록 (다른 쇼핑몰 판매자 → 403)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Account-Id",
+                "value": "{{otherSellerId}}"
+              },
+              {
+                "key": "X-User-Id",
+                "value": "{{otherSellerId}}"
+              },
+              {
+                "key": "X-User-UUID",
+                "value": "{{otherSellerId}}"
+              },
+              {
+                "key": "X-User-Role",
+                "value": "SELLER"
+              }
+            ],
+            "url": {
+              "raw": "{{order}}/api/v1/seller/shops/{{shopUuid}}/orders"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"기대: 403\", function () { pm.expect([403]).to.include(pm.response.code); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "헤더 없음 → 401",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{order}}/api/v1/orders"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"기대: 401\", function () { pm.expect([401]).to.include(pm.response.code); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "7. Notification · User",
+      "item": [
+        {
+          "name": "알림 목록 (구매자)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Account-Id",
+                "value": "{{buyerId}}"
+              },
+              {
+                "key": "X-User-Id",
+                "value": "{{buyerId}}"
+              },
+              {
+                "key": "X-User-UUID",
+                "value": "{{buyerId}}"
+              },
+              {
+                "key": "X-User-Role",
+                "value": "MEMBER"
+              }
+            ],
+            "url": {
+              "raw": "{{notification}}/api/v1/notifications"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"기대: 200\", function () { pm.expect([200]).to.include(pm.response.code); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "알림 설정 (구매자)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Account-Id",
+                "value": "{{buyerId}}"
+              },
+              {
+                "key": "X-User-Id",
+                "value": "{{buyerId}}"
+              },
+              {
+                "key": "X-User-UUID",
+                "value": "{{buyerId}}"
+              },
+              {
+                "key": "X-User-Role",
+                "value": "MEMBER"
+              }
+            ],
+            "url": {
+              "raw": "{{notification}}/api/v1/notification-settings"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"기대: 200\", function () { pm.expect([200]).to.include(pm.response.code); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "내 프로필 (구매자)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Account-Id",
+                "value": "{{buyerId}}"
+              },
+              {
+                "key": "X-User-Id",
+                "value": "{{buyerId}}"
+              },
+              {
+                "key": "X-User-UUID",
+                "value": "{{buyerId}}"
+              },
+              {
+                "key": "X-User-Role",
+                "value": "MEMBER"
+              }
+            ],
+            "url": {
+              "raw": "{{user}}/api/v1/profiles/me"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"기대: 200\", function () { pm.expect([200]).to.include(pm.response.code); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "헤더 없음 → 401",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{notification}}/api/v1/notifications"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"기대: 401\", function () { pm.expect([401]).to.include(pm.response.code); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "8. Gateway 경유 (복구 후 확인용)",
+      "item": [
+        {
+          "name": "상품 목록",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{gateway}}/api/v1/products?size=1"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"기대: 200\", function () { pm.expect([200]).to.include(pm.response.code); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Shop 목록 (경로 미등록 404)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{gateway}}/api/v1/shop/list"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"기대: 200\", function () { pm.expect([200]).to.include(pm.response.code); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

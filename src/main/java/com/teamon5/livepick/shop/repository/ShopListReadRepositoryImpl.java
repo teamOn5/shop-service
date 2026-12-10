@@ -80,6 +80,17 @@ public class ShopListReadRepositoryImpl implements ShopListReadRepository {
         return OptionalLong.of(version.longValue());
     }
 
+    // [추가 2026-12-10] 식별자 충돌 확인 (Document로 바로 읽으므로 실제 저장 필드명 _id·shop_uuid 사용)
+    @Override
+    public boolean hasIdentityConflict(Long shopId, String shopUuid) {
+        Query query = Query.query(new Criteria().orOperator(
+                Criteria.where("_id").is(shopId).and("shop_uuid").ne(shopUuid),
+                Criteria.where("shop_uuid").is(shopUuid).and("_id").ne(shopId)
+        ));
+
+        return mongoTemplate.exists(query, ShopListRead.COLLECTION);
+    }
+
     // 추가: 삭제됐거나 MySQL에 없는 쇼핑몰의 문서 제거 (저장된 버전이 syncVersion 이하일 때만)
     @Override
     public boolean deleteByShopUuid(String shopUuid, long syncVersion) {

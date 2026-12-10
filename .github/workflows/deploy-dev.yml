@@ -4,7 +4,14 @@ name: Deploy (develop) with self hosted
 on:
   push:
     branches: [ develop ]
+  # [수정 2026-12-10] 기존 줄: "  workflow_dispatch:" (입력값 없음)
+  # 변경: 수동 실행 때만 고를 수 있는 Read DB 백필 선택지 추가 (기본값 false = 일반 배포와 같음)
   workflow_dispatch:
+    inputs:
+      run_read_db_backfill:
+        description: 'Read DB 백필 실행 (MySQL 쇼핑몰 → MongoDB shop_reads 채우기, 기존 문서는 삭제하지 않음)'
+        type: boolean
+        default: false
 
 env:
   SERVICE_NAME: shop-service
@@ -59,6 +66,11 @@ jobs:
           # [추가 2026-12-10] common-auth 내부 토큰 키 (Gateway·user-service와 같은 조직 Secret). 모드는 LOG 유지
           INTERNAL_TOKEN_SECRET: ${{ secrets.INTERNAL_TOKEN_SECRET }}
           COMMON_AUTH_INTERNAL_TOKEN_MODE: LOG
+          # [추가 2026-12-10] Read DB 백필: 수동 실행에서 run_read_db_backfill=true를 고른 경우에만 true
+          #   push(일반 배포)에서는 항상 false → 자동 실행되지 않음
+          SHOP_READ_DB_BACKFILL_ENABLED: ${{ github.event_name == 'workflow_dispatch' && inputs.run_read_db_backfill && 'true' || 'false' }}
+          # 고아 문서 제거는 DEV에서 항상 끔 → 기존 shop_reads 문서를 절대 지우지 않음
+          SHOP_READ_DB_BACKFILL_REMOVE_ORPHANS: 'false'
         run: |
           docker rm -f app-shop-service-dev 2>$null
 

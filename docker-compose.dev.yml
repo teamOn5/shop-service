@@ -60,6 +60,15 @@ services:
       - INTERNAL_TOKEN_SECRET=${INTERNAL_TOKEN_SECRET:-}
       - COMMON_AUTH_INTERNAL_TOKEN_MODE=${COMMON_AUTH_INTERNAL_TOKEN_MODE:-LOG}
 
+      # [추가 2026-12-10] Read DB 백필 (기존 줄 변경 없음, 새로 추가)
+      # 이유: 더미데이터가 MySQL에 직접 들어가 이벤트가 없었음 → MongoDB shop_reads가 비어 쇼핑몰 목록 0건
+      # 방식: 두 값 모두 기본 false. deploy-dev.yml 수동 실행에서 "백필 실행"을 고른 그 한 번만 ENABLED=true
+      #       REMOVE_ORPHANS=false → MySQL 쇼핑몰을 채우기만 하고 기존 shop_reads 문서는 지우지 않음
+      # 주의: restart: always라 컨테이너가 재시작되면 마지막 배포 값으로 다시 실행됨 (채우기만 하므로 결과는 같음)
+      #       다음 일반 배포(push)에서 자동으로 false로 돌아감
+      - SHOP_READ_DB_BACKFILL_ENABLED=${SHOP_READ_DB_BACKFILL_ENABLED:-false}
+      - SHOP_READ_DB_BACKFILL_REMOVE_ORPHANS=${SHOP_READ_DB_BACKFILL_REMOVE_ORPHANS:-false}
+
     # [추가 2026-12-10] AWS 자격 증명 파일 (live-service와 같은 방식, 읽기 전용)
     volumes:
       - ${USERPROFILE}/.aws/config:/root/.aws/config:ro

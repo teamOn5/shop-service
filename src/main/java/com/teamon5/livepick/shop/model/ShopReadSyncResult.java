@@ -11,5 +11,8 @@ public enum ShopReadSyncResult {
     // 삭제된 쇼핑몰이고 Read DB에도 지울 문서가 없음
     DELETED_SKIPPED,
     // 추가: MySQL에 없거나 삭제된 쇼핑몰이라 Read DB 문서를 제거함
-    REMOVED
+    REMOVED,
+    // [추가 2026-12-10] Read DB에 같은 _id(쇼핑몰 ID)인데 shop_uuid가 다른 문서, 또는 같은 shop_uuid인데 _id가 다른 문서가 있음
+    // → 다른 쇼핑몰(다른 환경) 문서일 수 있어 덮어쓰지 않고 건너뜀 (일반 건너뛰기·실패와 구분)
+    IDENTITY_CONFLICT_SKIPPED
 }
