@@ -10,9 +10,6 @@ import com.teamon5.livepick.shop.dto.response.ShopNoticeResponse;
 import com.teamon5.livepick.shop.model.ShopAdminRole;
 import com.teamon5.livepick.shop.service.ShopAdminService;
 import com.teamon5.livepick.shop.service.ShopNoticeService;
-import jakarta.validation.Valid;
-import jakarta.validation.constraints.Max;
-import jakarta.validation.constraints.Min;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.web.PagedModel;
 import org.springframework.http.ResponseEntity;
@@ -46,10 +43,9 @@ public class SellerShopNoticeController implements SellerShopNoticeControllerDoc
     public ResponseEntity<ApiResponse<SellerResponse<PagedModel<ShopNoticeResponse>>>> getNotices(
             @PathVariable String shopUuid,
             @RequestHeader(ACCOUNT_ID_HEADER) String userUuid,
-            @RequestParam(defaultValue = "0") @Min(value = 0, message = "페이지 번호는 0 이상이어야 합니다.") int page,
-            @RequestParam(defaultValue = "20")
-            @Min(value = 1, message = "페이지 크기는 1 이상이어야 합니다.")
-            @Max(value = 100, message = "페이지 크기는 100 이하여야 합니다.") int size
+            // [수정 2026-12-10] 페이지 검증(@Min/@Max)은 Docs 인터페이스에만 선언 (Controller에도 두면 HV000151로 500)
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size
     ) {
         ShopAdminRole sellerRole = shopAdminService.getSellerRole(shopUuid, userUuid);
 
@@ -62,7 +58,8 @@ public class SellerShopNoticeController implements SellerShopNoticeControllerDoc
     public ResponseEntity<ApiResponse<SellerResponse<ShopNoticeResponse>>> createNotice(
             @PathVariable String shopUuid,
             @RequestHeader(ACCOUNT_ID_HEADER) String userUuid,
-            @Valid @RequestBody ShopNoticeCreateRequest request
+            // [수정 2026-12-10] @Valid는 Docs 인터페이스에만 선언 (같은 클래스에 메서드 검증이 있으면 HV000151로 500)
+            @RequestBody ShopNoticeCreateRequest request
     ) {
         ShopAdminRole sellerRole = shopAdminService.getSellerRole(shopUuid, userUuid);
 
@@ -87,7 +84,8 @@ public class SellerShopNoticeController implements SellerShopNoticeControllerDoc
             @PathVariable String shopUuid,
             @PathVariable String noticeUuid,
             @RequestHeader(ACCOUNT_ID_HEADER) String userUuid,
-            @Valid @RequestBody ShopNoticeUpdateRequest request
+            // [수정 2026-12-10] @Valid는 Docs 인터페이스에만 선언 (같은 클래스에 메서드 검증이 있으면 HV000151로 500)
+            @RequestBody ShopNoticeUpdateRequest request
     ) {
         ShopAdminRole sellerRole = shopAdminService.getSellerRole(shopUuid, userUuid);
 

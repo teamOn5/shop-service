@@ -1,5 +1,8 @@
 package com.teamon5.livepick.shop.controller.docs;
 
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
 import com.msa.common.web.response.ApiResponse;
 import com.teamon5.livepick.shop.dto.request.ShopBusinessInfoUpdateRequest;
 import com.teamon5.livepick.shop.dto.request.ShopCustomerServiceUpdateRequest;
@@ -83,7 +86,7 @@ public interface SellerShopControllerDocs {
             @Parameter(name = ACCOUNT_ID_HEADER, in = ParameterIn.HEADER, required = true, description = ACCOUNT_ID_DESC) String userUuid,
             @io.swagger.v3.oas.annotations.parameters.RequestBody(content = @Content(examples = @ExampleObject(value = """
                     {"shopName":"모노아카이브","shopDescription":"빈티지 소품 편집숍","shopUrl":"mono-archive","logoMediaId":"m-123"}""")))
-            ShopUpdateRequest request);
+            @Valid ShopUpdateRequest request);
 
     @Operation(summary = "영업 상태 변경",
             description = "영업(ACTIVE)과 휴업(INACTIVE) 사이에서만 바꿀 수 있습니다. 승인 대기·정지 중에는 바꿀 수 없습니다." + SELLER_AUTH)
@@ -97,7 +100,7 @@ public interface SellerShopControllerDocs {
             @Parameter(description = SHOP_UUID_DESC) String shopUuid,
             @Parameter(name = ACCOUNT_ID_HEADER, in = ParameterIn.HEADER, required = true, description = ACCOUNT_ID_DESC) String userUuid,
             @io.swagger.v3.oas.annotations.parameters.RequestBody(content = @Content(examples = @ExampleObject(value = "{\"shopStatus\":\"INACTIVE\"}")))
-            ShopOperatingStatusRequest request);
+            @Valid ShopOperatingStatusRequest request);
 
     @Operation(summary = "사업자 정보 조회", description = "사업자 정보와 인증 상태(심사 중 PENDING, 인증 완료 VERIFIED, 반려 REJECTED), 반려 사유를 조회합니다." + SELLER_AUTH)
     @ApiResponses({
@@ -119,7 +122,7 @@ public interface SellerShopControllerDocs {
     ResponseEntity<ApiResponse<SellerResponse<ShopBusinessInfoResponse>>> updateBusinessInfo(
             @Parameter(description = SHOP_UUID_DESC) String shopUuid,
             @Parameter(name = ACCOUNT_ID_HEADER, in = ParameterIn.HEADER, required = true, description = ACCOUNT_ID_DESC) String userUuid,
-            ShopBusinessInfoUpdateRequest request);
+            @Valid ShopBusinessInfoUpdateRequest request);
 
     @Operation(summary = "사업자 정보 인증 요청", description = "관리자에게 사업자 인증을 요청합니다. 요청 후 상태는 심사 중(PENDING)이 되고, 관리자가 승인하거나 반려합니다." + SELLER_AUTH)
     @ApiResponses({
@@ -152,7 +155,7 @@ public interface SellerShopControllerDocs {
     ResponseEntity<ApiResponse<SellerResponse<ShopCustomerServiceResponse>>> updateCustomerService(
             @Parameter(description = SHOP_UUID_DESC) String shopUuid,
             @Parameter(name = ACCOUNT_ID_HEADER, in = ParameterIn.HEADER, required = true, description = ACCOUNT_ID_DESC) String userUuid,
-            ShopCustomerServiceUpdateRequest request);
+            @Valid ShopCustomerServiceUpdateRequest request);
 
     @Operation(summary = "구독자 목록 조회", description = "내 쇼핑몰을 구독한 회원을 최근 구독순으로 조회합니다." + SELLER_AUTH)
     @ApiResponses({
@@ -163,6 +166,9 @@ public interface SellerShopControllerDocs {
     ResponseEntity<ApiResponse<SellerResponse<PagedModel<ShopSubscriberResponse>>>> getSubscribers(
             @Parameter(description = SHOP_UUID_DESC) String shopUuid,
             @Parameter(name = ACCOUNT_ID_HEADER, in = ParameterIn.HEADER, required = true, description = ACCOUNT_ID_DESC) String userUuid,
-            @Parameter(description = PAGE_DESC) int page,
-            @Parameter(description = SIZE_DESC) int size);
+            // [수정 2026-12-10] 페이지 검증은 여기 한 곳에만 선언 (구현 Controller에 다시 쓰면 HV000151)
+            @Parameter(description = PAGE_DESC) @Min(value = 0, message = "페이지 번호는 0 이상이어야 합니다.") int page,
+            @Parameter(description = SIZE_DESC)
+            @Min(value = 1, message = "페이지 크기는 1 이상이어야 합니다.")
+            @Max(value = 100, message = "페이지 크기는 100 이하여야 합니다.") int size);
 }

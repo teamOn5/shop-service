@@ -1,5 +1,7 @@
 package com.teamon5.livepick.shop.controller.docs;
 
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
 import com.msa.common.web.response.ApiResponse;
 import com.teamon5.livepick.shop.dto.response.ShopNoticeResponse;
 import com.teamon5.livepick.shop.dto.response.ShopPublicBusinessInfoResponse;
@@ -47,8 +49,11 @@ public interface UserShopControllerDocs {
     })
     ResponseEntity<ApiResponse<PagedModel<ShopNoticeResponse>>> getNotices(
             @Parameter(description = SHOP_UUID_DESC) String shopUuid,
-            @Parameter(description = PAGE_DESC) int page,
-            @Parameter(description = SIZE_DESC) int size);
+            // [수정 2026-12-10] 페이지 검증은 여기 한 곳에만 선언 (구현 Controller에 다시 쓰면 HV000151)
+            @Parameter(description = PAGE_DESC) @Min(value = 0, message = "페이지 번호는 0 이상이어야 합니다.") int page,
+            @Parameter(description = SIZE_DESC)
+            @Min(value = 1, message = "페이지 크기는 1 이상이어야 합니다.")
+            @Max(value = 100, message = "페이지 크기는 100 이하여야 합니다.") int size);
 
     @Operation(summary = "공지 상세 조회", description = "공지 한 건을 조회합니다." + PUBLIC_AUTH)
     @ApiResponses({

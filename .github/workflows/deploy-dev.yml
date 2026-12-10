@@ -53,6 +53,12 @@ jobs:
           # SPRING_MONGODB_URI: ${{ secrets.SPRING_MONGODB_URI }}
           # 이유: 등록된 Secret은 SPRING_DATA_MONGODB_URI (#45, live-service와 동일). 없는 Secret을 읽어 빈 값 → compose 실패
           SPRING_DATA_MONGODB_URI: ${{ secrets.SPRING_DATA_MONGODB_URI }}
+          # [추가 2026-12-10] S3 버킷·리전 (live-service deploy-dev.yml과 같은 Secret 이름). 비어 있으면 compose 기본값 사용
+          AWS_S3_BUCKET: ${{ secrets.AWS_S3_BUCKET }}
+          AWS_S3_REGION: ${{ secrets.AWS_S3_REGION }}
+          # [추가 2026-12-10] common-auth 내부 토큰 키 (Gateway·user-service와 같은 조직 Secret). 모드는 LOG 유지
+          INTERNAL_TOKEN_SECRET: ${{ secrets.INTERNAL_TOKEN_SECRET }}
+          COMMON_AUTH_INTERNAL_TOKEN_MODE: LOG
         run: |
           docker rm -f app-shop-service-dev 2>$null
 

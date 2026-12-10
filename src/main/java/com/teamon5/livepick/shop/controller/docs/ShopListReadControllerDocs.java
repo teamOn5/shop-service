@@ -1,5 +1,7 @@
 package com.teamon5.livepick.shop.controller.docs;
 
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
 import com.msa.common.web.response.ApiResponse;
 import com.teamon5.livepick.shop.dto.response.ShopListReadResponse;
 import com.teamon5.livepick.shop.model.ShopStatus;
@@ -28,8 +30,11 @@ public interface ShopListReadControllerDocs {
     })
     ResponseEntity<ApiResponse<PagedModel<ShopListReadResponse>>> getShopListReads(
             @Parameter(description = "상태로 거르기 (영업 ACTIVE, 휴업 INACTIVE, 안 보내도 됨)") ShopStatus shopStatus,
-            @Parameter(description = PAGE_DESC) int page,
-            @Parameter(description = SIZE_DESC) int size);
+            // [수정 2026-12-10] 페이지 검증은 여기 한 곳에만 선언 (구현 Controller에 다시 쓰면 HV000151)
+            @Parameter(description = PAGE_DESC) @Min(value = 0, message = "페이지 번호는 0 이상이어야 합니다.") int page,
+            @Parameter(description = SIZE_DESC)
+            @Min(value = 1, message = "페이지 크기는 1 이상이어야 합니다.")
+            @Max(value = 100, message = "페이지 크기는 100 이하여야 합니다.") int size);
 
     @Operation(summary = "쇼핑몰 카드 상세 조회", description = "쇼핑몰 목록에 보이는 쇼핑몰 한 개의 정보를 조회합니다." + PUBLIC_AUTH)
     @ApiResponses({
