@@ -25,7 +25,7 @@ public class ShopListReadModel {
     private String bannerKey;
     private List<String> categoryList;
     private Long productCount;
-    private Long likeCount;
+    // [삭제 2026-12-10] likeCount 제거: 쇼핑몰 좋아요 기능 없음
     private Long subscriberCount;
     private LocalDateTime updatedAt;
 
@@ -53,10 +53,6 @@ public class ShopListReadModel {
 
         if (productCount == null) {
             productCount = 0L;
-        }
-
-        if (likeCount == null) {
-            likeCount = 0L;
         }
 
         if (subscriberCount == null) {

@@ -174,7 +174,7 @@ Shop → 다른 서비스 호출: **없음**. 쿠폰·상품·카테고리는 �
 | `subscriber_count` | Long | shop_subscription 집계 | |
 | `updated_at` | Date | shop.updated_at | 목록 정렬 |
 | `sync_version` | Long | 최신 shop_outbox.outbox_id | 오래된 갱신 차단 |
-| `category_list`, `product_count`, `like_count` | List/Long | **다른 서비스 — 갱신 경로 없음** | 항상 `[]`, `0`, `0` |
+| `category_list`, `product_count` | List/Long | **다른 서비스 — 갱신 경로 없음** | 항상 `[]`, `0` (`like_count`는 2026-12-10 제거) |
 
 ### 6-2. 문제·제안
 1. **인덱스 없음**: `spring.data.mongodb.auto-index-creation` 꺼짐, `@Indexed` 없음. 제안 (기존 데이터 영향 없음, 추가만):
@@ -184,7 +184,7 @@ Shop → 다른 서비스 호출: **없음**. 쿠폰·상품·카테고리는 �
 2. **연관 정보(상품 수·카테고리·좋아요)**: 공급 이벤트가 없다. 제안 순서
    - product-service가 `product.events` 발행(ProductCreated에 shopUuid·categoryUuid 있음). **ProductDeleted·SoldOut에는 shopUuid 없음** → product 담당에게 shopUuid 추가 요청(common-event 변경) 또는 shop이 productUuid→shopUuid 보조 컬렉션 유지.
    - shop이 `product.events` 수신 → `product_count` `$inc`, `category_list` `$addToSet`. 중복 방지를 위해 `processed_event`(eventId unique) 보조 컬렉션 필요(새 컬렉션 추가, 기존 데이터 변경 없음).
-   - 좋아요: 담당 서비스 없음 → 보류.
+   - 좋아요: 담당 서비스 없음 → 2026-12-10 제거 (쇼핑몰 좋아요 기능 없음).
 3. 기존 데이터: 삭제·구조 변경 없이 위 필드는 이미 있으므로 값만 채워진다. 재동기화는 기존 백필(`SHOP_READDB_BACKFILL_ENABLED`)로 shop 소유 필드만 다시 채운다. 상품 수 등은 product 쪽 백필 이벤트나 일괄 집계 API가 필요하다.
 
 ---
@@ -229,7 +229,7 @@ Shop → 다른 서비스 호출: **없음**. 쿠폰·상품·카테고리는 �
 ### 10-2. 아직 연동 안 됨
 - Gateway 경유 접근 전부(라우트 없음), 비로그인 매장 조회
 - 다른 서비스 → shop 권한 조회(엔드포인트 미배포), STAFF 역할
-- Read DB의 상품 수·카테고리·좋아요, 다른 서비스의 shop 이벤트 수신(live 정지 반영 등)
+- Read DB의 상품 수·카테고리(좋아요는 2026-12-10 제거), 다른 서비스의 shop 이벤트 수신(live 정지 반영 등)
 - dev Kafka·S3, prod Mongo·S3·포트
 - Swagger 문서, 내부 API 인증(내부 토큰)
 

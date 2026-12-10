@@ -16,7 +16,6 @@ public record ShopListReadResponse(
         String bannerUrl,
         List<String> categoryList,
         Long productCount,
-        Long likeCount,
         Long subscriberCount,
         LocalDateTime updatedAt
 ) {
@@ -33,7 +32,6 @@ public record ShopListReadResponse(
                 bannerUrl,
                 shopListReadModel.getCategoryList(),
                 shopListReadModel.getProductCount(),
-                shopListReadModel.getLikeCount(),
                 shopListReadModel.getSubscriberCount(),
                 shopListReadModel.getUpdatedAt()
         );

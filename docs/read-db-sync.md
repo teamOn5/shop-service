@@ -23,7 +23,7 @@
 | 구분 | 필드 | 처리 |
 |---|---|---|
 | shop-service (MySQL 원본) | `shop_uuid`, `shop_name`, `shop_description`, `shop_status`, `logo_key`, `banner_key`, `subscriber_count`, `updated_at`, `sync_version` | 동기화할 때마다 `$set` |
-| 다른 서비스 | `category_list`, `product_count`, `like_count` | 문서를 처음 만들 때만 `$setOnInsert` 초기값(`[]`, `0`, `0`), 이후 변경하지 않음 |
+| 다른 서비스 | `category_list`, `product_count` | 문서를 처음 만들 때만 `$setOnInsert` 초기값(`[]`, `0`) (`like_count`는 2026-12-10 제거: 쇼핑몰 좋아요 기능 없음), 이후 변경하지 않음 |
 
 - `updated_at`: MySQL `Shop.updatedAt` (쇼핑몰 정보가 실제로 바뀐 시각). 구독자 수만 바뀌어서는 목록 정렬 순서가 바뀌지 않는다.
 - `sync_version`: MySQL `shop_outbox`의 해당 쇼핑몰 최신 `outbox_id`.
@@ -60,7 +60,7 @@
 
 ### 주의사항
 
-- 다시 실행해도 안전하다. shop-service 소유 필드만 갱신되고 `category_list`, `product_count`, `like_count`는 바뀌지 않는다.
+- 다시 실행해도 안전하다. shop-service 소유 필드만 갱신되고 `category_list`, `product_count`는 바뀌지 않는다.
 - 서버 시작 과정에서 실행되므로 쇼핑몰이 많으면 시작이 늦어질 수 있다. 헬스 체크 대기 시간을 고려한다.
 - 여러 서버에서 동시에 켜도 결과는 같지만 같은 작업을 여러 번 하게 되므로 서버 한 대에서만 켜는 것을 권장한다.
 - 백필 중에 들어온 이벤트와 겹쳐도 `sync_version` 비교로 최신 값이 유지된다.

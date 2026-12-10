@@ -162,6 +162,27 @@ class ShopReadDbRemovalMongoIT {
                 .countDocuments(new Document("shop_uuid", shop.getShopUuid()))).isEqualTo(1);
     }
 
+    // [추가 2026-12-10] 쇼핑몰 좋아요 기능 제거: 새 문서에 like_count를 만들지 않고, 예전 문서에 남은 like_count가 있어도 읽기·동기화가 깨지지 않는지 확인
+    @Test
+    void 쇼핑몰_좋아요_수_like_count는_새로_만들지_않고_예전_문서에_남아_있어도_읽을_수_있다() {
+        ShopModel shop = activeShop();
+        assertThat(shopReadSyncService.syncShop(shop.getShopUuid())).isEqualTo(ShopReadSyncResult.SYNCED);
+
+        Document created = mongoTemplate.getCollection(ShopListRead.COLLECTION)
+                .find(new Document("_id", shop.getShopId())).first();
+        assertThat(created).doesNotContainKey("like_count").doesNotContainKey("likeCount");
+        // 다른 서비스 몫 초기값은 그대로 만든다
+        assertThat(created).containsKeys("product_count", "category_list");
+
+        // DEV에 남아 있는 예전 문서처럼 like_count가 있는 상태
+        mongoTemplate.getCollection(ShopListRead.COLLECTION).updateOne(
+                new Document("_id", shop.getShopId()), new Document("$set", new Document("like_count", 0L)));
+
+        assertThat(shopListReadRepository.findByShopUuid(shop.getShopUuid())).isPresent();
+        assertThat(shopReadSyncService.syncShop(shop.getShopUuid())).isNotNull();
+        assertThat(shopListReadRepository.findByShopUuid(shop.getShopUuid())).isPresent();
+    }
+
     private ShopModel activeShop() {
         String suffix = UUID.randomUUID().toString().substring(0, 8);
         ShopModel shop = shopRepository.save(ShopModel.create(

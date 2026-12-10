@@ -102,7 +102,7 @@ DB 컬럼(`shop_admin.user_uuid` 등)은 그대로. 컬럼 값이 원래 JWT sub
 1. 모든 API는 `GATEWAY_ORIGIN`으로 호출 (개별 서비스 포트 직접 호출 코드는 없음 [확인]). `AUTH_SERVICE_URL`도 Gateway 주소로 통일 권장.
 2. 신원 헤더 직접 전송 삭제: `service/shop/subscription/shopSubscriptionApi.ts`(`X-User-UUID`), `service/coupon/shop/shopCouponApi.ts`(`X-User-Id`). Authorization만 보내면 Gateway가 넣어 줌.
 3. 셀러 응답은 `data.sellerRole`(OWNER/STAFF)로 화면 구분. OWNER 전용 메뉴: 구성원 목록, 초대코드, 직원 삭제.
-4. 쇼핑몰 목록·상세(`/api/v1/shop/list/**`)의 `productCount`·`categoryList`·`likeCount`는 공급 서비스가 없어 0·빈 목록 → 화면에서 숨기거나 "준비 중" 처리.
+4. 쇼핑몰 목록·상세(`/api/v1/shop/list/**`)의 `productCount`·`categoryList`는 공급 서비스가 없어 0·빈 목록 (`likeCount`는 2026-12-10 응답에서 제거: 쇼핑몰 좋아요 기능 없음) → 화면에서 숨기거나 "준비 중" 처리.
 5. 쿠폰·상품 셀러 경로는 각 서비스 실제 경로 기준으로 맞추기 (Gateway 라우트 반영 후).
 
 ## 6. coupon-service / common-module (로컬 작업본, 별도 저장소)
@@ -121,7 +121,7 @@ DB 컬럼(`shop_admin.user_uuid` 등)은 그대로. 컬럼 값이 원래 JWT sub
 - 생성 시점: 서버 시작 시 자동. 이미 있으면 그대로, 실패(중복·연결 불가)하면 경고 로그만 남기고 서버는 정상 시작. `SHOP_READDB_INDEX_ENABLED=false`로 끌 수 있음.
 - 로컬 `shop_read_db.shop_list_read` 확인 결과 [테스트, 읽기 전용]: 문서 5개, `shop_uuid` 중복 0, `sync_version`·`logo_key` 없는 **예전 구조 문서 5/5** (`logo_url`, `banner_url`, `_class` 필드). → 백필 1회로 shop 소유 필드가 채워짐 (예전 필드는 남지만 읽지 않음, 삭제하지 않음).
 - **dev DB 이름 변경 주의**: dev는 지금까지 URI 기본값 `shop_db`를 썼음. 이제 `shop_read_db`를 씀 → 배포 후 `SHOP_READDB_BACKFILL_ENABLED=true`로 한 번 재시작해 채우고 다시 끔. 기존 `shop_db` Mongo DB는 지우지 않음 (Read DB는 MySQL에서 언제든 다시 만들 수 있음).
-- 연관 정보(상품 수·카테고리·좋아요): 공급 이벤트가 없어 이번에 수신 코드를 만들지 않음 (3-5 참고).
+- 연관 정보(상품 수·카테고리, 좋아요는 2026-12-10 제거): 공급 이벤트가 없어 이번에 수신 코드를 만들지 않음 (3-5 참고).
 
 ## 8. Common Event·Kafka
 | 토픽 | 발행 | 수신 |
