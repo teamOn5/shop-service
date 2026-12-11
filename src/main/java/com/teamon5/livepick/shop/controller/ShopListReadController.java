@@ -27,11 +27,13 @@ public class ShopListReadController implements ShopListReadControllerDocs {
     @GetMapping
     public ResponseEntity<ApiResponse<PagedModel<ShopListReadResponse>>> getShopListReads(
             @RequestParam(required = false) ShopStatus shopStatus,
+            // [추가 2026-12-11] 쇼핑몰 이름·설명 검색어 (없거나 빈 값이면 전체)
+            @RequestParam(required = false) String keyword,
             // [수정 2026-12-10] 페이지 검증(@Min/@Max)은 Docs 인터페이스에만 선언 (Controller에도 두면 HV000151로 500)
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size
     ) {
-        return ApiResponses.ok(new PagedModel<>(shopListReadService.getShopListReads(shopStatus, page, size)));
+        return ApiResponses.ok(new PagedModel<>(shopListReadService.getShopListReads(shopStatus, keyword, page, size)));
     }
 
     // 쇼핑몰 상세 조회

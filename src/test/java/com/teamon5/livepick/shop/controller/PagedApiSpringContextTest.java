@@ -68,7 +68,7 @@ class PagedApiSpringContextTest {
         shopUuid = shop.getShopUuid();
         owner = UUID.randomUUID().toString();
         shopAdminRepository.save(ShopAdminModel.createOwner(shop.getShopId(), owner));
-        when(shopListReadService.getShopListReads(any(), anyInt(), anyInt())).thenReturn(Page.empty());
+        when(shopListReadService.getShopListReads(any(), any(), anyInt(), anyInt())).thenReturn(Page.empty());
     }
 
     @Test
