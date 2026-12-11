@@ -11,5 +11,5 @@ public interface ShopListReadService {
 
     ShopListReadResponse getShopListRead(String shopUuid);
 
-    Page<ShopListReadResponse> getShopListReads(ShopStatus shopStatus, int page, int size);
+    Page<ShopListReadResponse> getShopListReads(ShopStatus shopStatus, String keyword, int page, int size);
 }

@@ -79,6 +79,41 @@ class SellerAccountPermissionTest {
         shopAdminRepository.save(ShopAdminModel.createOwner(otherShop.getShopId(), otherShopOwner));
     }
 
+    // [추가 2026-12-11] product-service 호출 형태 (X-User-UUID만 전달)
+    @Test
+    void X_User_UUID만_보내도_쇼핑몰_조회는_된다() throws Exception {
+        mockMvc.perform(get("/api/v1/seller/shop/{shopUuid}", shopUuid).header("X-User-UUID", owner))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.sellerRole").value("OWNER"))
+                .andExpect(jsonPath("$.data.data.shopUuid").value(shopUuid));
+    }
+
+    @Test
+    void X_User_UUID로도_다른_쇼핑몰_주인은_조회할_수_없다() throws Exception {
+        mockMvc.perform(get("/api/v1/seller/shop/{shopUuid}", shopUuid).header("X-User-UUID", otherShopOwner))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void 두_헤더가_다르면_X_Account_Id를_따른다() throws Exception {
+        mockMvc.perform(get("/api/v1/seller/shop/{shopUuid}", shopUuid)
+                        .header(ACCOUNT_ID, otherShopOwner)
+                        .header("X-User-UUID", owner))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void 계정_헤더가_하나도_없으면_기존처럼_401이다() throws Exception {
+        mockMvc.perform(get("/api/v1/seller/shop/{shopUuid}", shopUuid))
+                .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void X_User_UUID만으로는_다른_판매자_API를_쓸_수_없다() throws Exception {
+        mockMvc.perform(get("/api/v1/seller/shop/{shopUuid}/dashboard", shopUuid).header("X-User-UUID", owner))
+                .andExpect(status().isUnauthorized());
+    }
+
     @Test
     void OWNER는_쇼핑몰을_조회하고_sellerRole이_OWNER로_내려간다() throws Exception {
         mockMvc.perform(get("/api/v1/seller/shop/{shopUuid}", shopUuid).header(ACCOUNT_ID, owner))
@@ -138,13 +173,8 @@ class SellerAccountPermissionTest {
                 .andExpect(jsonPath("$.code").value("COMMON4010"));
     }
 
-    @Test
-    void 예전_X_User_UUID만_보내면_401() throws Exception {
-        mockMvc.perform(get("/api/v1/seller/shop/{shopUuid}", shopUuid).header("X-User-UUID", owner))
-                .andExpect(status().isUnauthorized())
-                .andExpect(jsonPath("$.code").value("COMMON4010"));
-    }
-
+    // [수정 2026-12-11] 기존: 예전_X_User_UUID만_보내면_401 (쇼핑몰 조회)
+    // 변경: product-service 호환을 위해 이 조회만 X-User-UUID를 받음 → X_User_UUID만_보내도_쇼핑몰_조회는_된다
     @Test
     void 예전_X_User_UUID만_보내면_내_쇼핑몰_목록도_401() throws Exception {
         mockMvc.perform(get("/api/v1/seller/shops").header("X-User-UUID", owner))

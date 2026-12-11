@@ -7,6 +7,7 @@ import com.teamon5.livepick.shop.model.ShopStatus;
 import lombok.RequiredArgsConstructor;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.mongodb.core.MongoTemplate;
@@ -18,6 +19,8 @@ import org.springframework.stereotype.Repository;
 import org.bson.Document;
 
 import java.util.List;
+import java.util.regex.Pattern;
+import java.util.Collection;
 import java.util.Optional;
 import java.util.OptionalLong;
 
@@ -172,7 +175,7 @@ public class ShopListReadRepositoryImpl implements ShopListReadRepository {
     // 쇼핑몰 목록 조회 (최근 갱신순)
     // 수정: 운영 상태가 없으면 전체가 아니라 사용자에게 보여줄 영업·휴업 쇼핑몰만 조회
     @Override
-    public Page<ShopListReadModel> findAll(ShopStatus shopStatus, int page, int size) {
+    public Page<ShopListReadModel> findAll(ShopStatus shopStatus, String keyword, int page, int size) {
         // 갱신 일시가 같을 때도 페이지 간 순서가 바뀌지 않도록 쇼핑몰 ID를 보조 정렬 기준으로 추가
         Sort sort = Sort.by(
                 Sort.Order.desc("updatedAt"),
@@ -181,10 +184,33 @@ public class ShopListReadRepositoryImpl implements ShopListReadRepository {
 
         PageRequest pageRequest = PageRequest.of(page, size, sort);
 
+        // [추가 2026-12-11] 검색어가 있으면 이름·설명 부분 일치 조건을 더해 조회
+        if (keyword != null) {
+            return search(shopStatus, keyword, pageRequest);
+        }
+
         Page<ShopListRead> shopListReads = shopStatus == null
                 ? shopListReadMongoRepository.findByShopStatusIn(ShopStatus.VISIBLE_TO_USER, pageRequest)
                 : shopListReadMongoRepository.findByShopStatus(shopStatus, pageRequest);
 
         return shopListReads.map(ShopListRead::toModel);
+    }
+
+    // [추가 2026-12-11] 검색어는 정규식 기호가 아니라 글자 그대로 찾음 (Pattern.quote)
+    private Page<ShopListReadModel> search(ShopStatus shopStatus, String keyword, PageRequest pageRequest) {
+        Pattern pattern = Pattern.compile(Pattern.quote(keyword), Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE);
+        Collection<ShopStatus> statuses = shopStatus == null ? ShopStatus.VISIBLE_TO_USER : List.of(shopStatus);
+
+        Query query = Query.query(Criteria.where("shopStatus").in(statuses)
+                .orOperator(
+                        Criteria.where("shopName").regex(pattern),
+                        Criteria.where("shopDescription").regex(pattern)
+                ));
+        long total = mongoTemplate.count(query, ShopListRead.class);
+        List<ShopListReadModel> content = mongoTemplate.find(query.with(pageRequest), ShopListRead.class).stream()
+                .map(ShopListRead::toModel)
+                .toList();
+
+        return new PageImpl<>(content, pageRequest, total);
     }
 }

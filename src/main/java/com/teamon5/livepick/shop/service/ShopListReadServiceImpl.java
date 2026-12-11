@@ -40,7 +40,7 @@ public class ShopListReadServiceImpl implements ShopListReadService {
 
     // 쇼핑몰 목록 조회 (페이지는 0부터, 운영 상태가 없으면 영업·휴업 쇼핑몰 전체 조회)
     @Override
-    public Page<ShopListReadResponse> getShopListReads(ShopStatus shopStatus, int page, int size) {
+    public Page<ShopListReadResponse> getShopListReads(ShopStatus shopStatus, String keyword, int page, int size) {
         PageRequestValidator.validate(page, size);
 
         // 수정: 승인 대기·정지 상태로 걸러 달라고 해도 사용자에게는 보여주지 않으므로 빈 목록 응답
@@ -48,7 +48,10 @@ public class ShopListReadServiceImpl implements ShopListReadService {
             return Page.empty(PageRequest.of(page, size));
         }
 
-        return shopListReadRepository.findAll(shopStatus, page, size)
+        // [추가 2026-12-11] 검색어 앞뒤 공백은 빼고, 빈 값이면 검색하지 않음
+        String searchWord = keyword == null || keyword.isBlank() ? null : keyword.strip();
+
+        return shopListReadRepository.findAll(shopStatus, searchWord, page, size)
                 .map(this::toResponse);
     }
 

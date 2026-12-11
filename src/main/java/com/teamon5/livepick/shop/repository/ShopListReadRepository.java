@@ -41,5 +41,5 @@ public interface ShopListReadRepository {
 
     Optional<ShopListReadModel> findByShopUuid(String shopUuid);
 
-    Page<ShopListReadModel> findAll(ShopStatus shopStatus, int page, int size);
+    Page<ShopListReadModel> findAll(ShopStatus shopStatus, String keyword, int page, int size);
 }
