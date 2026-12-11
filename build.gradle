@@ -35,7 +35,7 @@ dependencies {
     implementation 'com.teamon5:common-web:0.1.0'
     implementation 'com.teamon5:common-event:1.6.0'
     // 추가(2026-12-10): 공통 인증 모듈 (Gateway 헤더 X-Account-Id·X-User-Role 기반 로그인·역할 검사, X-Internal-Token 검증)
-    implementation 'com.teamon5:common-auth:0.3.0'
+    implementation 'com.teamon5:common-auth:0.3.1'
     implementation 'com.teamon5:common-monitoring:0.2.0'
 
     implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
