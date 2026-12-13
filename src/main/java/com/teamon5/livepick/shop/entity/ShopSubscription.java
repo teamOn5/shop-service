@@ -1,3 +1,4 @@
+
 package com.teamon5.livepick.shop.entity;
 
 import com.teamon5.livepick.shop.model.ShopSubscriptionModel;
@@ -17,10 +18,12 @@ import lombok.NoArgsConstructor;
 import java.time.LocalDateTime;
 
 @Entity
-// 추가: 회원별 구독 행을 잠글 때 테이블 전체를 훑지 않도록 구독자 UUID 인덱스 (UNIQUE 아님)
 @Table(
         name = "shop_subscription",
-        indexes = @Index(name = "idx_shop_subscription_subscriber_uuid", columnList = "subscriber_uuid")
+        indexes = @Index(
+                name = "idx_shop_subscription_subscriber_uuid",
+                columnList = "subscriber_uuid"
+        )
 )
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
@@ -63,7 +66,6 @@ public class ShopSubscription {
         this.isActive = isActive;
     }
 
-    // 수정: Model을 Entity로 변환하는 메서드 추가
     public static ShopSubscription from(ShopSubscriptionModel subscriptionModel) {
         return ShopSubscription.builder()
                 .subscriptionId(subscriptionModel.getSubscriptionId())
@@ -75,7 +77,6 @@ public class ShopSubscription {
                 .build();
     }
 
-    // 수정: Entity를 Model로 변환하는 메서드 추가
     public ShopSubscriptionModel toModel() {
         return ShopSubscriptionModel.builder()
                 .subscriptionId(subscriptionId)

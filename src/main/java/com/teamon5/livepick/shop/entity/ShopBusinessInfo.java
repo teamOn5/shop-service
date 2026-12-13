@@ -1,35 +1,34 @@
+
 package com.teamon5.livepick.shop.entity;
 
 import com.teamon5.livepick.shop.model.ShopBusinessInfoModel;
 import com.teamon5.livepick.shop.model.VerificationStatus;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
-import jakarta.persistence.EntityListeners;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.Id;
-import jakarta.persistence.UniqueConstraint;
 import jakarta.persistence.PrePersist;
+import jakarta.persistence.PreUpdate;
 import jakarta.persistence.Table;
+import jakarta.persistence.UniqueConstraint;
 import lombok.AccessLevel;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
-import org.springframework.data.annotation.CreatedDate;
-import org.springframework.data.annotation.LastModifiedDate;
-import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
 import java.time.LocalDateTime;
 
 @Entity
-// 추가: 사업자 번호로 행을 잠글 때 테이블 전체를 훑지 않도록 인덱스 (UNIQUE 아님)
 @Table(
         name = "shop_business_info",
-        // 수정: 사업자 등록 번호 중복 방지 (동시에 같은 번호를 등록해도 DB에서 하나만 저장)
-        uniqueConstraints = @UniqueConstraint(name = "uk_shop_business_info_business_number", columnNames = "business_number")
+        uniqueConstraints = {
+                @UniqueConstraint(
+                        name = "uk_shop_business_info_business_number",
+                        columnNames = "business_number"
+                )
+        }
 )
-// 수정: 등록일과 수정일을 JPA Auditing으로 자동 입력
-@EntityListeners(AuditingEntityListener.class)
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class ShopBusinessInfo {
@@ -73,13 +72,9 @@ public class ShopBusinessInfo {
     @Column(name = "rejection_reason", length = 500)
     private String rejectionReason;
 
-    // 수정: 등록 시 등록일 자동 입력
-    @CreatedDate
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
-    // 수정: 등록 및 수정 시 수정일 자동 입력
-    @LastModifiedDate
     @Column(name = "updated_at", nullable = false)
     private LocalDateTime updatedAt;
 
@@ -116,7 +111,6 @@ public class ShopBusinessInfo {
         this.updatedAt = updatedAt;
     }
 
-    // 수정: Model을 Entity로 변환하는 메서드 추가
     public static ShopBusinessInfo from(ShopBusinessInfoModel businessInfoModel) {
         return ShopBusinessInfo.builder()
                 .shopId(businessInfoModel.getShopId())
@@ -136,7 +130,6 @@ public class ShopBusinessInfo {
                 .build();
     }
 
-    // 수정: Entity를 Model로 변환하는 메서드 추가
     public ShopBusinessInfoModel toModel() {
         return ShopBusinessInfoModel.builder()
                 .shopId(shopId)
@@ -162,6 +155,19 @@ public class ShopBusinessInfo {
             verificationStatus = VerificationStatus.PENDING;
         }
 
-        // 수정: 등록일, 수정일은 JPA Auditing이 입력하므로 직접 설정하는 코드와 @PreUpdate 제거
+        LocalDateTime now = LocalDateTime.now();
+
+        if (createdAt == null) {
+            createdAt = now;
+        }
+
+        if (updatedAt == null) {
+            updatedAt = now;
+        }
+    }
+
+    @PreUpdate
+    protected void onUpdate() {
+        updatedAt = LocalDateTime.now();
     }
 }

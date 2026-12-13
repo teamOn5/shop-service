@@ -1,12 +1,13 @@
+
 package com.teamon5.livepick.shop.service;
 
-import com.teamon5.livepick.shop.model.ShopStatus;
 import com.teamon5.livepick.shop.dto.request.ShopCustomerServiceUpdateRequest;
 import com.teamon5.livepick.shop.dto.request.ShopOperatingStatusRequest;
 import com.teamon5.livepick.shop.dto.request.ShopUpdateRequest;
 import com.teamon5.livepick.shop.dto.response.InternalShopResponse;
 import com.teamon5.livepick.shop.dto.response.ShopCustomerServiceResponse;
 import com.teamon5.livepick.shop.dto.response.ShopResponse;
+import com.teamon5.livepick.shop.model.ShopStatus;
 
 // Service 인터페이스
 public interface ShopService {
@@ -21,13 +22,13 @@ public interface ShopService {
     InternalShopResponse getShopForInternal(String shopUuid);
 
     // 쇼핑몰 기본 정보 수정
-    // 수정: 로고·배너 연결 시 요청한 사람이 올린 파일인지 확인하도록 요청자 UUID를 함께 받음
+    // 요청자가 업로드한 파일인지 확인하기 위해 요청자 UUID 전달
     ShopResponse updateShop(String shopUuid, String userUuid, ShopUpdateRequest request);
 
     // 쇼핑몰 운영 상태 변경
     ShopResponse changeOperatingStatus(String shopUuid, ShopOperatingStatusRequest request);
 
-    // 추가: [내부] 관리자 심사 승인·정지
+    // 관리자 심사 승인·정지
     InternalShopResponse changeStatusByAdmin(String shopUuid, ShopStatus shopStatus);
 
     // 고객센터 정보 조회

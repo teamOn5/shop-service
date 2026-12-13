@@ -32,5 +32,6 @@ eureka:
 shop:
   read-db:
     index:
-      # 테스트(CI)에는 Mongo가 없으므로 시작 시 인덱스 생성 끔 (Mongo 연결 대기로 느려지는 것 방지)
+      # 테스트(CI)에는 Mongo가 없으므로 시작 시 인덱스 생성 끔
+      # (Mongo 연결 대기로 느려지는 것 방지)
       enabled: false
