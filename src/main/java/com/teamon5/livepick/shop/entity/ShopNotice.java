@@ -1,5 +1,7 @@
+
 package com.teamon5.livepick.shop.entity;
 
+import com.teamon5.livepick.shop.model.ShopNoticeModel;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -19,17 +21,14 @@ import java.util.UUID;
 @Entity
 @Table(name = "shop_notice")
 @Getter
-// 수정: JPA 전용 기본 생성자는 외부에서 사용하지 못하도록 protected로 제한
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class ShopNotice {
 
-    // 수정: 공지 등록 시 DB가 ID를 자동 증가로 생성하도록 변경
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "notice_id", nullable = false)
     private Long noticeId;
 
-    // 수정: DB 명세에 없는 unique 제약 제거
     @Column(name = "notice_uuid", nullable = false, length = 36)
     private String noticeUuid;
 
@@ -42,14 +41,13 @@ public class ShopNotice {
     @Column(name = "notice_content", nullable = false, columnDefinition = "TEXT")
     private String noticeContent;
 
-    // 수정: 기본값은 @PrePersist에서 설정하므로 필드 초기값 제거
     @Column(name = "is_pinned", nullable = false)
     private Boolean isPinned;
 
     @Column(name = "published_at")
     private LocalDateTime publishedAt;
 
-    @Column(name = "created_at", nullable = false)
+    @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
     @Column(name = "updated_at", nullable = false)
@@ -58,7 +56,6 @@ public class ShopNotice {
     @Column(name = "deleted_at")
     private LocalDateTime deletedAt;
 
-    // 수정: Model에서 Entity로 변환할 때 사용할 Builder 생성자 추가
     @Builder
     private ShopNotice(
             Long noticeId,
@@ -84,6 +81,36 @@ public class ShopNotice {
         this.deletedAt = deletedAt;
     }
 
+    public static ShopNotice from(ShopNoticeModel noticeModel) {
+        return ShopNotice.builder()
+                .noticeId(noticeModel.getNoticeId())
+                .noticeUuid(noticeModel.getNoticeUuid())
+                .shopId(noticeModel.getShopId())
+                .noticeTitle(noticeModel.getNoticeTitle())
+                .noticeContent(noticeModel.getNoticeContent())
+                .isPinned(noticeModel.getIsPinned())
+                .publishedAt(noticeModel.getPublishedAt())
+                .createdAt(noticeModel.getCreatedAt())
+                .updatedAt(noticeModel.getUpdatedAt())
+                .deletedAt(noticeModel.getDeletedAt())
+                .build();
+    }
+
+    public ShopNoticeModel toModel() {
+        return ShopNoticeModel.builder()
+                .noticeId(noticeId)
+                .noticeUuid(noticeUuid)
+                .shopId(shopId)
+                .noticeTitle(noticeTitle)
+                .noticeContent(noticeContent)
+                .isPinned(isPinned)
+                .publishedAt(publishedAt)
+                .createdAt(createdAt)
+                .updatedAt(updatedAt)
+                .deletedAt(deletedAt)
+                .build();
+    }
+
     @PrePersist
     protected void onCreate() {
         if (noticeUuid == null) {
@@ -94,7 +121,6 @@ public class ShopNotice {
             isPinned = false;
         }
 
-        // 수정: 등록일과 수정일이 같은 시각으로 저장되도록 now 변수 사용
         LocalDateTime now = LocalDateTime.now();
 
         if (createdAt == null) {

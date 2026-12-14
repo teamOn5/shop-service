@@ -1,0 +1,84 @@
+
+networks:
+  spharos:
+    external: true
+
+services:
+  shop-service:
+    container_name: app-shop-service-dev
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "8282:8080"
+    networks:
+      - spharos
+    environment:
+      - JAVA_TOOL_OPTIONS=-Xms128m -Xmx256m -XX:+UseG1GC
+      - SERVER_PORT=8080
+      - SPRING_PROFILES_ACTIVE=dev
+
+      # MySQL
+      - SPRING_DATASOURCE_URL=jdbc:mysql://notification-mysql:3306/shop_db?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Seoul&characterEncoding=UTF-8
+      - SPRING_DATASOURCE_USERNAME=root
+      - SPRING_DATASOURCE_PASSWORD=root
+      - SPRING_JPA_HIBERNATE_DDL_AUTO=update
+
+      # Redis
+      - SPRING_DATA_REDIS_HOST=redis
+      - SPRING_DATA_REDIS_PORT=6379
+      - SPRING_DATA_REDIS_PASSWORD=redis1234
+
+      # MongoDB Read DB
+      # [수정 2026-12-10] 기존 줄 (주석 처리):
+      # - SPRING_MONGODB_URI=${SPRING_MONGODB_URI:?SPRING_MONGODB_URI is required}
+      # 이유: #68에서 Secret 이름을 SPRING_MONGODB_URI로 바꿨지만 저장소에 등록된 Secret은 SPRING_DATA_MONGODB_URI(#45, live와 동일).
+      #       값이 비어 compose가 ':?' 에러로 중단 → 컨테이너가 down만 되고 다시 안 뜸 (12-09 dev 배포 5단계 실패) → Swagger·Eureka 끊김
+      # 변경: 등록된 Secret 이름(SPRING_DATA_MONGODB_URI)을 읽어 앱 변수 SPRING_MONGODB_URI로 넘김
+      - SPRING_MONGODB_URI=${SPRING_DATA_MONGODB_URI:?SPRING_DATA_MONGODB_URI is required}
+      - SPRING_MONGODB_DATABASE=live_stream_db
+
+      # Kafka
+      - SPRING_KAFKA_BOOTSTRAP_SERVERS=kafka:29092
+
+      # Eureka
+      - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://eureka:8761/eureka/
+      - EUREKA_INSTANCE_IP_ADDRESS=192.168.10.141
+      - EUREKA_INSTANCE_NON_SECURE_PORT=8282
+
+      # [추가 2026-12-10] S3 파일 업로드 (기존 줄 변경 없음, 새로 추가)
+      # 이유: DEV 컨테이너에 AWS 자격 증명이 하나도 없어 업로드 URL 발급(POST /api/v1/seller/shops/media/upload-url)이 500
+      # 방식: live-service docker-compose.dev.yml과 같게 호스트의 ~/.aws 프로필(livepick-dev)을 읽기 전용으로 연결
+      #       (키를 파일·이미지에 넣지 않음. 버킷·리전 Secret이 비어 있으면 팀 기본값 사용)
+      - AWS_S3_BUCKET=${AWS_S3_BUCKET:-app-media-storage-spharos}
+      - AWS_S3_REGION=${AWS_S3_REGION:-ap-northeast-2}
+      - AWS_PROFILE=${AWS_PROFILE:-livepick-dev}
+
+      # [추가 2026-12-10] common-auth 내부 토큰 (기존 줄 변경 없음, 새로 추가)
+      # 이유: 비밀 키가 전달되지 않아 LOG 모드에서도 X-Internal-Token 검사가 건너뛰어짐
+      # 방식: user-service docker-compose.dev.yml과 같음. Secret이 없으면 빈 값(검사 안 함), 모드는 기본 LOG(차단 안 함)
+      - INTERNAL_TOKEN_SECRET=${INTERNAL_TOKEN_SECRET:-}
+      - COMMON_AUTH_INTERNAL_TOKEN_MODE=${COMMON_AUTH_INTERNAL_TOKEN_MODE:-LOG}
+
+      # [추가 2026-12-10] Read DB 백필 (기존 줄 변경 없음, 새로 추가)
+      # 이유: 더미데이터가 MySQL에 직접 들어가 이벤트가 없었음 → MongoDB shop_reads가 비어 쇼핑몰 목록 0건
+      # 방식: 두 값 모두 기본 false. deploy-dev.yml 수동 실행에서 "백필 실행"을 고른 그 한 번만 ENABLED=true
+      #       REMOVE_ORPHANS=false → MySQL 쇼핑몰을 채우기만 하고 기존 shop_reads 문서는 지우지 않음
+      # 주의: restart: always라 컨테이너가 재시작되면 마지막 배포 값으로 다시 실행됨 (채우기만 하므로 결과는 같음)
+      #       다음 일반 배포(push)에서 자동으로 false로 돌아감
+      - SHOP_READ_DB_BACKFILL_ENABLED=${SHOP_READ_DB_BACKFILL_ENABLED:-false}
+      - SHOP_READ_DB_BACKFILL_REMOVE_ORPHANS=${SHOP_READ_DB_BACKFILL_REMOVE_ORPHANS:-false}
+
+    # [추가 2026-12-10] AWS 자격 증명 파일 (live-service와 같은 방식, 읽기 전용)
+    volumes:
+      - ${USERPROFILE}/.aws/config:/root/.aws/config:ro
+      - ${USERPROFILE}/.aws/credentials:/root/.aws/credentials:ro
+
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q --spider http://localhost:8080/actuator/health || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 90s
+
+    restart: always

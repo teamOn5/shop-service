@@ -1,10 +1,22 @@
+
 server:
-  port: 8282
+  port: ${SERVER_PORT:8080}
   forward-headers-strategy: framework
 
 spring:
   application:
     name: shop-service
+
+  profiles:
+    active: ${SPRING_PROFILES_ACTIVE:}
+
+  config:
+    import: optional:file:.env[.properties]
+
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 60MB
 
   datasource:
     url: ${SPRING_DATASOURCE_URL}
@@ -14,36 +26,107 @@ spring:
 
   jpa:
     hibernate:
-      ddl-auto: update
+      ddl-auto: ${SPRING_JPA_HIBERNATE_DDL_AUTO:update}
+    properties:
+      hibernate:
+        type:
+          preferred_uuid_jdbc_type: CHAR
 
   data:
     redis:
       host: ${SPRING_DATA_REDIS_HOST}
       port: ${SPRING_DATA_REDIS_PORT}
       password: ${SPRING_DATA_REDIS_PASSWORD}
-    mongodb:
-      uri: ${SPRING_DATA_MONGODB_URI}
+
+  kafka:
+    bootstrap-servers: ${SPRING_KAFKA_BOOTSTRAP_SERVERS}
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+    consumer:
+      group-id: shop-service
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+
+  mongodb:
+    # 기존 SPRING_MONGODB_URI와 팀에서 사용하는 SPRING_DATA_MONGODB_URI 모두 지원
+    uri: ${SPRING_MONGODB_URI:${SPRING_DATA_MONGODB_URI}}
+    # DB: dev live_stream_db / prod livepick_prod
+    # 컬렉션은 shop_reads로 분리
+    database: ${SPRING_MONGODB_DATABASE}
+    representation:
+      uuid: standard
 
 eureka:
+  instance:
+    prefer-ip-address: true
   client:
     service-url:
       defaultZone: ${EUREKA_CLIENT_SERVICEURL_DEFAULTZONE}
     register-with-eureka: true
     fetch-registry: true
-  instance:
-    prefer-ip-address: true
 
 management:
+  endpoint:
+    health:
+      show-details: always
   endpoints:
     web:
       exposure:
         include: health,info,prometheus
-  endpoint:
-    health:
-      show-details: always
 
 springdoc:
   api-docs:
     path: /api/shop/v3/api-docs
   swagger-ui:
     path: /swagger-ui.html
+
+# Shop S3 (쇼핑몰 로고, 배너, 사업자 서류)
+shop:
+  media:
+    s3:
+      bucket: ${AWS_S3_BUCKET:app-media-storage-spharos}
+      region: ${AWS_S3_REGION:ap-northeast-2}
+      upload-url-expiration-seconds: 300
+      view-url-expiration-seconds: 600
+
+# common-auth (공통 인증 모듈)
+# Gateway가 JWT 검증 후 전달하는 X-Account-Id, X-User-Role로 로그인 및 역할 확인
+# 쇼핑몰 OWNER/STAFF 권한은 Shop 서비스의 ShopAdminService에서 별도 확인
+common:
+  auth:
+    internal-token:
+      # X-Internal-Token 검증 모드: OFF | LOG | ENFORCE
+      # LOG: 검증 실패 시 로그만 남기고 통과
+      # 서비스 간 호출에 서명 적용이 완료되면 ENFORCE로 변경
+      mode: ${COMMON_AUTH_INTERNAL_TOKEN_MODE:LOG}
+
+    # Swagger 및 Actuator 경로는 인증 검사 제외
+    excluded-paths: /actuator/**,/api/shop/v3/api-docs/**,/v3/api-docs/**,/swagger-ui/**,/swagger-ui.html,/error
+
+    access-rules-excluded-paths: /actuator/**,/api/shop/v3/api-docs/**,/v3/api-docs/**,/swagger-ui/**,/swagger-ui.html,/error
+
+    # 위에서부터 처음 일치하는 규칙 적용
+    access-rules:
+      # 서비스 간 호출 (계정 헤더 없음)
+      - paths: /api/v1/internal/**
+        access: permit-all
+
+      # 쇼핑몰 URL 중복 확인 (로그인 불필요)
+      - paths: /api/v1/seller/shops/url-availability
+        methods: GET
+        access: permit-all
+
+      # 구독 여부, 구독, 취소, 내 구독 목록 (로그인 필요)
+      - paths: /api/v1/shop/*/subscription, /api/v1/shop/subscriptions/**
+        access: authenticated
+
+      # 쇼핑몰 정보, 목록, 공지, 사업자 정보 조회 (공개)
+      - paths: /api/v1/shop/**
+        methods: GET
+        access: permit-all
+
+      # 판매자 API (로그인 필요)
+      # 해당 쇼핑몰 OWNER/STAFF 여부는 Shop 서비스에서 별도 확인
+      - paths: /api/v1/seller/**
+        access: authenticated

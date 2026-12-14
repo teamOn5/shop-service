@@ -1,10 +1,13 @@
+
 package com.teamon5.livepick.shop.entity;
 
+import com.teamon5.livepick.shop.model.ShopSubscriptionModel;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.Index;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
 import lombok.AccessLevel;
@@ -15,7 +18,13 @@ import lombok.NoArgsConstructor;
 import java.time.LocalDateTime;
 
 @Entity
-@Table(name = "shop_subscription")
+@Table(
+        name = "shop_subscription",
+        indexes = @Index(
+                name = "idx_shop_subscription_subscriber_uuid",
+                columnList = "subscriber_uuid"
+        )
+)
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class ShopSubscription {
@@ -55,6 +64,28 @@ public class ShopSubscription {
         this.subscribedAt = subscribedAt;
         this.unsubscribedAt = unsubscribedAt;
         this.isActive = isActive;
+    }
+
+    public static ShopSubscription from(ShopSubscriptionModel subscriptionModel) {
+        return ShopSubscription.builder()
+                .subscriptionId(subscriptionModel.getSubscriptionId())
+                .shopId(subscriptionModel.getShopId())
+                .subscriberUuid(subscriptionModel.getSubscriberUuid())
+                .subscribedAt(subscriptionModel.getSubscribedAt())
+                .unsubscribedAt(subscriptionModel.getUnsubscribedAt())
+                .isActive(subscriptionModel.getIsActive())
+                .build();
+    }
+
+    public ShopSubscriptionModel toModel() {
+        return ShopSubscriptionModel.builder()
+                .subscriptionId(subscriptionId)
+                .shopId(shopId)
+                .subscriberUuid(subscriberUuid)
+                .subscribedAt(subscribedAt)
+                .unsubscribedAt(unsubscribedAt)
+                .isActive(isActive)
+                .build();
     }
 
     @PrePersist

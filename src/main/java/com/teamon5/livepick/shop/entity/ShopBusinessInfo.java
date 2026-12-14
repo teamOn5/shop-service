@@ -1,5 +1,7 @@
+
 package com.teamon5.livepick.shop.entity;
 
+import com.teamon5.livepick.shop.model.ShopBusinessInfoModel;
 import com.teamon5.livepick.shop.model.VerificationStatus;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -9,6 +11,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.PreUpdate;
 import jakarta.persistence.Table;
+import jakarta.persistence.UniqueConstraint;
 import lombok.AccessLevel;
 import lombok.Builder;
 import lombok.Getter;
@@ -17,7 +20,15 @@ import lombok.NoArgsConstructor;
 import java.time.LocalDateTime;
 
 @Entity
-@Table(name = "shop_business_info")
+@Table(
+        name = "shop_business_info",
+        uniqueConstraints = {
+                @UniqueConstraint(
+                        name = "uk_shop_business_info_business_number",
+                        columnNames = "business_number"
+                )
+        }
+)
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class ShopBusinessInfo {
@@ -61,7 +72,7 @@ public class ShopBusinessInfo {
     @Column(name = "rejection_reason", length = 500)
     private String rejectionReason;
 
-    @Column(name = "created_at", nullable = false)
+    @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
     @Column(name = "updated_at", nullable = false)
@@ -98,6 +109,44 @@ public class ShopBusinessInfo {
         this.rejectionReason = rejectionReason;
         this.createdAt = createdAt;
         this.updatedAt = updatedAt;
+    }
+
+    public static ShopBusinessInfo from(ShopBusinessInfoModel businessInfoModel) {
+        return ShopBusinessInfo.builder()
+                .shopId(businessInfoModel.getShopId())
+                .businessNumber(businessInfoModel.getBusinessNumber())
+                .businessName(businessInfoModel.getBusinessName())
+                .representativeName(businessInfoModel.getRepresentativeName())
+                .businessAddress(businessInfoModel.getBusinessAddress())
+                .ecommerceLicenseNumber(businessInfoModel.getEcommerceLicenseNumber())
+                .businessCertificateMediaId(businessInfoModel.getBusinessCertificateMediaId())
+                .salesLicenseMediaId(businessInfoModel.getSalesLicenseMediaId())
+                .verificationStatus(businessInfoModel.getVerificationStatus())
+                .verifiedAt(businessInfoModel.getVerifiedAt())
+                .rejectedAt(businessInfoModel.getRejectedAt())
+                .rejectionReason(businessInfoModel.getRejectionReason())
+                .createdAt(businessInfoModel.getCreatedAt())
+                .updatedAt(businessInfoModel.getUpdatedAt())
+                .build();
+    }
+
+    public ShopBusinessInfoModel toModel() {
+        return ShopBusinessInfoModel.builder()
+                .shopId(shopId)
+                .businessNumber(businessNumber)
+                .businessName(businessName)
+                .representativeName(representativeName)
+                .businessAddress(businessAddress)
+                .ecommerceLicenseNumber(ecommerceLicenseNumber)
+                .businessCertificateMediaId(businessCertificateMediaId)
+                .salesLicenseMediaId(salesLicenseMediaId)
+                .verificationStatus(verificationStatus)
+                .verifiedAt(verifiedAt)
+                .rejectedAt(rejectedAt)
+                .rejectionReason(rejectionReason)
+                .createdAt(createdAt)
+                .updatedAt(updatedAt)
+                .build();
     }
 
     @PrePersist

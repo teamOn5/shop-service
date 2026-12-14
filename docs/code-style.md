@@ -1,3 +1,4 @@
+
 # 코드 스타일
 
 - 코드는 가독성과 유지보수성을 우선으로 작성한다.
@@ -40,8 +41,8 @@
 
 ```java
 if (productId <= 0) {
-        return;
-        }
+    return;
+}
 
 Product product = productRepository.findById(productId)
         .orElseThrow(() -> new BusinessException());
@@ -58,8 +59,8 @@ Product product = productRepository.findById(productId)
 
 ```java
 if (product == null) {
-        return;
-        }
+    return;
+}
 ```
 
 ## 코드 작성 방식
@@ -107,7 +108,7 @@ public ProductResponse getProduct(Long productId) {
 
 ## import
 
-- 와일드카드(`*`) import를 사용하지 않는다.
+- 와일드카드(*) import를 사용하지 않는다.
 - 사용하지 않는 import는 제거한다.
 - static import는 필요한 경우에만 사용한다.
 - import는 IDE의 자동 정렬 기능을 활용한다.
@@ -178,7 +179,6 @@ public ProductResponse createProduct(ProductRequest request) {
 변경 주석은 작업 내용을 확인하기 위한 용도로 작성하며, 코드의 동작을 반복해서 설명하는 일반 주석과 구분한다.
 
 변경 주석은 개발자가 변경 내용을 확인한 후 제거할 수 있다.
-
 
 ## 코드 수정 기준
 
