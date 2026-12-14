@@ -145,7 +145,7 @@ public class ShopMediaServiceImpl implements ShopMediaService {
         ShopMediaModel mediaModel = shopMediaRepository.findByMediaUuid(mediaUuid)
                 .filter(ShopMediaModel::isCompleted)
                 // 누구나 부르는 주소라 사업자 서류는 없는 파일처럼 응답
-                .filter(media -> isPublicImage(media.getPurpose()))
+                .filter(ShopMediaModel::isPublicImage)
                 .orElseThrow(() -> new BusinessException(ShopErrorCode.MEDIA_NOT_FOUND));
 
         return mediaStorage.createViewUrl(mediaModel.getObjectKey(), viewUrlExpiration);
@@ -187,12 +187,8 @@ public class ShopMediaServiceImpl implements ShopMediaService {
 
     // 로고·배너는 만료되지 않는 리다이렉트 주소, 사업자 서류는 지금처럼 임시 URL
     private String viewUrlOf(ShopMediaModel mediaModel) {
-        return isPublicImage(mediaModel.getPurpose())
+        return mediaModel.isPublicImage()
                 ? DOWNLOAD_PATH + mediaModel.getMediaUuid()
                 : mediaStorage.createViewUrl(mediaModel.getObjectKey(), viewUrlExpiration);
-    }
-
-    private static boolean isPublicImage(MediaPurpose purpose) {
-        return purpose == MediaPurpose.SHOP_LOGO || purpose == MediaPurpose.SHOP_BANNER;
     }
 }
