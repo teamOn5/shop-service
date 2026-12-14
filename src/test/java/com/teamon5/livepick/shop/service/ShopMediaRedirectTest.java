@@ -1,7 +1,9 @@
+
 package com.teamon5.livepick.shop.service;
 
 import com.msa.common.core.error.BusinessException;
 import com.teamon5.livepick.shop.model.MediaPurpose;
+import com.teamon5.livepick.shop.model.MediaUploadStatus;
 import com.teamon5.livepick.shop.model.ShopMediaModel;
 import com.teamon5.livepick.shop.repository.ShopMediaRepository;
 import com.teamon5.livepick.shop.storage.MediaStorage;
@@ -57,6 +59,25 @@ class ShopMediaRedirectTest {
         when(storage.createViewUrl(eq("shop/dummy.webp"), any())).thenReturn("https://s3.test/dummy");
 
         assertThat(service.getViewUrlByObjectKey("shop/dummy.webp")).isEqualTo("https://s3.test/dummy");
+    }
+
+    // DB에 직접 넣은 행은 media_type이 업로드 용도 이름과 다를 수 있음 (목록 전체가 500이 되면 안 됨)
+    @Test
+    void 용도를_알_수_없는_파일은_임시_URL을_준다() {
+        ShopMediaModel seeded = ShopMediaModel.builder()
+                .mediaId(2L)
+                .mediaUuid("seed")
+                .mediaType("IMAGE")
+                .filePath("shop/seed.png")
+                .uploadStatus(MediaUploadStatus.COMPLETED)
+                .build();
+        when(repository.findByMediaId(2L)).thenReturn(Optional.of(seeded));
+        when(repository.findByMediaUuid("seed")).thenReturn(Optional.of(seeded));
+        when(storage.createViewUrl(eq("shop/seed.png"), any())).thenReturn("https://s3.test/seed");
+
+        assertThat(service.getViewUrl(2L)).isEqualTo("https://s3.test/seed");
+        assertThatThrownBy(() -> service.getDownloadUrl("seed"))
+                .isInstanceOf(BusinessException.class);
     }
 
     private static ShopMediaModel completed(MediaPurpose purpose, String contentType) {

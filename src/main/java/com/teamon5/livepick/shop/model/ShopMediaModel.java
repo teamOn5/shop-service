@@ -79,6 +79,13 @@ public class ShopMediaModel {
         return MediaPurpose.valueOf(mediaType);
     }
 
+    // 누구나 볼 수 있는 로고·배너인지
+    // DB에 직접 넣은 행은 media_type이 용도 이름과 다를 수 있어 enum으로 바꾸지 않고 문자열로 비교
+    public boolean isPublicImage() {
+        return MediaPurpose.SHOP_LOGO.name().equals(mediaType)
+                || MediaPurpose.SHOP_BANNER.name().equals(mediaType);
+    }
+
     // S3 저장 경로 (objectKey)
     public String getObjectKey() {
         return filePath;
