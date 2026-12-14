@@ -25,4 +25,8 @@ public interface ShopMediaService {
 
     // S3 objectKey로 조회용 임시 URL 발급 (Read DB처럼 objectKey만 저장한 곳에서 사용, 키가 없으면 null)
     String getViewUrlByObjectKey(String objectKey);
+
+    // 공개 이미지(로고·배너)의 S3 임시 URL (GET /api/v1/shop/media/{mediaId}가 이 주소로 리다이렉트)
+    // 없는 파일, 업로드가 끝나지 않은 파일, 사업자 서류는 MEDIA_NOT_FOUND
+    String getDownloadUrl(String mediaUuid);
 }

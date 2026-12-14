@@ -45,3 +45,10 @@ out/
 
 # 로컬 환경변수 (비밀값) - 커밋 금지
 .env
+_BACKUP_1123.gitignore
+_BASE_1060.gitignore
+_BASE_1123.gitignore
+_LOCAL_1060.gitignore
+_REMOTE_1060.gitignore
+_REMOTE_1123.gitignore
+_LOCAL_1123.gitignore
