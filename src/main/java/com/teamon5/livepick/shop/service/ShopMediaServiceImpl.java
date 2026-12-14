@@ -1,3 +1,4 @@
+
 package com.teamon5.livepick.shop.service;
 
 import com.msa.common.core.error.BusinessException;
@@ -25,7 +26,6 @@ import java.util.Map;
 @Service
 @Transactional(readOnly = true)
 public class ShopMediaServiceImpl implements ShopMediaService {
-
 
     // 공개 이미지 주소 (live-service의 /api/v1/media/{mediaId}와 같은 리다이렉트 방식)
     static final String DOWNLOAD_PATH = "/api/v1/shop/media/";
