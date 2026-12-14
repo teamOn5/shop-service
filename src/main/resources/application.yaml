@@ -100,9 +100,10 @@ common:
       # LOG: 검증 실패 시 로그만 남기고 통과
       # 서비스 간 호출에 서명 적용이 완료되면 ENFORCE로 변경
       mode: ${COMMON_AUTH_INTERNAL_TOKEN_MODE:LOG}
-
-    # Swagger 및 Actuator 경로는 인증 검사 제외
-    excluded-paths: /actuator/**,/api/shop/v3/api-docs/**,/v3/api-docs/**,/swagger-ui/**,/swagger-ui.html,/error
+      # [수정 2026-12-14] 기존 위치: common.auth.excluded-paths (internal-token 밖)
+      # 이유: 서명 검사 필터는 common.auth.internal-token.excluded-paths만 읽어, ENFORCE에서 Swagger 문서가 401이 됨
+      # Swagger 및 Actuator 경로는 인증 검사 제외
+      excluded-paths: /actuator/**,/api/shop/v3/api-docs/**,/v3/api-docs/**,/swagger-ui/**,/swagger-ui.html,/error
 
     access-rules-excluded-paths: /actuator/**,/api/shop/v3/api-docs/**,/v3/api-docs/**,/swagger-ui/**,/swagger-ui.html,/error
 
