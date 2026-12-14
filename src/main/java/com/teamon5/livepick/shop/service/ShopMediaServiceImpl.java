@@ -1,3 +1,4 @@
+
 package com.teamon5.livepick.shop.service;
 
 import com.msa.common.core.error.BusinessException;
@@ -16,6 +17,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Duration;
 import java.time.LocalDateTime;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.util.Map;
 
 // 쇼핑몰 미디어 업로드 (S3 Presigned URL 방식)
@@ -24,6 +27,12 @@ import java.util.Map;
 @Transactional(readOnly = true)
 public class ShopMediaServiceImpl implements ShopMediaService {
 
+    // 공개 이미지 주소 (live-service의 /api/v1/media/{mediaId}와 같은 리다이렉트 방식)
+    static final String DOWNLOAD_PATH = "/api/v1/shop/media/";
+
+    // 공개 이미지의 objectKey: shop/logo/{uuid}.png, shop/banner/{uuid}.jpg
+    private static final Pattern PUBLIC_OBJECT_KEY = Pattern.compile(
+            "^shop/(?:logo|banner)/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\\.[a-z]+$");
 
     private final ShopMediaRepository shopMediaRepository;
     private final MediaStorage mediaStorage;
@@ -127,8 +136,19 @@ public class ShopMediaServiceImpl implements ShopMediaService {
 
         return shopMediaRepository.findByMediaId(mediaId)
                 .filter(ShopMediaModel::isCompleted)
-                .map(media -> mediaStorage.createViewUrl(media.getObjectKey(), viewUrlExpiration))
+                .map(this::viewUrlOf)
                 .orElse(null);
+    }
+
+    @Override
+    public String getDownloadUrl(String mediaUuid) {
+        ShopMediaModel mediaModel = shopMediaRepository.findByMediaUuid(mediaUuid)
+                .filter(ShopMediaModel::isCompleted)
+                // 누구나 부르는 주소라 사업자 서류는 없는 파일처럼 응답
+                .filter(media -> isPublicImage(media.getPurpose()))
+                .orElseThrow(() -> new BusinessException(ShopErrorCode.MEDIA_NOT_FOUND));
+
+        return mediaStorage.createViewUrl(mediaModel.getObjectKey(), viewUrlExpiration);
     }
 
     // 연결된 파일의 S3 objectKey (업로드 완료된 파일만)
@@ -153,12 +173,26 @@ public class ShopMediaServiceImpl implements ShopMediaService {
             return null;
         }
 
-        return mediaStorage.createViewUrl(objectKey, viewUrlExpiration);
+        Matcher publicImage = PUBLIC_OBJECT_KEY.matcher(objectKey);
+
+        // 그 밖의 경로(직접 넣은 데이터 등)는 shop_media에 없을 수 있어 임시 URL을 그대로 발급
+        return publicImage.matches()
+                ? DOWNLOAD_PATH + publicImage.group(1)
+                : mediaStorage.createViewUrl(objectKey, viewUrlExpiration);
     }
 
     private MediaCompleteResponse toCompleteResponse(ShopMediaModel mediaModel) {
-        String fileUrl = mediaStorage.createViewUrl(mediaModel.getObjectKey(), viewUrlExpiration);
+        return MediaCompleteResponse.from(mediaModel, viewUrlOf(mediaModel));
+    }
 
-        return MediaCompleteResponse.from(mediaModel, fileUrl);
+    // 로고·배너는 만료되지 않는 리다이렉트 주소, 사업자 서류는 지금처럼 임시 URL
+    private String viewUrlOf(ShopMediaModel mediaModel) {
+        return isPublicImage(mediaModel.getPurpose())
+                ? DOWNLOAD_PATH + mediaModel.getMediaUuid()
+                : mediaStorage.createViewUrl(mediaModel.getObjectKey(), viewUrlExpiration);
+    }
+
+    private static boolean isPublicImage(MediaPurpose purpose) {
+        return purpose == MediaPurpose.SHOP_LOGO || purpose == MediaPurpose.SHOP_BANNER;
     }
 }
